@@ -1,0 +1,25 @@
+{
+  "name": "香港小學練習 App",
+  "short_name": "小學練習",
+  "description": "讀默、數練、閱讀理解、句子重組、詞語星球 —— 五個小學練習 app 的門戶；可加入主畫面，離線查看 app 清單。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1b30",
+  "theme_color": "#0f1b30",
+  "lang": "zh-Hant-HK",
+  "icons": [
+    {
+      "src": "icons/hub-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/hub-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

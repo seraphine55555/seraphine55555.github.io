@@ -9,7 +9,9 @@
       content="讀默、數練、閱讀理解、句子重組、詞語星球 —— 五個小學練習 app，離線都用得；毋須帳號、沒有廣告、不會上傳你的資料，全程只有本站請求。"
     />
     <link rel="icon" href="icons/dictalab.png" />
-    <link rel="apple-touch-icon" href="icons/dictalab.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0f1b30" />
+    <link rel="apple-touch-icon" href="icons/hub-192.png" />
     <link rel="stylesheet" href="hub.css" />
 
     <meta property="og:type" content="website" />
@@ -646,6 +648,7 @@
       -->
       <section class="install" id="install" data-installed="0">
         <p class="install-lede" data-i18n-html="install.lede"></p>
+        <p class="install-hub-note" data-i18n-html="install.hubNote"></p>
 
         <div class="install-grid">
           <div class="install-card">
@@ -1067,6 +1070,11 @@
           ],
 
           'install.h2': ['裝落手機主畫面', '安裝至手機主畫面', 'Add to your home screen'],
+          'install.hubNote': [
+            '呢一頁門戶本身都可以「加入主畫面」：裝咗之後，就算離線都開到，睇得返 app 清單同連結。每個 app 有自己嘅離線快取，要開過一次之後先可以離線用。',
+            '此門戶頁面本身亦可「加入主畫面」：安裝後即使離線仍可開啟，查看應用程式清單與連結。每個應用程式各有自己的離線快取，須先開啟過一次，之後才可離線使用。',
+            'Install this portal page itself: offline it shows the app list. Each app caches after one visit.',
+          ],
           'install.lede': [
             '唔使 App Store、唔使 Play Store。喺手機瀏覽器打開下面五個 app 其中一個，再「加入主畫面」，就會有個 icon；之後<b>斷網都用得</b>。',
             '毋須 App Store、毋須 Play Store。在手機瀏覽器開啟下方五個應用程式其中一個，再選擇「加入主畫面」，便會產生圖示；之後<b>斷網亦可使用</b>。',
@@ -1610,6 +1618,15 @@
           },
         };
       })();
+    </script>
+    <script>
+      /* 門戶 Service Worker（2026-12-26）：相對路徑，本機同線上 root 都用得；
+         註冊失敗唔阻 app（catch 吞掉），離線功能只係漸進增強。 */
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
+        });
+      }
     </script>
   </body>
 </html>

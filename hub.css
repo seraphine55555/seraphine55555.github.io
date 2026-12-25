@@ -65,7 +65,7 @@ body {
 /* ---------- 頁首 ---------- */
 
 .hero {
-  padding: 28px 0 8px;
+  padding: 22px 0 6px;
 }
 
 .hero h1 {
@@ -89,7 +89,7 @@ body {
 /* ---------- 區塊標題 ---------- */
 
 h2 {
-  margin: 22px 0 10px;
+  margin: 18px 0 8px;
   font-size: 19px;
   font-weight: 650;
 }
@@ -334,8 +334,8 @@ h2 {
 /* ---------- 頁尾 ---------- */
 
 footer {
-  margin-top: 32px;
-  padding: 16px 0 28px;
+  margin-top: 24px;
+  padding: 12px 0 24px;
   border-top: 1px solid var(--hairline);
   font-size: 14px;
   color: var(--muted);
@@ -434,7 +434,7 @@ footer a {
 .install {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   margin: 0 0 8px;
 }
 
@@ -442,6 +442,18 @@ footer a {
   margin: 0;
   max-width: 34em;
   color: var(--muted);
+}
+
+.install-hub-note {
+  margin: 0;
+  max-width: 46em;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--card-soft);
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .install-grid {
@@ -507,6 +519,7 @@ footer a {
 
 /* 已裝（主畫面 icon 開）：收埋步驟，只顯示「你已經裝咗」 */
 .install[data-installed='1'] .install-lede,
+.install[data-installed='1'] .install-hub-note,
 .install[data-installed='1'] .install-grid,
 .install[data-installed='1'] .install-actions {
   display: none;
