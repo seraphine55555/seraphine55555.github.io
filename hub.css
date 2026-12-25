@@ -1013,10 +1013,20 @@ details[open] > summary::before {
   gap: 8px;
 }
 
-/* 檔案 input 用 sr-only 收埋，label 本身係 ≥44px 可按掣；
+/* 檔案 input 用透明覆蓋層填滿成個 label（≥44×44）：撳 label 任何一點都開到揀檔，
    鍵盤 focus 到 input 時用 :focus-within 顯示 focus ring。 */
 .backup-file {
   position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.backup-file-input {
+  position: absolute;
+  inset: -1px;
+  width: auto;
+  height: auto;
+  opacity: 0.01;
   cursor: pointer;
 }
 
@@ -1103,7 +1113,12 @@ details[open] > summary::before {
 
 /* FAQ：問題 summary 沿用全域 details > summary（≥44px、鍵盤可達、▸／▾），
    顏色改用正文色，答案收細字級。#install 連結喺 faq.lede 入面。 */
-.faq-lede a {
+.faq-lede a,
+.faq-item a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
   color: var(--accent);
   font-weight: 600;
   text-decoration: underline;
@@ -1133,11 +1148,6 @@ details[open] > summary::before {
   font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
-}
-
-.faq-item a {
-  color: var(--accent);
-  text-decoration: underline;
 }
 
 .footer-feedback {

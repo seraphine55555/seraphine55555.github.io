@@ -13,7 +13,7 @@
  * activate 會清走舊嘅 hub- 前綴 cache，但唔會郁子 app 嘅 cache（reading-v4 等）。
  * 2026-12-26 card 4：v1 → v2，加入 backup.js（備份／匯入 UI 都係門戶 shell）。
  */
-const CACHE = 'hub-shell-v2';
+const CACHE = 'hub-shell-v3';
 
 const PRECACHE = [
   './',
