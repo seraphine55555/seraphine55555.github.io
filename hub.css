@@ -65,7 +65,7 @@ body {
 /* ---------- 頁首 ---------- */
 
 .hero {
-  padding: 56px 0 8px;
+  padding: 28px 0 8px;
 }
 
 .hero h1 {
@@ -89,7 +89,7 @@ body {
 /* ---------- 區塊標題 ---------- */
 
 h2 {
-  margin: 44px 0 14px;
+  margin: 22px 0 10px;
   font-size: 19px;
   font-weight: 650;
 }
@@ -106,18 +106,18 @@ h2 {
    *    守衛：verify-hub.py 嘅「橫向溢出」檢查。
    */
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 10px;
 }
 
 .app {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   align-items: flex-start;
   min-width: 0;
   background: var(--card);
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 14px;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.035) inset;
 }
 
@@ -223,7 +223,7 @@ h2 {
 .shots {
   display: flex;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 8px;
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
@@ -236,14 +236,25 @@ h2 {
   display: none;
 }
 
-.shots img {
+/* 每張截圖用 button 包住（≥44px 可撳範圍、鍵盤 Enter／Space 開放大）。 */
+.shot-btn {
   width: 130px;
-  height: auto;
   flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 10px;
+  cursor: zoom-in;
+  scroll-snap-align: start;
+}
+
+.shots img {
+  display: block;
+  width: 100%;
+  height: auto;
   border-radius: 10px;
   border: 1px solid var(--hairline);
   background: var(--card-soft);
-  scroll-snap-align: start;
 }
 
 /*
@@ -253,7 +264,7 @@ h2 {
  * 手機（430px）維持 130px 唔變。
  */
 @media (min-width: 640px) {
-  .shots img {
+  .shot-btn {
     width: 180px;
   }
 }
@@ -313,18 +324,18 @@ h2 {
   border: 1px solid var(--hairline);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 12px;
 }
 
 .recruit p {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
 }
 
 /* ---------- 頁尾 ---------- */
 
 footer {
-  margin-top: 48px;
-  padding: 22px 0 40px;
+  margin-top: 32px;
+  padding: 16px 0 28px;
   border-top: 1px solid var(--hairline);
   font-size: 14px;
   color: var(--muted);
@@ -423,7 +434,7 @@ footer a {
 .install {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
   margin: 0 0 8px;
 }
 
@@ -450,7 +461,7 @@ footer a {
   background: var(--card);
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
-  padding: 18px 20px;
+  padding: 12px 14px;
 }
 
 .install-card h3 {
@@ -485,7 +496,7 @@ footer a {
 .install-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .install-done {
@@ -671,6 +682,295 @@ footer a {
 }
 
 /* ---------------------------------------------------------------
+   2026-12-26 card 2：快速跳轉、收起的截圖／承諾／安裝步驟、
+   「揀科目／年級」找 app、截圖放大 dialog。
+   --------------------------------------------------------------- */
+
+/* 快速跳轉 chip：手機可橫向 scroll，唔會令頁面橫向溢出；每粒 ≥44px。 */
+.quick-nav {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 2px 0 4px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.quick-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--card-soft);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 每張 app 卡有 id 俾快速跳轉；scroll-margin-top 令錨點唔會貼住 viewport 頂。 */
+.app[id] {
+  scroll-margin-top: 16px;
+}
+
+/* 收起的區塊（截圖／承諾／安裝步驟）：summary 本身係 ≥44px 撳掣、鍵盤可達。 */
+details > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::before {
+  content: '▸';
+  flex: 0 0 auto;
+}
+
+details[open] > summary::before {
+  content: '▾';
+}
+
+.shots-wrap {
+  margin-top: 10px;
+  min-width: 0;
+}
+
+.claims-wrap {
+  margin: 0;
+}
+
+.claims-wrap > summary {
+  margin-bottom: 10px;
+}
+
+.install-steps-wrap {
+  margin-top: 4px;
+  min-width: 0;
+}
+
+.install-steps-wrap > summary {
+  font-size: 0.9375rem;
+}
+
+.install-steps-wrap[open] > summary {
+  margin-bottom: 8px;
+}
+
+/* 「揀科目／年級」找 app */
+.guide {
+  margin: 8px 0 0;
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.guide h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.guide-lede {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.guide-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.guide-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 140px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.guide-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 11px;
+  border: 1px solid var(--hairline);
+  background: var(--card-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.guide-result {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.guide-result p {
+  margin: 0 0 4px;
+}
+
+.guide-app {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.guide-reason {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.guide-none {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.guide-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.guide-alt a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.guide-open {
+  margin-top: 4px;
+}
+
+/* 截圖放大 dialog（native <dialog> + ::backdrop） */
+.shot-dialog {
+  width: min(calc(100vw - 24px), 420px);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+}
+
+.shot-dialog::backdrop {
+  background: rgba(4, 9, 18, 0.82);
+}
+
+.shot-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+
+.shot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.shot-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.shot-close {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 11px;
+  border: 1px solid var(--hairline);
+  background: var(--card-soft);
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.shot-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.shot-figure img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - 56px);
+  max-height: 76vh;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: var(--card-soft);
+}
+
+.shot-dialog figcaption {
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.shot-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.shot-pos {
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-nav {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------------------------------------------------------------
    響應式版面（2026-10-18）
 
    目標：同一頁喺 desktop／laptop／tablet／手機都係「設計過」而唔係
@@ -712,7 +1012,7 @@ footer a {
     font-size: 19px;
   }
 
-  .shots img {
+  .shot-btn {
     width: 180px;
   }
 }
@@ -735,7 +1035,7 @@ footer a {
     overflow-x: visible;
   }
 
-  .shots img {
+  .shot-btn {
     width: calc((100% - 20px) / 3);
   }
 

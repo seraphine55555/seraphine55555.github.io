@@ -97,8 +97,15 @@
       </header>
 
       <h2 data-i18n="apps.h2"></h2>
+      <nav class="quick-nav" data-i18n-aria="quick.label">
+        <a class="chip" href="#dictalab" data-i18n="guide.app.dictalab"></a>
+        <a class="chip" href="#mathslab" data-i18n="guide.app.mathslab"></a>
+        <a class="chip" href="#reading" data-i18n="guide.app.reading"></a>
+        <a class="chip" href="#sentence" data-i18n="guide.app.sentence"></a>
+        <a class="chip" href="#wordlab" data-i18n="guide.app.wordlab"></a>
+      </nav>
       <section class="apps">
-        <article class="app">
+        <article class="app" id="dictalab">
           <img src="icons/dictalab.png" alt="" width="56" height="56" />
           <div class="body">
             <h3>讀默 DictaLab</h3>
@@ -155,37 +162,47 @@
               </div>
             </div>
             <!-- 截圖：真瀏覽器影（tools/make-hub-shots.py），280 闊 WebP。
-                 loading="lazy" 一定要有，唔係 6 張圖會拖慢首屏。 -->
-            <div class="shots">
-              <img
-                src="shots/dictalab-1-home.webp"
-                data-i18n-alt="dl.shot1"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                src="shots/dictalab-2-proofread.webp"
-                data-i18n-alt="dl.shot2"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                src="shots/dictalab-4-dictate.webp"
-                data-i18n-alt="dl.shot3"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
+                 2026-12-26 card 2：卡片內收成 details（手機預設收起，桌面 ≥1120 自動展開），
+                 每張圖用 button 包住可撳開 <dialog> 放大（同一張圖檔）；loading="lazy" 保留。 -->
+            <details class="shots-wrap">
+              <summary data-i18n="shots.show3"></summary>
+              <div class="shots">
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/dictalab-1-home.webp"
+                    data-i18n-alt="dl.shot1"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/dictalab-2-proofread.webp"
+                    data-i18n-alt="dl.shot2"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/dictalab-4-dictate.webp"
+                    data-i18n-alt="dl.shot3"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              </div>
+            </details>
           </div>
         </article>
 
-        <article class="app">
+        <article class="app" id="mathslab">
           <img src="icons/mathslab.png" alt="" width="56" height="56" />
           <div class="body">
             <h3>數練 MathsLab</h3>
@@ -239,27 +256,34 @@
                 <p class="tiny muted" data-i18n-html="social.privacy"></p>
               </div>
             </div>
-            <div class="shots">
-              <img
-                src="shots/mathslab-1-home.webp"
-                data-i18n-alt="ml.shot1"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                src="shots/mathslab-2-practice.webp"
-                data-i18n-alt="ml.shot2"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
+            <details class="shots-wrap">
+              <summary data-i18n="shots.show2"></summary>
+              <div class="shots">
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/mathslab-1-home.webp"
+                    data-i18n-alt="ml.shot1"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/mathslab-2-practice.webp"
+                    data-i18n-alt="ml.shot2"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              </div>
+            </details>
           </div>
         </article>
-        <article class="app">
+        <article class="app" id="reading">
           <img src="icons/reading.png" alt="" width="56" height="56" />
           <div class="body">
             <h3>閱讀理解 Reading Lab</h3>
@@ -313,36 +337,45 @@
                 <p class="tiny muted" data-i18n-html="social.privacy"></p>
               </div>
             </div>
-            <div class="shots">
-              <img
-                src="shots/reading-1-home.webp"
-                data-i18n-alt="rd.shot1"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                src="shots/reading-2-passage.webp"
-                data-i18n-alt="rd.shot2"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                src="shots/reading-3-question.webp"
-                data-i18n-alt="rd.shot3"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
+            <details class="shots-wrap">
+              <summary data-i18n="shots.show3"></summary>
+              <div class="shots">
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/reading-1-home.webp"
+                    data-i18n-alt="rd.shot1"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/reading-2-passage.webp"
+                    data-i18n-alt="rd.shot2"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/reading-3-question.webp"
+                    data-i18n-alt="rd.shot3"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              </div>
+            </details>
           </div>
         </article>
 
-        <article class="app">
+        <article class="app" id="sentence">
           <img src="icons/sentence.png" alt="" width="56" height="56" />
           <div class="body">
             <h3>句子重組 Sentence Lab</h3>
@@ -396,44 +429,55 @@
                 <p class="tiny muted" data-i18n-html="social.privacy"></p>
               </div>
             </div>
-            <div class="shots">
-              <img
-                src="shots/sentence-1-home.webp"
-                data-i18n-alt="sg.shot1"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                src="shots/sentence-2-play.webp"
-                data-i18n-alt="sg.shot2"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                src="shots/sentence-3-combine.webp"
-                data-i18n-alt="sg.shot3"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                src="shots/sentence-4-error.webp"
-                data-i18n-alt="sg.shot4"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
+            <details class="shots-wrap">
+              <summary data-i18n="shots.show4"></summary>
+              <div class="shots">
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/sentence-1-home.webp"
+                    data-i18n-alt="sg.shot1"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/sentence-2-play.webp"
+                    data-i18n-alt="sg.shot2"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/sentence-3-combine.webp"
+                    data-i18n-alt="sg.shot3"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/sentence-4-error.webp"
+                    data-i18n-alt="sg.shot4"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              </div>
+            </details>
           </div>
         </article>
 
-        <article class="app">
+        <article class="app" id="wordlab">
           <img src="icons/wordlab.png" alt="" width="56" height="56" />
           <div class="body">
             <h3>詞語星球 WordLab</h3>
@@ -487,63 +531,108 @@
                 <p class="tiny muted" data-i18n-html="social.privacy"></p>
               </div>
             </div>
-            <div class="shots">
-              <img
-                src="shots/wordlab-1-home.webp"
-                data-i18n-alt="wl.shot1"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                src="shots/wordlab-2-tiers.webp"
-                data-i18n-alt="wl.shot2"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                src="shots/wordlab-3-flash.webp"
-                data-i18n-alt="wl.shot3"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                src="shots/wordlab-4-match.webp"
-                data-i18n-alt="wl.shot4"
-                width="280"
-                height="612"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
+            <details class="shots-wrap">
+              <summary data-i18n="shots.show4"></summary>
+              <div class="shots">
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/wordlab-1-home.webp"
+                    data-i18n-alt="wl.shot1"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/wordlab-2-tiers.webp"
+                    data-i18n-alt="wl.shot2"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/wordlab-3-flash.webp"
+                    data-i18n-alt="wl.shot3"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <button class="shot-btn" type="button" data-shot-open>
+                  <img
+                    src="shots/wordlab-4-match.webp"
+                    data-i18n-alt="wl.shot4"
+                    width="280"
+                    height="612"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              </div>
+            </details>
           </div>
         </article>
       </section>
 
+      <!-- 「揀科目／年級」找 app（2026-12-26 card 2）：
+           對應表放單一 JS 常數 APP_GUIDE（見下面 script）；呢度只係 UI。 -->
+      <section class="guide" id="guide" aria-labelledby="guide-title">
+        <h2 id="guide-title" data-i18n="guide.h2"></h2>
+        <p class="guide-lede" data-i18n="guide.lede"></p>
+        <div class="guide-controls">
+          <label class="guide-field">
+            <span data-i18n="guide.subject"></span>
+            <select id="guide-subject">
+              <option value="dictation" data-i18n="guide.subj.dictation"></option>
+              <option value="math" data-i18n="guide.subj.math"></option>
+              <option value="reading" data-i18n="guide.subj.reading"></option>
+              <option value="sentence" data-i18n="guide.subj.sentence"></option>
+              <option value="wordlab" data-i18n="guide.subj.wordlab"></option>
+            </select>
+          </label>
+          <label class="guide-field">
+            <span data-i18n="guide.grade"></span>
+            <select id="guide-grade">
+              <option value="P1">P1</option>
+              <option value="P2">P2</option>
+              <option value="P3">P3</option>
+              <option value="P4">P4</option>
+              <option value="P5">P5</option>
+              <option value="P6">P6</option>
+            </select>
+          </label>
+        </div>
+        <div class="guide-result" id="guide-result" role="status" aria-live="polite"></div>
+      </section>
+
       <h2 data-i18n="claims.h2"></h2>
-      <ul class="claims">
-        <li>
-          <span class="claim"><span class="tick">✓</span> <span data-i18n="claims.1.claim"></span></span>
-          <span class="check" data-i18n-html="claims.1.check"></span>
-        </li>
-        <li>
-          <span class="claim"><span class="tick">✓</span> <span data-i18n="claims.2.claim"></span></span>
-          <span class="check" data-i18n-html="claims.2.check"></span>
-        </li>
-        <li>
-          <span class="claim"><span class="tick">✓</span> <span data-i18n="claims.3.claim"></span></span>
-          <span class="check" data-i18n-html="claims.3.check"></span>
-        </li>
-        <li>
-          <span class="claim"><span class="tick">✓</span> <span data-i18n="claims.4.claim"></span></span>
-          <span class="check" data-i18n-html="claims.4.check"></span>
-        </li>
-      </ul>
+      <details class="claims-wrap" data-auto-desktop>
+        <summary data-i18n="claims.show"></summary>
+        <ul class="claims">
+          <li>
+            <span class="claim"><span class="tick">✓</span> <span data-i18n="claims.1.claim"></span></span>
+            <span class="check" data-i18n-html="claims.1.check"></span>
+          </li>
+          <li>
+            <span class="claim"><span class="tick">✓</span> <span data-i18n="claims.2.claim"></span></span>
+            <span class="check" data-i18n-html="claims.2.check"></span>
+          </li>
+          <li>
+            <span class="claim"><span class="tick">✓</span> <span data-i18n="claims.3.claim"></span></span>
+            <span class="check" data-i18n-html="claims.3.check"></span>
+          </li>
+          <li>
+            <span class="claim"><span class="tick">✓</span> <span data-i18n="claims.4.claim"></span></span>
+            <span class="check" data-i18n-html="claims.4.check"></span>
+          </li>
+        </ul>
+      </details>
 
       <h2 data-i18n="install.h2"></h2>
       <!--
@@ -561,25 +650,31 @@
         <div class="install-grid">
           <div class="install-card">
             <h3 data-i18n="install.android.h3"></h3>
-            <ol class="install-steps">
-              <li data-i18n-html="install.android.s1"></li>
-              <li data-i18n-html="install.android.s2"></li>
-              <li data-i18n-html="install.android.s3"></li>
-              <li data-i18n-html="install.android.s4"></li>
-            </ol>
-            <p class="install-note" data-i18n-html="install.android.note"></p>
+            <details class="install-steps-wrap" data-auto-desktop>
+              <summary data-i18n="install.showSteps"></summary>
+              <ol class="install-steps">
+                <li data-i18n-html="install.android.s1"></li>
+                <li data-i18n-html="install.android.s2"></li>
+                <li data-i18n-html="install.android.s3"></li>
+                <li data-i18n-html="install.android.s4"></li>
+              </ol>
+              <p class="install-note" data-i18n-html="install.android.note"></p>
+            </details>
           </div>
 
           <div class="install-card">
             <h3 data-i18n="install.ios.h3"></h3>
-            <ol class="install-steps">
-              <li data-i18n-html="install.ios.s1"></li>
-              <li data-i18n-html="install.ios.s2"></li>
-              <li data-i18n-html="install.ios.s3"></li>
-              <li data-i18n-html="install.ios.s4"></li>
-            </ol>
-            <p class="install-note" data-i18n-html="install.ios.note"></p>
-            <p class="install-note install-note--unverified" data-i18n-html="install.ios.unverified"></p>
+            <details class="install-steps-wrap" data-auto-desktop>
+              <summary data-i18n="install.showSteps"></summary>
+              <ol class="install-steps">
+                <li data-i18n-html="install.ios.s1"></li>
+                <li data-i18n-html="install.ios.s2"></li>
+                <li data-i18n-html="install.ios.s3"></li>
+                <li data-i18n-html="install.ios.s4"></li>
+              </ol>
+              <p class="install-note" data-i18n-html="install.ios.note"></p>
+              <p class="install-note install-note--unverified" data-i18n-html="install.ios.unverified"></p>
+            </details>
           </div>
         </div>
 
@@ -613,6 +708,26 @@
         <p data-i18n-html="footer.tracking"></p>
       </footer>
     </main>
+
+    <!-- 截圖放大（2026-12-26 card 2）：native <dialog>，同一張圖檔（唔另載新檔）。
+         Esc／native backdrop／關閉掣都閂到；閂咗 focus 返原本粒截圖掣。 -->
+    <dialog id="shot-dialog" class="shot-dialog" aria-labelledby="shot-dialog-title">
+      <div class="shot-panel">
+        <div class="shot-head">
+          <h2 id="shot-dialog-title" data-i18n="shots.dialogTitle"></h2>
+          <button type="button" class="shot-close" data-shot-close data-i18n-aria="shots.close">✕</button>
+        </div>
+        <figure class="shot-figure">
+          <img id="shot-dialog-img" alt="" />
+          <figcaption id="shot-dialog-cap"></figcaption>
+        </figure>
+        <div class="shot-nav">
+          <button type="button" class="btn" data-shot-prev data-i18n-aria="shots.prev">‹</button>
+          <span class="shot-pos" data-shot-pos></span>
+          <button type="button" class="btn" data-shot-next data-i18n-aria="shots.next">›</button>
+        </div>
+      </div>
+    </dialog>
 
     <!-- 讚好／留言：公開設定放喺 social.config.js。
          2026-12-26 起已清空（功能關閉，social 區塊保持 hidden）；門戶唔再有任何第三方請求。
@@ -654,7 +769,7 @@
           'hero.lede2': [
             '唔使帳號、冇廣告，亦唔會上傳你嘅資料 —— 全程只有本站請求。',
             '毋須帳號、沒有廣告，亦不會上傳你的資料 —— 全程只有本站請求。',
-            'No account, no ads, and nothing is uploaded — every request goes to this site only.',
+            'No account, no ads, nothing uploaded — requests go to this site only.',
           ],
 
           'apps.h2': ['我嘅 app', '我的應用程式', 'My apps'],
@@ -715,11 +830,81 @@
             'DictaLab, MathsLab, Reading Lab, Sentence Lab and WordLab — five primary school practice apps that work offline. No account, no ads, nothing uploaded.',
           ],
 
+          /* ---- 快速跳轉（2026-12-26 card 2）---- */
+          'quick.label': ['快速跳轉', '快速跳轉', 'Quick links'],
+
+          /* ---- 揀科目／年級找 app（2026-12-26 card 2）---- */
+          'guide.h2': ['揀科目／年級搵 app', '選擇科目／年級尋找應用程式', 'Find an app by subject and grade'],
+          'guide.lede': [
+            '揀小朋友讀緊嘅科目同年級，即刻睇邊個 app 啱。',
+            '選擇小朋友就讀的科目與年級，立即查看哪個應用程式合適。',
+            'Pick your child’s subject and grade to see which app fits.',
+          ],
+          'guide.subject': ['科目', '科目', 'Subject'],
+          'guide.grade': ['年級', '年級', 'Grade'],
+          'guide.subj.dictation': ['中文默書', '中文默書', 'Chinese dictation'],
+          'guide.subj.math': ['數學', '數學', 'Maths'],
+          'guide.subj.reading': ['英文閱讀', '英文閱讀', 'English reading'],
+          'guide.subj.sentence': ['英文句子', '英文句子', 'English sentences'],
+          'guide.subj.wordlab': ['英文生字', '英文生字', 'English vocabulary'],
+          'guide.app.dictalab': ['讀默', '讀默', 'DictaLab'],
+          'guide.app.mathslab': ['數練', '數練', 'MathsLab'],
+          'guide.app.reading': ['閱讀理解', '閱讀理解', 'Reading Lab'],
+          'guide.app.sentence': ['句子重組', '句子重組', 'Sentence Lab'],
+          'guide.app.wordlab': ['詞語星球', '詞語星球', 'WordLab'],
+          'guide.reason.dictalab': [
+            '中英文默書都啱，小學各級都用得（冇年級限制）。',
+            '中英文默書均適用，小學各級皆可使用（不設年級限制）。',
+            'For Chinese and English dictation at any primary level — no grade limit.',
+          ],
+          'guide.reason.mathslab': [
+            '跟香港小學課程編排，即時批改、逐步解法、錯題重練。',
+            '依據香港小學課程編排，即時批改、逐步解法、錯題重練。',
+            'Aligned with the Hong Kong primary curriculum — instant marking, step-by-step solutions and mistake drills.',
+          ],
+          'guide.reason.reading': [
+            '18 篇短文、90 題，逐個選項解釋，附工作紙同錯題本。',
+            '18 篇短文、90 題，逐個選項解釋，附工作紙與錯題本。',
+            '18 passages and 90 questions with per-option explanations, worksheets and a mistake book.',
+          ],
+          'guide.reason.sentence': [
+            '重組、合併、改錯三種模式，每題有文法提示同全句翻譯。',
+            '重組、合併、改錯三種模式，每題有文法提示與全句翻譯。',
+            'Three modes — unscramble, combine and error hunt — with grammar notes and full translations.',
+          ],
+          'guide.reason.wordlab': [
+            '5,000 個常用英文生字，字卡、配對、快問快答，自動安排重練。',
+            '5,000 個常用英文生字，字卡、配對、快問快答，自動安排重練。',
+            '5,000 common English headwords with flashcards, matching, quick quizzes and scheduled review.',
+          ],
+          'guide.none': [
+            '呢個年級暫時未有（{subject}由 {from} 起）。',
+            '這個年級暫時未有（{subject}由 {from} 起）。',
+            'No app for this grade yet ({subject} starts at {from}).',
+          ],
+          'guide.alt': ['呢個年級適用：', '這個年級適用：', 'Available for this grade: '],
+          'guide.open': ['開啟', '開啟', 'Open'],
+
+          /* ---- 截圖收起／放大（2026-12-26 card 2）---- */
+          'shots.show2': ['睇 2 張截圖', '查看 2 張截圖', 'View 2 screenshots'],
+          'shots.show3': ['睇 3 張截圖', '查看 3 張截圖', 'View 3 screenshots'],
+          'shots.show4': ['睇 4 張截圖', '查看 4 張截圖', 'View 4 screenshots'],
+          'shots.dialogTitle': ['截圖預覽', '截圖預覽', 'Screenshot preview'],
+          'shots.close': ['閂閉截圖預覽', '關閉截圖預覽', 'Close screenshot preview'],
+          'shots.prev': ['上一張截圖', '上一張截圖', 'Previous screenshot'],
+          'shots.next': ['下一張截圖', '下一張截圖', 'Next screenshot'],
+          'install.showSteps': ['睇安裝步驟', '查看安裝步驟', 'See the steps'],
+          'claims.show': [
+            '睇 4 項承諾同自行驗證方法',
+            '查看 4 項承諾與自行驗證方法',
+            'See the four promises and how to check them',
+          ],
+
           'dl.tag': ['中文 · 英文默書練習', '中文 · 英文默書練習', 'Chinese & English dictation practice'],
           'dl.desc': [
             '影一次老師派嘅詞語表，app 幫你讀。小朋友可以自己練，唔使家長一直陪住讀。',
             '拍攝一次老師派發的詞語表，應用程式會代為朗讀。小朋友可自行練習，毋須家長一直陪伴朗讀。',
-            'Photograph the word list from school once and the app reads it aloud. Children can practise on their own, without a parent reading alongside.',
+            'Snap the school word list once and the app reads it aloud — children can practise on their own.',
           ],
           'dl.cta': ['直接開網頁版', '直接開啟網頁版', 'Open the web version'],
           'dl.android': ['Android 版（測試中）', 'Android 版本（測試中）', 'Android (in testing)'],
@@ -747,7 +932,7 @@
           'ml.desc': [
             '跟香港課程編排：即時批改、逐步解法、錯題重練。題目由程式生成，可以無限重做。',
             '依據香港課程編排：即時批改、逐步解法、錯題重練。題目由程式生成，可無限次重做。',
-            'Aligned with the Hong Kong curriculum: instant marking, step-by-step solutions, mistake drills. Questions are generated by code, so they can be redone endlessly.',
+            'Hong Kong curriculum, instant marking, step-by-step solutions and mistake drills — questions are generated and endless.',
           ],
           'ml.cta': ['直接開網頁版', '直接開啟網頁版', 'Open the web version'],
           'ml.android': ['Android 版未上架', 'Android 版本尚未上架', 'Android (coming soon)'],
@@ -769,7 +954,7 @@
           'rd.desc': [
             '18 篇短文、90 題，每題逐個選項解釋；有生字（IPA）、文法點、工作紙同錯題本列印。進度同錯題只存喺呢部機。',
             '18 篇短文、90 題，每題逐個選項解釋；有生字（IPA）、文法點、工作紙與錯題本列印。進度與錯題只存在這台裝置。',
-            '18 passages and 90 questions with per-option explanations, vocabulary (IPA), grammar notes, printable worksheets and a mistake book. Progress stays on this device.',
+            '18 passages and 90 questions with per-option explanations, IPA vocabulary, grammar notes and printable worksheets. Progress stays on this device.',
           ],
           'rd.cta': ['開啟閱讀理解', '開啟閱讀理解', 'Open Reading Lab'],
           'rd.shot1': [
@@ -795,7 +980,7 @@
           'sg.desc': [
             '三種模式：重組（12 句）、合併（18 題：揀連接詞再排句）、改錯（9 題：點錯字再揀修正）。每題有文法提示同全句翻譯，首次載入後可離線使用。',
             '三種模式：重組（12 句）、合併（18 題：選連接詞再排句）、改錯（9 題：點錯字再選修正）。每題有文法提示與全句翻譯，首次載入後可離線使用。',
-            'Three modes: unscramble (12 sentences), combine (18 items: pick a connector, then build the merged sentence) and error hunt (9 items: tap the mistake, then pick the fix). Grammar notes and translations throughout. Works offline after the first visit.',
+            'Three modes: unscramble (12), combine (18) and error hunt (9), each with grammar notes and full translations. Works offline after the first visit.',
           ],
           'sg.cta': ['開啟句子重組', '開啟句子重組', 'Open Sentence Builder'],
           'sg.shot1': [
@@ -827,7 +1012,7 @@
           'wl.desc': [
             '5,000 個常用英文 headword（配中文釋義）＋ 96 個有人手例句嘅雙語概念，英文同中文方向分開學。每個字有「必學／需要學／平時少用／錦上添花」同「基礎／進階／挑戰」分級，可以篩選集中練。字卡、6 對配對、4 選 1 快問快答；每次答題自動安排 1/3/7/14/30 日後重練，進度同連續日數只存喺呢部機。',
             '5,000 個常用英文 headword（配中文釋義）＋ 96 個有人手例句的雙語概念，英文與中文方向分開學。每個字有「必學／需要學／平時少用／錦上添花」和「基礎／進階／挑戰」分級，可以篩選集中練。字卡、6 對配對、4 選 1 快問快答；每次答題自動安排 1/3/7/14/30 日後重練，進度與連續日數只存在這台裝置。',
-            '5,000 common English headwords with Chinese meanings, plus 96 hand-written bilingual concepts with examples. Every entry has a priority tier (must learn / should learn / less common / bonus) and a difficulty band (basic / developing / challenge) you can filter by. Flashcards, a 6-pair match game and a 4-choice quiz; every answer schedules the next review in 1/3/7/14/30 days. Progress and streaks stay on this device.',
+            '5,000 common English headwords with Chinese meanings, plus 96 bilingual concepts. Filter by priority and difficulty; practise with flashcards, matching and quizzes. Progress stays on this device.',
           ],
           'wl.cta': ['開啟詞語星球', '開啟詞語星球', 'Open WordLab'],
           'wl.shot1': [
@@ -1209,6 +1394,201 @@
               }
             });
           })(appShareBtns[ai]);
+        }
+
+        /* ---- 桌面自動展開收起區（2026-12-26 card 2）----
+           手機（<1120）預設收起截圖／承諾／安裝步驟；桌面 ≥1120 自動展開，
+           令現有「1120px 以上截圖 3-up 入卡」守衛仍然量到真內容。 */
+        var autoDetails = document.querySelectorAll('details[data-auto-desktop]');
+        var desktopMq = window.matchMedia ? window.matchMedia('(min-width: 1120px)') : null;
+
+        function syncAutoDetails() {
+          if (!desktopMq) return;
+          for (var di = 0; di < autoDetails.length; di++) {
+            autoDetails[di].open = desktopMq.matches;
+          }
+        }
+        syncAutoDetails();
+        if (desktopMq) {
+          if (desktopMq.addEventListener) desktopMq.addEventListener('change', syncAutoDetails);
+          else if (desktopMq.addListener) desktopMq.addListener(syncAutoDetails);
+        }
+
+        /* ---- 「揀科目／年級」找 app（2026-12-26 card 2）----
+           對應表放單一常數 APP_GUIDE，加 app 只需加一項。
+           讀默（dictalab）冇年級限制：小學各級都用得，所以唔係亂標 P1–P6。 */
+        var APP_GUIDE = {
+          grades: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'],
+          subjects: [
+            {
+              id: 'dictation',
+              labelKey: 'guide.subj.dictation',
+              app: 'dictalab',
+              href: 'dictalab/',
+              nameKey: 'guide.app.dictalab',
+              reasonKey: 'guide.reason.dictalab',
+              grades: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'],
+            },
+            {
+              id: 'math',
+              labelKey: 'guide.subj.math',
+              app: 'mathslab',
+              href: 'mathslab/',
+              nameKey: 'guide.app.mathslab',
+              reasonKey: 'guide.reason.mathslab',
+              grades: ['P3', 'P4', 'P5', 'P6'],
+              from: 'P3',
+            },
+            {
+              id: 'reading',
+              labelKey: 'guide.subj.reading',
+              app: 'reading',
+              href: 'reading/',
+              nameKey: 'guide.app.reading',
+              reasonKey: 'guide.reason.reading',
+              grades: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'],
+            },
+            {
+              id: 'sentence',
+              labelKey: 'guide.subj.sentence',
+              app: 'sentence',
+              href: 'sentence/',
+              nameKey: 'guide.app.sentence',
+              reasonKey: 'guide.reason.sentence',
+              grades: ['P3', 'P4', 'P5', 'P6'],
+              from: 'P3',
+            },
+            {
+              id: 'wordlab',
+              labelKey: 'guide.subj.wordlab',
+              app: 'wordlab',
+              href: 'wordlab/',
+              nameKey: 'guide.app.wordlab',
+              reasonKey: 'guide.reason.wordlab',
+              grades: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'],
+            },
+          ],
+        };
+        window.HUB_APP_GUIDE = APP_GUIDE;
+
+        var guideSubject = document.getElementById('guide-subject');
+        var guideGrade = document.getElementById('guide-grade');
+        var guideResult = document.getElementById('guide-result');
+
+        function guideRender() {
+          if (!guideSubject || !guideGrade || !guideResult) return;
+          var lang = document.documentElement.getAttribute('data-lang') || 'zh';
+          var subjectId = guideSubject.value;
+          var grade = guideGrade.value;
+          var subject = null;
+          for (var gi = 0; gi < APP_GUIDE.subjects.length; gi++) {
+            if (APP_GUIDE.subjects[gi].id === subjectId) subject = APP_GUIDE.subjects[gi];
+          }
+          function tr(key) {
+            var v = pick(key, lang);
+            return v === null || v === undefined ? '' : v;
+          }
+          if (subject && subject.grades.indexOf(grade) >= 0) {
+            guideResult.setAttribute('data-state', 'ok');
+            guideResult.setAttribute('data-app', subject.app);
+            guideResult.setAttribute('data-grade', grade);
+            guideResult.innerHTML =
+              '<p class="guide-app">' + tr(subject.nameKey) + '</p>' +
+              '<p class="guide-reason">' + tr(subject.reasonKey) + '</p>' +
+              '<a class="btn primary guide-open" href="' + subject.href + '">' + tr('guide.open') + '</a>';
+            return;
+          }
+          guideResult.setAttribute('data-state', 'none');
+          guideResult.removeAttribute('data-app');
+          guideResult.setAttribute('data-grade', grade);
+          var noneText = tr('guide.none')
+            .replace('{subject}', subject ? tr(subject.labelKey) : '')
+            .replace('{from}', subject && subject.from ? subject.from : '');
+          var altLinks = '';
+          for (var si = 0; si < APP_GUIDE.subjects.length; si++) {
+            var alt = APP_GUIDE.subjects[si];
+            if (alt.grades.indexOf(grade) < 0) continue;
+            altLinks +=
+              '<a href="' + alt.href + '">' + tr(alt.nameKey) + '</a>';
+          }
+          guideResult.innerHTML =
+            '<p class="guide-none">' + noneText + '</p>' +
+            (altLinks
+              ? '<p class="guide-alt"><span>' + tr('guide.alt') + '</span> ' + altLinks + '</p>'
+              : '');
+        }
+
+        if (guideSubject && guideGrade) {
+          guideSubject.addEventListener('change', guideRender);
+          guideGrade.addEventListener('change', guideRender);
+          document.addEventListener('hub-lang', guideRender);
+          guideRender();
+        }
+
+        /* ---- 截圖放大 lightbox（2026-12-26 card 2）----
+           native <dialog>：聚焦入去、Esc／backdrop／關閉掣都閂到，閂咗 focus 返原位；
+           放大用返原本嗰張圖嘅 src（唔另載新檔），alt 跟 data-i18n-alt。 */
+        var shotDialog = document.getElementById('shot-dialog');
+        if (shotDialog && typeof shotDialog.showModal === 'function') {
+          var shotDialogImg = document.getElementById('shot-dialog-img');
+          var shotDialogCap = document.getElementById('shot-dialog-cap');
+          var shotDialogPos = shotDialog.querySelector('[data-shot-pos]');
+          var shotCloseBtn = shotDialog.querySelector('[data-shot-close]');
+          var shotPrevBtn = shotDialog.querySelector('[data-shot-prev]');
+          var shotNextBtn = shotDialog.querySelector('[data-shot-next]');
+          var shotList = [];
+          var shotIndex = -1;
+          var shotTrigger = null;
+
+          function showShot(index) {
+            if (!shotList.length) return;
+            shotIndex = ((index % shotList.length) + shotList.length) % shotList.length;
+            var source = shotList[shotIndex].querySelector('img');
+            if (!source) return;
+            shotDialogImg.src = source.currentSrc || source.src;
+            shotDialogImg.alt = source.alt || '';
+            if (shotDialogCap) shotDialogCap.textContent = source.alt || '';
+            if (shotDialogPos) shotDialogPos.textContent = shotIndex + 1 + ' / ' + shotList.length;
+          }
+
+          function openShots(list, trigger, start) {
+            shotList = list;
+            shotTrigger = trigger;
+            showShot(start);
+            if (!shotDialog.open) shotDialog.showModal();
+            if (shotCloseBtn) shotCloseBtn.focus();
+          }
+
+          var shotBtns = document.querySelectorAll('.shot-btn');
+          for (var sbi = 0; sbi < shotBtns.length; sbi++) {
+            (function (sbtn) {
+              sbtn.addEventListener('click', function () {
+                var wrap = sbtn.closest('.shots');
+                if (!wrap) return;
+                var list = Array.prototype.slice.call(wrap.querySelectorAll('.shot-btn'));
+                openShots(list, sbtn, list.indexOf(sbtn));
+              });
+            })(shotBtns[sbi]);
+          }
+
+          if (shotCloseBtn) shotCloseBtn.addEventListener('click', function () { shotDialog.close(); });
+          if (shotPrevBtn) shotPrevBtn.addEventListener('click', function () { showShot(shotIndex - 1); });
+          if (shotNextBtn) shotNextBtn.addEventListener('click', function () { showShot(shotIndex + 1); });
+          shotDialog.addEventListener('click', function (ev) {
+            if (ev.target === shotDialog) shotDialog.close();
+          });
+          shotDialog.addEventListener('close', function () {
+            if (shotTrigger && typeof shotTrigger.focus === 'function') shotTrigger.focus();
+          });
+          document.addEventListener('hub-lang', function () {
+            if (shotDialog.open && shotIndex >= 0 && shotList[shotIndex]) {
+              var source = shotList[shotIndex].querySelector('img');
+              if (source) {
+                shotDialogImg.alt = source.alt || '';
+                if (shotDialogCap) shotDialogCap.textContent = source.alt || '';
+              }
+            }
+          });
         }
 
         /* 2026-10-18：social.js（讚好／留言）需要翻譯同語言資訊，
