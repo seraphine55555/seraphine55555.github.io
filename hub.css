@@ -189,6 +189,26 @@ h2 {
   pointer-events: none;
 }
 
+/* 每張 app 卡嘅獨立分享狀態（2026-12-26）：
+   「已複製」同「請複製連結」都要睇得見，長 URL 唔可以撐爆張卡。 */
+.share-status {
+  display: inline-block;
+  align-self: center;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ok);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.share-status[data-state='error'] {
+  color: #f6c66a;
+}
+
 /*
  * app 截圖條（2026-10-17 加）。
  *
