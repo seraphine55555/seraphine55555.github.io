@@ -613,6 +613,60 @@
         <div class="guide-result" id="guide-result" role="status" aria-live="polite"></div>
       </section>
 
+      <!-- 跨 app 進度備份／匯入（2026-12-26 card 4）：純本機（Blob／FileReader／localStorage），
+           邏輯喺 backup.js；備份 key 白名單同 docs 一致：dictalab/、mathslab.、reading/、
+           sentence/、wordlab/、hub/events。匯入一定要經確認 dialog 先寫入。 -->
+      <section class="backup" id="backup" aria-labelledby="backup-title">
+        <h2 id="backup-title" data-i18n="backup.h2"></h2>
+        <p class="backup-lede" data-i18n="backup.lede"></p>
+        <div class="backup-actions">
+          <button class="btn primary" id="backup-download" type="button" data-i18n="backup.download"></button>
+          <label class="btn backup-file" for="backup-file">
+            <span data-i18n="backup.import"></span>
+            <input
+              class="sr-only"
+              id="backup-file"
+              type="file"
+              accept=".json,application/json"
+              data-i18n-aria="backup.fileAria"
+            />
+          </label>
+        </div>
+        <p class="backup-note" data-i18n="backup.note"></p>
+        <p class="backup-status" id="backup-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- 常見問題（2026-12-26 card 4）：<details> 默認收起；答案逐條對應實際做法
+           （列印只限閱讀理解／數練；回饋渠道只有電郵＋測試群組）。 -->
+      <section class="faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title" data-i18n="faq.h2"></h2>
+        <p class="faq-lede" data-i18n-html="faq.lede"></p>
+        <details class="faq-item">
+          <summary data-i18n="faq.q1"></summary>
+          <p data-i18n="faq.a1"></p>
+        </details>
+        <details class="faq-item">
+          <summary data-i18n="faq.q2"></summary>
+          <p data-i18n="faq.a2"></p>
+        </details>
+        <details class="faq-item">
+          <summary data-i18n="faq.q3"></summary>
+          <p data-i18n-html="faq.a3"></p>
+        </details>
+        <details class="faq-item">
+          <summary data-i18n="faq.q4"></summary>
+          <p data-i18n="faq.a4"></p>
+        </details>
+        <details class="faq-item">
+          <summary data-i18n="faq.q5"></summary>
+          <p data-i18n="faq.a5"></p>
+        </details>
+        <details class="faq-item">
+          <summary data-i18n="faq.q6"></summary>
+          <p data-i18n-html="faq.a6"></p>
+        </details>
+      </section>
+
       <h2 data-i18n="claims.h2"></h2>
       <details class="claims-wrap" data-auto-desktop>
         <summary data-i18n="claims.show"></summary>
@@ -708,6 +762,14 @@
           ><a href="https://seraphine55555.github.io/dictalab-privacy/" data-i18n="footer.dl"></a> ／
           <a href="privacy/mathslab/" data-i18n="footer.ml"></a>
         </p>
+        <p class="footer-feedback">
+          <span data-i18n="feedback.label"></span
+          ><a href="mailto:seraphine55555@gmail.com?subject=Primary%20Practice%20Portal%20feedback"
+            >seraphine55555@gmail.com</a
+          >
+          ·
+          <a href="https://groups.google.com/g/dictalab-testers" data-i18n="feedback.group"></a>
+        </p>
         <p data-i18n-html="footer.tracking"></p>
       </footer>
     </main>
@@ -728,6 +790,21 @@
           <button type="button" class="btn" data-shot-prev data-i18n-aria="shots.prev">‹</button>
           <span class="shot-pos" data-shot-pos></span>
           <button type="button" class="btn" data-shot-next data-i18n-aria="shots.next">›</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 匯入確認（2026-12-26 card 4）：native <dialog>，寫入前先確認；
+         檔名用 textContent 顯示（唔用 innerHTML）。Esc／取消 = 唔改任何 key。 -->
+    <dialog id="backup-confirm" class="backup-dialog" aria-labelledby="backup-confirm-title">
+      <div class="backup-panel">
+        <h2 id="backup-confirm-title" data-i18n="backup.confirm.title"></h2>
+        <p data-i18n="backup.confirm.body"></p>
+        <p class="backup-confirm-file" id="backup-confirm-file"></p>
+        <p class="backup-confirm-count" id="backup-confirm-count"></p>
+        <div class="backup-confirm-actions">
+          <button class="btn" type="button" id="backup-confirm-cancel" data-i18n="backup.cancel"></button>
+          <button class="btn primary" type="button" id="backup-confirm-apply" data-i18n="backup.confirm.apply"></button>
         </div>
       </div>
     </dialog>
@@ -1141,6 +1218,147 @@
             'If you would like to help: join the tester group first, then download from Play with the <b>same</b> Google account. Using different accounts makes Play treat you as a non-tester.',
           ],
           'recruit.cta': ['加入測試群組', '加入測試群組', 'Join the tester group'],
+
+          /* ---- 備份／匯入（2026-12-26 card 4）---- */
+          'backup.h2': ['備份同還原你嘅進度', '備份與還原你的進度', 'Back up and restore your progress'],
+          'backup.lede': [
+            '所有 app 嘅進度只存喺呢部機嘅瀏覽器。下載備份檔可以喺換電話或者清咗瀏覽器資料之前留低一份。',
+            '所有應用程式的進度只存在這部裝置的瀏覽器。下載備份檔可在更換裝置或清除瀏覽器資料前保留一份。',
+            'Progress stays in this browser. Download a backup before switching devices or clearing data.',
+          ],
+          'backup.download': ['下載備份', '下載備份', 'Download backup'],
+          'backup.import': ['匯入備份檔', '匯入備份檔', 'Import backup file'],
+          'backup.fileAria': ['選擇備份 JSON 檔', '選擇備份 JSON 檔', 'Choose a backup JSON file'],
+          'backup.note': [
+            '備份檔只存喺你部機、唔會上傳，可以用嚟換機。',
+            '備份檔只存在你的裝置、不會上傳，可用於更換裝置。',
+            'The backup file stays on your device and is never uploaded. You can use it to move to a new device.',
+          ],
+          'backup.status.downloaded': [
+            '已下載備份（{n} 個 key）。',
+            '已下載備份（{n} 個 key）。',
+            'Backup downloaded ({n} keys).',
+          ],
+          'backup.status.imported': [
+            '已匯入 {n} 個 key。請重新整理呢一頁，新進度先會套用。',
+            '已匯入 {n} 個 key。請重新整理此頁，新進度才會套用。',
+            'Imported {n} keys. Reload this page to apply the new progress.',
+          ],
+          'backup.status.cancelled': [
+            '已取消，本機進度冇改動。',
+            '已取消，本機進度沒有改動。',
+            'Cancelled. Your local progress was not changed.',
+          ],
+          'backup.confirm.title': ['確認匯入備份？', '確認匯入備份？', 'Import this backup?'],
+          'backup.confirm.body': [
+            '匯入會覆蓋呢部機現有嘅 app 進度（只限 app 進度，其他設定不變）。',
+            '匯入會覆蓋這部裝置現有的應用程式進度（只限應用程式進度，其他設定不變）。',
+            'Importing will overwrite the app progress on this device (app progress only; other settings are unchanged).',
+          ],
+          'backup.confirm.file': ['檔案：{name}', '檔案：{name}', 'File: {name}'],
+          'backup.confirm.count': ['會還原 {n} 個 key。', '會還原 {n} 個 key。', 'This will restore {n} keys.'],
+          'backup.confirm.apply': ['確認覆蓋並匯入', '確認覆蓋並匯入', 'Overwrite and import'],
+          'backup.cancel': ['取消', '取消', 'Cancel'],
+          'backup.err.format': [
+            '呢個檔案唔係門戶備份檔（app 唔啱）。本機進度冇改動。',
+            '這個檔案不是門戶備份檔（app 不符）。本機進度沒有改動。',
+            'This file is not a portal backup (wrong app field). Your local progress was not changed.',
+          ],
+          'backup.err.version': [
+            '備份版本唔支援（需要 version 1）。本機進度冇改動。',
+            '不支援這個備份版本（需要 version 1）。本機進度沒有改動。',
+            'Unsupported backup version (version 1 is required). Your local progress was not changed.',
+          ],
+          'backup.err.data': [
+            '備份檔入面嘅進度資料格式唔啱。本機進度冇改動。',
+            '備份檔內的進度資料格式不正確。本機進度沒有改動。',
+            'The progress data in this backup file is not in the expected format. Your local progress was not changed.',
+          ],
+          'backup.err.key': [
+            '備份檔包含唔支援嘅 key。本機進度冇改動。',
+            '備份檔包含不支援的 key。本機進度沒有改動。',
+            'This backup file contains an unsupported key. Your local progress was not changed.',
+          ],
+          'backup.err.tooBig': [
+            '備份檔太大（上限 5MB）。本機進度冇改動。',
+            '備份檔太大（上限 5MB）。本機進度沒有改動。',
+            'This backup file is too large (5MB limit). Your local progress was not changed.',
+          ],
+          'backup.err.badJson': [
+            '讀唔到呢個檔案：唔係有效嘅 JSON。本機進度冇改動。',
+            '無法讀取這個檔案：不是有效的 JSON。本機進度沒有改動。',
+            'Could not read this file: it is not valid JSON. Your local progress was not changed.',
+          ],
+          'backup.err.read': [
+            '讀取檔案失敗。本機進度冇改動。',
+            '讀取檔案失敗。本機進度沒有改動。',
+            'Could not read the file. Your local progress was not changed.',
+          ],
+          'backup.err.write': [
+            '寫入本機儲存空間失敗（可能空間不足）。本機進度已還原到匯入前。',
+            '寫入本機儲存空間失敗（可能空間不足）。本機進度已還原到匯入前。',
+            'Could not save to local storage (it may be full). Your local progress was restored to how it was before the import.',
+          ],
+          'backup.err.storage': [
+            '呢個瀏覽器而家唔俾用本機儲存空間。',
+            '這個瀏覽器目前不允許使用本機儲存空間。',
+            'This browser is not allowing local storage right now.',
+          ],
+          'backup.err.download': ['下載備份失敗。', '下載備份失敗。', 'Could not download the backup.'],
+
+          /* ---- 常見問題（2026-12-26 card 4）---- */
+          'faq.h2': ['常見問題', '常見問題', 'Frequently asked questions'],
+          'faq.lede': [
+            '家長最常問嘅幾條，答案都對應而家嘅實際做法。想裝落主畫面？<a href="#install">睇安裝步驟</a>。',
+            '家長最常問的幾條，答案都對應目前的實際做法。想安裝到主畫面？<a href="#install">看安裝步驟</a>。',
+            'Quick answers for parents. Want it on your home screen? <a href="#install">See the install steps</a>.',
+          ],
+          'faq.q1': ['進度存喺邊？會唔會上傳？', '進度存在哪裡？會不會上傳？', 'Where is my progress stored?'],
+          'faq.a1': [
+            '進度只存喺你部機嘅瀏覽器（localStorage），唔會上傳。',
+            '進度只存在你裝置的瀏覽器（localStorage），不會上傳。',
+            'Progress is stored only in the browser on this device (localStorage) and is never uploaded.',
+          ],
+          'faq.q2': [
+            '換電話或者清咗瀏覽器資料，進度會唔會冇？',
+            '更換裝置或清除瀏覽器資料，進度會不會消失？',
+            'What if I change device or clear data?',
+          ],
+          'faq.a2': [
+            '會。進度唔會跟帳號同步，換電話或者清咗瀏覽器資料就會冇咗。請先用上面「下載備份」保存一個備份檔，再喺新裝置用「匯入備份檔」還原。備份檔只存喺你部機，唔會上傳。',
+            '會。進度不會跟隨帳號同步，更換裝置或清除瀏覽器資料就會消失。請先用上方「下載備份」保存備份檔，再在新裝置用「匯入備份檔」還原。備份檔只存在你的裝置，不會上傳。',
+            'Yes. Progress is not synced to an account, so changing device or clearing browser data erases it. Use Download backup above to save a backup file first, then use Import backup file on the new device. The backup file stays on your device and is never uploaded.',
+          ],
+          'faq.q3': ['Android 版幾時有？', 'Android 版什麼時候推出？', 'When will Android be available?'],
+          'faq.a3': [
+            '讀默嘅 Android 版而家做緊封閉測試：Google Play 要求 12 位測試者連續 14 日參與，先可以正式上架。想幫手可以<a href="https://groups.google.com/g/dictalab-testers">加入測試群組</a>。數練嘅 Android 版暫時未上架。',
+            '讀默的 Android 版目前正在進行封閉測試：Google Play 要求 12 位測試者連續 14 日參與，才可以正式上架。想幫忙可以<a href="https://groups.google.com/g/dictalab-testers">加入測試群組</a>。數練的 Android 版暫時未上架。',
+            'The Android version of DictaLab is in closed testing: Google Play requires 12 testers for 14 consecutive days before it can be released. To help, <a href="https://groups.google.com/g/dictalab-testers">join the tester group</a>. The Android version of MathsLab is not released yet.',
+          ],
+          'faq.q4': ['點樣列印工作紙？', '如何列印工作紙？', 'How do I print worksheets?'],
+          'faq.a4': [
+            '閱讀理解可以列印工作紙同錯題本；數練可以出可直接列印嘅 A4 工作紙。其餘三個 app 暫時未有列印功能。',
+            '閱讀理解可以列印工作紙和錯題本；數練可以列印可直接列印的 A4 工作紙。其餘三個應用程式暫時未有列印功能。',
+            'Reading Lab can print worksheets and a missed-questions book; MathsLab can generate printable A4 worksheets. The other three apps do not have a print feature yet.',
+          ],
+          'faq.q5': ['點解唔使登入？有冇廣告？', '為什麼毋須登入？有沒有廣告？', 'Why is there no login? Are there ads?'],
+          'faq.a5': [
+            '唔使帳號、冇廣告、亦冇追蹤。進度只存喺你部機嘅瀏覽器，所以唔使登入；門戶同五個 app 全程只有本站請求，冇任何第三方。',
+            '毋須帳號、沒有廣告，也沒有追蹤。進度只存在你裝置的瀏覽器，所以毋須登入；門戶與五個應用程式全程只有本站請求，沒有任何第三方。',
+            'No account, no ads and no tracking. Progress lives only in the browser on this device, so there is nothing to sign in to; the portal and all five apps only ever talk to this site, with no third parties.',
+          ],
+          'faq.q6': [
+            '點報問題或者畀意見？',
+            '如何報告問題或提供意見？',
+            'How do I report a problem?',
+          ],
+          'faq.a6': [
+            '可以電郵 <a href="mailto:seraphine55555@gmail.com?subject=Primary%20Practice%20Portal%20feedback">seraphine55555@gmail.com</a>，或者去 <a href="https://groups.google.com/g/dictalab-testers">Google 測試群組</a> 留言。',
+            '可以電郵 <a href="mailto:seraphine55555@gmail.com?subject=Primary%20Practice%20Portal%20feedback">seraphine55555@gmail.com</a>，或到 <a href="https://groups.google.com/g/dictalab-testers">Google 測試群組</a> 留言。',
+            'Email <a href="mailto:seraphine55555@gmail.com?subject=Primary%20Practice%20Portal%20feedback">seraphine55555@gmail.com</a>, or post in the <a href="https://groups.google.com/g/dictalab-testers">Google tester group</a>.',
+          ],
+          'feedback.label': ['畀意見／報問題：', '提供意見／報告問題：', 'Feedback / report a problem: '],
+          'feedback.group': ['測試群組', '測試群組', 'Tester group'],
 
           'footer.privacy': ['私隱政策：', '私隱政策：', 'Privacy policy: '],
           'footer.dl': ['讀默', '讀默', '讀默'],
@@ -1619,6 +1837,9 @@
         };
       })();
     </script>
+    <!-- 跨 app 進度備份／匯入（2026-12-26 card 4）：要喺主 script 之後（用 window.HUB_I18N），
+         純本機、零網絡。 -->
+    <script src="backup.js"></script>
     <script>
       /* 門戶 Service Worker（2026-12-26）：相對路徑，本機同線上 root 都用得；
          註冊失敗唔阻 app（catch 吞掉），離線功能只係漸進增強。 */

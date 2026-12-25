@@ -977,6 +977,173 @@ details[open] > summary::before {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------------------------------------------------------------
+   備份／匯入＋常見問題＋回饋渠道（2026-12-26 card 4）
+
+   高度預算：390 總高 ≤4,700px（card 2 原本 ≤4,000，因新增備份＋FAQ
+   一次性上調；hero+apps ≤2,900px 不變）。所以兩個 section 都用較緊
+   嘅 padding／字級，FAQ 用 <details> 默認收起（6 條 × 44px summary）。
+   --------------------------------------------------------------- */
+.backup,
+.faq {
+  margin: 6px 0 0;
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.backup h2,
+.faq h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.backup-lede,
+.faq-lede {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 檔案 input 用 sr-only 收埋，label 本身係 ≥44px 可按掣；
+   鍵盤 focus 到 input 時用 :focus-within 顯示 focus ring。 */
+.backup-file {
+  position: relative;
+  cursor: pointer;
+}
+
+.backup-file:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.backup-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.backup-status {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.backup-status:empty {
+  display: none;
+}
+
+.backup-status[data-state='error'] {
+  color: #f6c66a;
+}
+
+.backup-status[data-state='ok'] {
+  color: var(--ok);
+}
+
+/* 匯入確認（native <dialog>） */
+.backup-dialog {
+  width: min(calc(100vw - 24px), 420px);
+  max-width: calc(100vw - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+}
+
+.backup-dialog::backdrop {
+  background: rgba(4, 10, 20, 0.72);
+}
+
+.backup-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.backup-panel h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.backup-panel p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.backup-confirm-file {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  color: var(--text) !important;
+}
+
+.backup-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* FAQ：問題 summary 沿用全域 details > summary（≥44px、鍵盤可達、▸／▾），
+   顏色改用正文色，答案收細字級。#install 連結喺 faq.lede 入面。 */
+.faq-lede a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.faq-item {
+  border-top: 1px solid var(--hairline);
+}
+
+.faq-item > summary {
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.35;
+  padding: 4px 0;
+}
+
+.faq-item > summary::before {
+  color: var(--accent);
+}
+
+.faq-item[open] > summary {
+  padding-bottom: 0;
+}
+
+.faq-item > p {
+  margin: 0 0 10px 21px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.faq-item a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.footer-feedback {
+  overflow-wrap: anywhere;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .quick-nav {
     scroll-behavior: auto;
