@@ -4,13 +4,38 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.1.0';
+  const VERSION = '0.2.0';
   const STORE_KEY = 'cartrip.progress.v1';
   const HK_BOUNDS = [[22.14, 113.82], [22.58, 114.47]];
   const HKO_RHR = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc';
   const HKO_WARNSUM = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=tc';
   const HKO_WARNINFO = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warningInfo&lang=tc';
   const TD_VACANCY = 'https://resource.data.one.gov.hk/td/carpark/vacancy_all.json';
+  // 泊車：一站式停車場 API（基本資料同即時空位；CORS *）＋ 運輸署新咪錶佔用狀態 CSV（CORS *）
+  const DPO_VACANCY = 'https://api.data.gov.hk/v1/carpark-info-vacancy?data=vacancy&lang=zh_TW';
+  const METER_OCC = 'https://resource.data.one.gov.hk/td/psiparkingspaces/occupancystatus/occupancystatus.csv';
+  const PARK_LIST_LIMIT = 60;
+  const CP_VEH = [['privateCar', '私家車／客貨車'], ['LGV', '輕型貨車'], ['HGV', '重型貨車'], ['coach', '旅遊巴'], ['motorCycle', '電單車'], ['CV', '貨櫃車']];
+  const METER_VT_LABEL = { A: '任何車輛（中型及重型貨車、巴士、電單車、單車除外）', G: '貨車', C: '旅遊巴' };
+  const METER_OP_TEXT = {
+    A: '星期一至六 08:00–24:00（星期日及公眾假期除外）',
+    B: '星期一至六 08:00–20:00（星期日及公眾假期除外）',
+    D: '星期一至六 08:00–24:00；星期日及公眾假期 10:00–22:00',
+    E: '每日 07:00–20:00',
+    F: '每日 08:00–21:00',
+    G: '每日 07:00–19:00',
+    H: '每日 08:00–20:00',
+    J: '每日 08:00–24:00',
+    N: '每日 19:00–24:00',
+    P: '星期一至六 08:00–20:00（星期日不准泊車）',
+    Q: '星期一至六 08:00–20:00；星期日及公眾假期 10:00–22:00',
+    S: '星期一至五 08:00–17:00 不准泊車、17:00–24:00 可泊；星期六 08:00–24:00；星期日及公眾假期 10:00–22:00',
+    T: '星期一至五 17:30–24:00；星期六 08:00–24:00；星期日及公眾假期 10:00–22:00',
+  };
+  const FAC_LABEL = { evCharger: '電動車充電', disabilities: '殘疾人士車位', unloading: '上落貨位' };
+  const OSM_PK_LABEL = { surface: '露天', 'multi-storey': '多層', underground: '地庫', street_side: '路邊', lane: '巷', carports: '車棚', sheds: '棚' };
+  const OSM_ACCESS_LABEL = { yes: '公眾', permissive: '容許公眾', customers: '只限顧客' };
+  const PARK_SRC_LABEL = { official: '一站式停車場 API（運輸署＋東九龍）', gpa: '政府產業署', osm: 'OpenStreetMap 社區資料' };
 
   const CATS = {
     camp: { label: '露營', emoji: '⛺' },
@@ -48,11 +73,25 @@
     map: null, tiles: null, markerLayer: null, markers: new Map(),
     hover: false,
     fallbackOn: false, fallbackLayer: null, tileErr: 0,
-    detailId: null,
+    detailKind: null, detailId: null,
     weather: null, weatherErr: false, warnsum: [], warnInfo: null,
     vacancy: null, vacancyAt: 0, vacancyPromise: null,
     locateLayer: null,
     checkinBusy: false,
+    // 泊車模式
+    mode: 'explore',
+    pfilter: { type: 'all', live: false, district: 'all' },
+    park: {
+      loaded: false, loading: null,
+      carparks: [], cpById: new Map(),
+      meters: [], meterById: new Map(),
+      sensors: [], sensorById: new Map(),
+      counts: { carpark: 0, meter: 0, sensor: 0, all: 0 },
+    },
+    parkLive: { at: 0, loading: null, vac: null, meter: null, errors: {}, updatedAt: null },
+    parkLayer: null,
+    parkCenter: null, parkCenterLabel: '地圖中心',
+    suppressCenterUntil: 0, centerTimer: null,
   };
 
   const els = {};
@@ -118,6 +157,47 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     });
+  }
+  function fetchText(url, opts) {
+    return fetch(url, Object.assign({ cache: 'no-store' }, opts || {})).then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    });
+  }
+
+  // 香港時間字串 → epoch ms（唔靠瀏覽器本地時區）
+  function hkEpoch(y, mo, d, hh, mm, ss) { return Date.UTC(y, mo - 1, d, hh, mm, ss || 0) - 8 * 3600 * 1000; }
+  function parseHKDateTime(s) {
+    if (!s) return null;
+    let m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (m) return hkEpoch(+m[1], +m[2], +m[3], +m[4], +m[5], +(m[6] || 0));
+    m = String(s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(AM|PM))?/i);
+    if (m) {
+      let hh = +m[4];
+      const ap = (m[7] || '').toUpperCase();
+      if (ap === 'PM' && hh !== 12) hh += 12;
+      if (ap === 'AM' && hh === 12) hh = 0;
+      return hkEpoch(+m[3], +m[1], +m[2], hh, +m[5], +(m[6] || 0));
+    }
+    return null;
+  }
+  function ageText(ms) {
+    if (!ms) return '';
+    const diff = Date.now() - ms;
+    if (diff < 0) return '剛剛';
+    const min = Math.round(diff / 60000);
+    if (min < 1) return '啱啱';
+    if (min < 60) return `約 ${min} 分鐘前`;
+    const h = Math.round(min / 60);
+    if (h < 24) return `約 ${h} 小時前`;
+    const d = Math.round(h / 24);
+    return `約 ${d} 日前`;
+  }
+  function fmtShortTime(ms) {
+    if (!ms) return '';
+    try {
+      return new Date(ms).toLocaleString('zh-HK', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Hong_Kong' });
+    } catch (e) { return ''; }
   }
 
   // ---------- drive accessibility ----------
@@ -186,6 +266,562 @@
     });
   }
 
+  // ---------- parking mode: data / live ----------
+  function meterOpText(code) {
+    const k = String(code || '').replace(/^\d+/, '');
+    return METER_OP_TEXT[k] || (code ? `代碼 ${code}` : '未提供');
+  }
+
+  function loadParkingData() {
+    if (state.park.loaded) return Promise.resolve(state.park);
+    if (state.park.loading) return state.park.loading;
+    state.park.loading = Promise.all([
+      fetchJSON('./data/carparks.json'), fetchJSON('./data/meters.json'), fetchJSON('./data/sensors.json'),
+    ]).then(([cps, mm, sensors]) => {
+      const streets = mm.streets || [], districts = mm.districts || [];
+      const meters = (mm.poles || []).map(row => {
+        const st = streets[row[3]] || ['', ''];
+        const a = row[6] || [];
+        return {
+          id: String(row[0]), la: row[1], ln: row[2], st: st[0] || '', se: st[1] || '', d: districts[row[4]] || '',
+          ids: row[5] || [], vt: a[0], lpp: a[1], op: a[2], tu: a[3], pu: a[4],
+        };
+      });
+      state.park.carparks = cps;
+      state.park.cpById = new Map(cps.map(c => [c.id, c]));
+      state.park.meters = meters;
+      state.park.meterById = new Map(meters.map(m => [m.id, m]));
+      state.park.sensors = sensors;
+      state.park.sensorById = new Map(sensors.map(s => [s.id, s]));
+      state.park.counts = { carpark: cps.length, meter: meters.length, sensor: sensors.length, all: cps.length + meters.length + sensors.length };
+      state.park.loaded = true;
+      return state.park;
+    }).finally(() => { state.park.loading = null; });
+    return state.park.loading;
+  }
+
+  function getParkLive(force) {
+    const now = Date.now();
+    if (!force && state.parkLive.at && now - state.parkLive.at < 120000) return Promise.resolve(state.parkLive);
+    if (state.parkLive.loading) return state.parkLive.loading;
+    const p = (async () => {
+      const errors = {};
+      try {
+        const [vr, or] = await Promise.allSettled([fetchJSON(DPO_VACANCY), fetchText(METER_OCC)]);
+        if (vr.status === 'fulfilled') {
+          const map = new Map();
+          for (const r of (vr.value.results || [])) if (r && r.park_Id != null) map.set(String(r.park_Id), r);
+          state.parkLive.vac = map;
+        } else { errors.vac = true; state.parkLive.vac = null; }
+        if (or.status === 'fulfilled') {
+          const map = new Map();
+          const lines = String(or.value).split(/\r?\n/);
+          for (let i = 1; i < lines.length; i++) {
+            const ln = lines[i];
+            if (!ln) continue;
+            const parts = ln.split(',');
+            if (parts.length < 4) continue;
+            map.set(parts[0].trim(), { st: parts[1].trim(), occ: parts[2].trim(), t: parseHKDateTime(parts[3].trim()) });
+          }
+          state.parkLive.meter = map;
+        } else { errors.meter = true; state.parkLive.meter = null; }
+      } catch (e) { errors.failed = true; }
+      state.parkLive.errors = errors;
+      state.parkLive.at = Date.now();
+      state.parkLive.updatedAt = Date.now();
+      return state.parkLive;
+    })();
+    state.parkLive.loading = p;
+    p.then(() => { if (state.parkLive.loading === p) state.parkLive.loading = null; });
+    return p;
+  }
+
+  function cpEntries(cp) {
+    if (!state.parkLive.vac) return null;
+    const r = state.parkLive.vac.get(String(cp.pid));
+    if (!r) return [];
+    const out = [];
+    for (const [key, label] of CP_VEH) {
+      const arr = r[key];
+      if (!Array.isArray(arr) || !arr.length) continue;
+      const e = arr.find(x => !x.category || x.category === 'HOURLY') || arr[0];
+      out.push({ key, label, e });
+    }
+    return out;
+  }
+  function vacStateOf(e) {
+    if (!e) return { cls: 'none', text: '未有資料', pos: false };
+    const t = e.vacancy_type;
+    if (t === 'A') {
+      const v = Number(e.vacancy);
+      if (!isFinite(v) || v < 0) return { cls: 'none', text: '經營者未有提供', pos: false };
+      if (v === 0) return { cls: 'full', text: '滿咗', pos: false };
+      return { cls: 'pos', text: `${v} 個空位`, pos: true, v };
+    }
+    if (t === 'B') return { cls: 'pos', text: '有位（唔提供數目）', pos: true };
+    if (t === 'C') return { cls: 'closed', text: '已關閉', pos: false };
+    return { cls: 'none', text: '未有資料', pos: false };
+  }
+  function cpLiveSummary(cp) {
+    if (!state.parkLive.vac) return { state: 'unavailable' };
+    const entries = cpEntries(cp) || [];
+    if (!entries.length) return { state: 'none', entries };
+    const pe = entries.find(x => x.key === 'privateCar') || entries[0];
+    const pv = vacStateOf(pe.e);
+    return { state: 'ok', entries, primary: Object.assign({}, pe, pv) };
+  }
+  function cpHasLive(cp) {
+    const s = cpLiveSummary(cp);
+    return s.state === 'ok' && s.primary.pos;
+  }
+  function meterLiveInfo(pole) {
+    if (!state.parkLive.meter) return { state: 'unavailable' };
+    let vac = 0, occ = 0, nu = 0, missing = 0, last = 0;
+    for (const id of pole.ids) {
+      const r = state.parkLive.meter.get(id);
+      if (!r) { missing++; continue; }
+      if (r.t && r.t > last) last = r.t;
+      if (r.st === 'NU') { nu++; continue; }
+      if (r.occ === 'V') vac++;
+      else if (r.occ === 'O') occ++;
+    }
+    const total = pole.ids.length;
+    if (missing === total) return { state: 'none', total };
+    return { state: 'ok', vac, occ, nu, missing, total, last };
+  }
+  function sensorOcc(occ) {
+    if (occ === 'V') return { cls: 'pos', text: '空置' };
+    if (occ === 'O') return { cls: 'full', text: '佔用' };
+    return { cls: 'none', text: '未能使用／未有資料' };
+  }
+  function liveLoadingPark() { return state.parkLive.loading && !state.parkLive.at; }
+
+  function filteredPark() {
+    const out = [];
+    if (!state.park.loaded) return out;
+    const f = state.pfilter;
+    const dOk = d => f.district === 'all' || d === f.district;
+    const tOk = k => f.type === 'all' || f.type === k;
+    if (tOk('carpark')) for (const cp of state.park.carparks) {
+      if (!dOk(cp.d)) continue;
+      if (f.live && !cpHasLive(cp)) continue;
+      out.push({ k: 'carpark', o: cp, la: cp.la, ln: cp.ln });
+    }
+    if (tOk('meter')) for (const m of state.park.meters) {
+      if (!dOk(m.d)) continue;
+      if (f.live) { const li = meterLiveInfo(m); if (!(li.state === 'ok' && li.vac > 0)) continue; }
+      out.push({ k: 'meter', o: m, la: m.la, ln: m.ln });
+    }
+    if (tOk('sensor')) for (const s of state.park.sensors) {
+      if (!dOk(s.d)) continue;
+      if (f.live) continue; // 感應車位只有建置時快照，唔計入「即時有位」
+      out.push({ k: 'sensor', o: s, la: s.la, ln: s.ln });
+    }
+    return out;
+  }
+
+  function parkDisplayName(kind, o) {
+    if (kind === 'carpark') {
+      if (o.n) return o.n;
+      const tl = OSM_PK_LABEL[String(o.pk || o.ct || '').toLowerCase()] || '';
+      return '未命名停車場' + (tl ? `（${tl}）` : '');
+    }
+    return o.st || '未命名路段';
+  }
+  function cpTag(cp) {
+    const s = cpLiveSummary(cp);
+    if (s.state === 'unavailable') {
+      if (state.parkLive.errors && state.parkLive.errors.vac) return { cls: 'none', text: '即時攞唔到', title: '即時車位資料暫時攞唔到（可能離線）' };
+      return { cls: 'loading', text: '即時…', title: '載入即時車位中' };
+    }
+    if (s.state === 'none') return { cls: 'none', text: '冇即時資料', title: '呢個停車場冇參與即時空位，或者營運者未提供' };
+    const p = s.primary;
+    return { cls: p.cls, text: p.text, title: `${p.label}：${p.text}` };
+  }
+  function meterTag(pole) {
+    const li = meterLiveInfo(pole);
+    if (li.state === 'unavailable') {
+      if (state.parkLive.errors && state.parkLive.errors.meter) return { cls: 'none', text: '攞唔到', title: '咪錶佔用狀態暫時攞唔到（可能離線）' };
+      return { cls: 'loading', text: '即時…', title: '載入咪錶佔用狀態中' };
+    }
+    if (li.state === 'none') return { cls: 'none', text: '冇佔用資料', title: '呢支咪錶未有運輸署佔用資料' };
+    if (li.vac > 0) return { cls: 'pos', text: `空 ${li.vac}/${li.total} 格`, title: `空位 ${li.vac}，佔用 ${li.occ}` };
+    if (li.occ > 0) return { cls: 'full', text: (li.total === 1 ? '已佔用' : '冇空位'), title: `佔用 ${li.occ}/${li.total}` };
+    return { cls: 'none', text: '未能使用', title: '車位未能使用或未有資料' };
+  }
+  function sensorTag(s) {
+    const st = sensorOcc(s.occ);
+    return { cls: st.cls, text: st.cls === 'none' ? st.text : `${st.text}（建置時）`, title: '建置時快照；感應車位即時資料唔支援瀏覽器直接讀取' };
+  }
+
+  // ---------- parking mode: markers / list / mode switch ----------
+  function clusterIcon(cluster) {
+    const n = cluster.getChildCount();
+    const size = n < 10 ? 38 : n < 50 ? 46 : n < 500 ? 54 : 62;
+    return L.divIcon({ html: `<div class="cluster"><span>${n}</span></div>`, className: 'cluster-wrap', iconSize: [size, size] });
+  }
+  function initParkLayer() {
+    state.parkLayer = L.markerClusterGroup({
+      showCoverageOnHover: false,
+      maxClusterRadius: 45,
+      spiderfyOnMaxZoom: true,
+      disableClusteringAtZoom: 17,
+      zoomToBoundsOnClick: true,
+      chunkedLoading: true,
+      chunkDelay: 60,
+      chunkInterval: 160,
+      iconCreateFunction: cluster => {
+        const n = cluster.getChildCount();
+        const size = n < 10 ? 38 : n < 50 ? 46 : n < 500 ? 54 : 62;
+        return L.divIcon({ html: `<div class="cluster pk"><span>${n}</span></div>`, className: 'cluster-wrap', iconSize: [size, size] });
+      },
+    });
+  }
+  function parkMarkerIcon(kind, o) {
+    if (kind === 'carpark') {
+      const official = o.src !== 'osm';
+      return L.divIcon({ className: 'pk-wrap', html: `<div class="pkp${official ? ' official' : ' osm'}">P</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
+    }
+    if (kind === 'meter') return L.divIcon({ className: 'pk-wrap', html: '<div class="pkm">⏱</div>', iconSize: [20, 20], iconAnchor: [10, 10] });
+    return L.divIcon({ className: 'pk-wrap', html: '<div class="pks">📡</div>', iconSize: [20, 20], iconAnchor: [10, 10] });
+  }
+  function rebuildParkMarkers() {
+    if (!state.parkLayer) return;
+    state.parkLayer.clearLayers();
+    const items = filteredPark();
+    const batch = [];
+    for (const p of items) {
+      const m = L.marker([p.la, p.ln], { icon: parkMarkerIcon(p.k, p.o), title: parkDisplayName(p.k, p.o) });
+      m.on('click', () => openParkDetail(p.k, p.o.id));
+      if (p.k === 'carpark' && state.hover) m.bindTooltip(esc(parkDisplayName(p.k, p.o)), { direction: 'top', offset: [0, -14], opacity: 1, className: 'pin-tip' });
+      batch.push(m);
+    }
+    state.parkLayer.addLayers(batch);
+  }
+  function parkCardHTML(p) {
+    const k = p.k, o = p.o, dist = p.dist;
+    const key = k + '|' + o.id;
+    const tag = k === 'carpark' ? cpTag(o) : k === 'meter' ? meterTag(o) : sensorTag(o);
+    let sub;
+    if (k === 'carpark') sub = (o.d || '香港') + ' · ' + fmtShort(dist) + (o.src === 'osm' ? ' · 社區資料' : '');
+    else sub = (o.se && o.se !== o.st ? o.se + ' · ' : '') + (o.d || '香港') + ' · ' + fmtShort(dist);
+    const ico = k === 'carpark' ? (o.src === 'osm' ? '🅿️' : '🏢') : k === 'meter' ? '⏱️' : '📡';
+    const active = state.detailKind === 'park' && state.detailId === key ? ' active' : '';
+    return `<button type="button" class="card park-card${active}" data-park="${esc(key)}" role="listitem">
+      <span class="card-ico pk-${k}${k === 'carpark' && o.src === 'osm' ? ' osm' : ''}" aria-hidden="true">${ico}</span>
+      <span class="card-main"><span class="card-name">${esc(parkDisplayName(k, o))}</span><span class="card-sub">${esc(sub)}</span></span>
+      <span class="card-meta"><span class="tag ${tag.cls}"${tag.title ? ` title="${esc(tag.title)}"` : ''}>${esc(tag.text)}</span></span>
+    </button>`;
+  }
+  function renderParkList() {
+    if (state.mode !== 'park' || !state.park.loaded) return;
+    const all = filteredPark();
+    const center = state.parkCenter || (state.map ? state.map.getCenter() : { lat: 22.3, lng: 114.17 });
+    const withD = all.map(p => Object.assign({}, p, { dist: hav(center.lat, center.lng, p.la, p.ln) }));
+    withD.sort((a, b) => a.dist - b.dist);
+    const shown = withD.slice(0, PARK_LIST_LIMIT);
+    state.parkShown = shown;
+    state.parkAllCount = all.length;
+    if (!shown.length) {
+      const liveOn = state.pfilter.live;
+      if (liveOn && liveLoadingPark()) {
+        els.spotList.innerHTML = '<div class="list-empty">載入即時資料中…</div>';
+      } else if (liveOn && state.parkLive.errors && (state.parkLive.errors.vac || state.parkLive.errors.meter) && !state.parkLive.vac && !state.parkLive.meter) {
+        els.spotList.innerHTML = '<div class="list-empty"><b>即時資料暫時攞唔到</b><br>可能離線；取消「即時有位」可以睇全部泊車點。</div>';
+      } else {
+        els.spotList.innerHTML = '<div class="list-empty"><b>冇符合篩選嘅泊車點</b><br>試下揀「全部」、取消「即時有位」，或者轉個地區。</div>';
+      }
+    } else {
+      els.spotList.innerHTML = shown.map(parkCardHTML).join('') +
+        (all.length > PARK_LIST_LIMIT ? `<div class="list-note">只列最近 ${PARK_LIST_LIMIT} 個，按「${esc(state.parkCenterLabel || '地圖中心')}」距離排序；收窄篩選或用地圖揀更準。</div>` : '');
+    }
+    let txt = (all.length > PARK_LIST_LIMIT ? `最近 ${shown.length} / 共 ${all.length} 個` : `共 ${all.length} 個`) + ` · ${state.parkCenterLabel || '地圖中心'}`;
+    if (liveLoadingPark()) txt += ' · 即時載入中';
+    else if (state.parkLive.errors && (state.parkLive.errors.vac || state.parkLive.errors.meter) && !state.parkLive.vac && !state.parkLive.meter) txt += ' · 即時攞唔到';
+    els.countText.textContent = txt;
+    markActiveCard();
+  }
+
+
+  // ---------- parking mode: detail / switch ----------
+  function parkLiveHTML(kind, o) {
+    if (kind === 'carpark') {
+      const s = cpLiveSummary(o);
+      if (s.state === 'unavailable') {
+        const err = state.parkLive.errors && state.parkLive.errors.vac;
+        return `<div class="live-big none">${err ? '即時車位暫時攞唔到' : '即時車位載入中…'}</div>` +
+          `<div class="live-note">${err ? '可能離線或者運輸署 API 未能連線；呢度唔會顯示舊數。' : ''}</div>`;
+      }
+      if (s.state === 'none') {
+        return `<div class="live-big none">呢個停車場暫時冇即時空位資料</div>` +
+          `<div class="live-note">${o.src === 'osm' ? '社區停車場（OpenStreetMap）冇即時空位數據。' : '停車場營運者未提供即時空位，或者唔屬參與計劃嘅停車場。'}</div>`;
+      }
+      let newest = 0;
+      const rows = s.entries.map(x => {
+        const st = vacStateOf(x.e);
+        const t = parseHKDateTime(x.e.lastupdate);
+        if (t && t > newest) newest = t;
+        let extra = '';
+        if (x.key === 'privateCar') {
+          const ev = Number(x.e.vacancyEV), dis = Number(x.e.vacancyDIS);
+          const bits = [];
+          if (isFinite(ev) && ev >= 0) bits.push(`電動車位空 ${ev}`);
+          if (isFinite(dis) && dis >= 0) bits.push(`殘疾人士車位空 ${dis}`);
+          if (bits.length) extra = `<span class="vac-extra">${esc(bits.join(' · '))}</span>`;
+        }
+        return `<div class="vac-row"><span class="vac-k">${esc(x.label)}</span><span class="vac-v ${st.cls}">${esc(st.text)}</span><span class="vac-t">${t ? esc(ageText(t)) : ''}</span>${extra}</div>`;
+      }).join('');
+      const stale = newest && (Date.now() - newest > 24 * 3600 * 1000);
+      return rows + `<div class="live-src">即時空位：數字政策辦公室一站式 API（運輸署＋東九龍）${newest ? ' · 最新更新 ' + esc(fmtShortTime(newest)) + '（' + esc(ageText(newest)) + '）' : ''}${stale ? ' · ⚠️ 超過 24 小時未更新，未必反映現場' : ''}</div>`;
+    }
+    if (kind === 'meter') {
+      const li = meterLiveInfo(o);
+      if (li.state === 'unavailable') {
+        const err = state.parkLive.errors && state.parkLive.errors.meter;
+        return `<div class="live-big none">${err ? '即時佔用暫時攞唔到' : '即時佔用載入中…'}</div>` +
+          `<div class="live-note">${err ? '可能離線或者運輸署 API 未能連線；唔會顯示舊數。' : ''}</div>`;
+      }
+      if (li.state === 'none') return '<div class="live-big none">呢支咪錶暫時冇佔用資料</div>';
+      const cls = li.vac > 0 ? 'pos' : li.occ > 0 ? 'full' : 'none';
+      const stale = li.last && (Date.now() - li.last > 24 * 3600 * 1000);
+      return `<div class="live-big ${cls}">空位 ${li.vac} · 佔用 ${li.occ}${li.nu ? ' · 未能使用 ' + li.nu : ''}${li.missing ? ' · 未有資料 ' + li.missing : ''}</div>` +
+        `<div class="live-note">${esc(o.ids.join('、'))}：每 ${o.tu} 分鐘 $${o.pu}；最長一次可買 ${o.lpp} 分鐘。</div>` +
+        `<div class="live-src">運輸署新咪錶佔用狀態${li.last ? ' · 最後狀態更新 ' + esc(fmtShortTime(li.last)) + '（' + esc(ageText(li.last)) + '）' : ''}${stale ? ' · ⚠️ 超過 24 小時未更新，未必反映現場' : ''}</div>`;
+    }
+    const st = sensorOcc(o.occ);
+    return `<div class="live-big ${st.cls}">${esc(st.text)}</div>` +
+      `<div class="live-note">佔用狀態為建置時快照${o.t ? '（' + esc(fmtShortTime(o.t)) + '）' : ''}；呢個資料源唔支援瀏覽器直接讀取即時資料，以現場為準。</div>`;
+  }
+
+  function parkDetailHTML(kind, o) {
+    const name = parkDisplayName(kind, o);
+    let badges = '';
+    if (kind === 'carpark') {
+      const srcLbl = o.src === 'official' ? '官方停車場' : o.src === 'gpa' ? '政府產業署' : '社區資料（OSM）';
+      badges = `<span class="cat-badge pk">🅿️ 停車場</span><span class="grp-badge">${srcLbl}</span>${o.d ? `<span class="grp-badge">${esc(o.d)}</span>` : ''}`;
+    } else if (kind === 'meter') {
+      badges = `<span class="cat-badge meter">⏱️ 街邊咪錶</span><span class="grp-badge">運輸署</span>${o.d ? `<span class="grp-badge">${esc(o.d)}</span>` : ''}`;
+    } else {
+      badges = `<span class="cat-badge sensor">📡 感應車位</span><span class="grp-badge">運輸署試驗</span>${o.d ? `<span class="grp-badge">${esc(o.d)}</span>` : ''}`;
+    }
+    const rows = [];
+    const addRow = (k, v) => { if (v) rows.push(`<div class="info-row"><span class="info-k">${esc(k)}</span><span class="info-v">${v}</span></div>`); };
+    let sub = '';
+    if (kind === 'carpark') {
+      sub = o.a || '';
+      if (o.src === 'osm') {
+        addRow('類型', OSM_PK_LABEL[o.pk] || o.ct || '');
+        addRow('車位數', o.cp ? `${o.cp} 個（OSM 標記）` : '');
+        addRow('收費', o.fee === 'yes' ? '收費' : o.fee === 'no' ? '免費' : (o.ch || ''));
+        if (o.ch && o.fee) addRow('收費詳情', esc(o.ch));
+        addRow('使用限制', OSM_ACCESS_LABEL[o.acc] || o.acc || '');
+        addRow('開放時間', o.oh ? esc(o.oh) : '');
+        addRow('高度限制', o.mh ? `${esc(o.mh)} 米` : '');
+        addRow('營運者', o.op ? esc(o.op) : '');
+        addRow('有蓋', o.cov === 'yes' ? '有蓋' : o.cov === 'no' ? '露天' : (o.cov ? esc(o.cov) : ''));
+        addRow('地面', o.sf ? esc(o.sf) : '');
+        addRow('名稱（OSM）', o.pkname && o.pkname !== o.n ? esc(o.pkname) : '');
+      } else {
+        if (o.st === 'OPEN') addRow('開放狀態', '開放中（運輸署）');
+        else if (o.st === 'CLOSED') addRow('開放狀態', '暫停開放（運輸署）');
+        if (o.nat) addRow('類別', o.nat === 'government' ? '政府' : o.nat === 'commercial' ? '商業' : esc(o.nat));
+        if (o.hl && o.hl.length) addRow('高度限制', o.hl.map(x => `${x[0]} 米${x[1] ? '（' + esc(x[1]) + '）' : ''}`).join('<br>'));
+        if (o.gpa) {
+          if (o.gpa.h && !(o.hl && o.hl.length)) addRow('高度限制', `${o.gpa.h} 米`);
+          if (o.gpa.sp) addRow('泊位', `場內泊位：${esc(o.gpa.sp)}（GPA）`);
+          if (o.gpa.oh) addRow('開放時間', esc(o.gpa.oh));
+          if (o.gpa.fee) addRow('收費', esc(o.gpa.fee));
+          if (o.gpa.ev || o.gpa.dis) addRow('設施', [
+            o.gpa.ev ? `充電器 ${o.gpa.ev} 個` : '', o.gpa.dis ? `殘疾人士車位 ${o.gpa.dis} 個` : '',
+          ].filter(Boolean).join(' · '));
+          if (o.gpa.ph) addRow('電話', esc(o.gpa.ph));
+        }
+        if (o.sp && Object.keys(o.sp).length) {
+          const spLbl = { P: '私家車', L: '輕型貨車', H: '重型貨車', C: '旅遊巴', M: '電單車' };
+          const spTxt = Object.entries(o.sp).map(([k, v]) => `${spLbl[k] || k} ${v}`).join(' · ');
+          addRow('泊位數', esc(spTxt + '（靜態總數，非空位）'));
+        }
+        if (o.fees && o.fees.length) addRow('收費', o.fees.map(esc).join('<br>'));
+        if (o.oh && o.oh.length) addRow('開放時間', o.oh.map(esc).join('<br>'));
+        if (o.fac && o.fac.length) addRow('設施', o.fac.map(f => FAC_LABEL[f] || f).map(esc).join(' · '));
+        if (o.pay && o.pay.length) addRow('付款方式', o.pay.map(esc).join(' · '));
+        if (o.a) addRow('地址', esc(o.a));
+        if (o.ph) addRow('電話', `<a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(o.ph)}</a>`);
+        if (o.web) addRow('網頁', `<a href="${esc(o.web)}" target="_blank" rel="noopener noreferrer">官方網頁 ↗</a>`);
+        if (o.coordNote) addRow('座標', esc(o.coordNote));
+      }
+    } else if (kind === 'meter') {
+      sub = [o.se, o.d].filter(Boolean).join(' · ');
+      addRow('街道', esc(o.st || '未命名路段'));
+      if (o.se) addRow('路段', esc(o.se));
+      addRow('車位', `${o.ids.length} 個（${esc(o.ids.join('、'))}）`);
+      addRow('車輛類型', esc(METER_VT_LABEL[o.vt] || o.vt));
+      addRow('收費', `每 ${o.tu} 分鐘 $${o.pu}`);
+      addRow('最長泊車', `${o.lpp} 分鐘（一次最長可買）`);
+      addRow('營運時段', esc(meterOpText(o.op)));
+    } else {
+      sub = [o.se, o.d].filter(Boolean).join(' · ');
+      addRow('街道', esc(o.st || '未命名路段'));
+      if (o.se) addRow('路段', esc(o.se));
+      addRow('車輛類型', esc(METER_VT_LABEL[o.vt] || o.vt));
+      addRow('感應器編號', esc(o.f || ''));
+      addRow('佔用狀態', esc('建置時快照：' + sensorOcc(o.occ).text));
+    }
+    const src = kind === 'carpark' ? (PARK_SRC_LABEL[o.src] || o.src) : kind === 'meter' ? '運輸署 咪錶泊車位分佈' : '運輸署 無咪錶感應車位';
+    const dir = `https://www.google.com/maps/dir/?api=1&destination=${o.la},${o.ln}`;
+    const caveat = kind === 'carpark'
+      ? (o.src === 'osm' ? 'OpenStreetMap 社區資料：未必開放公眾、未必齊全或即時、容量未經核實。' : '運輸署／政府產業署資料只供參考；空位數目以現場為準。')
+      : (kind === 'meter' ? '咪錶資料以現場咪錶及路牌為準；部分時段可能免費或不准泊車。' : '運輸署感應車位試驗計劃（非咪錶）；以現場為準。');
+    return `<div class="detail-inner">
+      <div class="detail-head">
+        <div class="detail-badges">${badges}</div>
+        <button class="icon-btn detail-close" type="button" aria-label="閂返詳情">✕</button>
+      </div>
+      <h2 id="detailTitle">${esc(name)}</h2>
+      ${sub ? `<p class="detail-sub">${esc(sub)}</p>` : ''}
+      <div class="detail-scroll">
+        <div class="live-card" id="parkLiveBox">${parkLiveHTML(kind, o)}</div>
+        ${rows.join('')}
+        <div class="detail-actions"><a class="btn primary as-link" href="${dir}" target="_blank" rel="noopener noreferrer">🧭 帶我去</a></div>
+        <p class="hint">${esc(caveat)}</p>
+        <p class="detail-foot">資料：${esc(src)}。本程式非官方，只供參考。</p>
+      </div>
+    </div>`;
+  }
+
+  function findParkObj(kind, id) {
+    if (kind === 'carpark') return state.park.cpById.get(id);
+    if (kind === 'meter') return state.park.meterById.get(id);
+    if (kind === 'sensor') return state.park.sensorById.get(id);
+    return null;
+  }
+  function openParkDetail(kind, id) {
+    const o = findParkObj(kind, id);
+    if (!o) return;
+    state.detailKind = 'park';
+    state.detailId = kind + '|' + id;
+    els.detail.hidden = false;
+    els.detail.innerHTML = parkDetailHTML(kind, o);
+    bindParkDetailEvents();
+    markActiveCard();
+    requestAnimationFrame(() => {
+      const mobile = window.innerWidth < 960;
+      centerOn(o.la, o.ln, { minZoom: 15, bottom: mobile ? Math.min(window.innerHeight * 0.72, 760) : 0, right: mobile ? 0 : 416 });
+    });
+    const cb = els.detail.querySelector('.detail-close');
+    if (cb) cb.focus({ preventScroll: true });
+    if (!state.parkLive.at && !state.parkLive.loading) {
+      getParkLive(false).then(onParkLiveReady).catch(() => {});
+    }
+  }
+  function bindParkDetailEvents() {
+    const close = els.detail.querySelector('.detail-close');
+    if (close) close.addEventListener('click', closeDetail);
+  }
+  function onParkLiveReady() {
+    if (state.mode === 'park') {
+      renderParkList();
+      if (state.pfilter.live) rebuildParkMarkers();
+    }
+    fillParkLiveBox();
+  }
+  function fillParkLiveBox() {
+    if (state.detailKind !== 'park' || !state.detailId) return;
+    const box = document.getElementById('parkLiveBox');
+    if (!box) return;
+    const i = state.detailId.indexOf('|');
+    const kind = state.detailId.slice(0, i), id = state.detailId.slice(i + 1);
+    const o = findParkObj(kind, id);
+    if (o) box.innerHTML = parkLiveHTML(kind, o);
+  }
+
+  function updateModeUI() {
+    $$('.mode-btn').forEach(b => {
+      const on = b.dataset.mode === state.mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    if (state.mode === 'park') {
+      els.driveChip.textContent = '🟢 即時有位';
+      els.driveChip.setAttribute('aria-pressed', String(state.pfilter.live));
+      els.driveChip.setAttribute('title', '只顯示私家車／客貨車（或該場唯一車種）即時有位嘅停車場，同有空位嘅咪錶');
+      els.randomBtn.textContent = '📍 我附近';
+      els.randomBtn.setAttribute('aria-label', '用我嘅位置搵附近泊車');
+    } else {
+      els.driveChip.textContent = '🚗 泊車 ≤1 公里';
+      els.driveChip.setAttribute('aria-pressed', String(state.filter.drive));
+      els.driveChip.removeAttribute('title');
+      els.randomBtn.textContent = '🎲 抽一個';
+      els.randomBtn.setAttribute('aria-label', '隨機推介一個地方');
+    }
+  }
+
+  async function setMode(mode, opts) {
+    opts = opts || {};
+    if (mode === state.mode) {
+      if (mode === 'park' && opts.center) {
+        state.map.setView(opts.center, Math.max(state.map.getZoom(), 14), { animate: false });
+        state.suppressCenterUntil = Date.now() + 500;
+        state.parkCenter = { lat: opts.center[0], lng: opts.center[1] };
+        state.parkCenterLabel = opts.label || '地圖中心';
+        closeDetail();
+        renderParkList();
+      }
+      return;
+    }
+    closeDetail();
+    if (mode === 'park') {
+      if (state.markerLayer && state.map && state.map.hasLayer(state.markerLayer)) state.map.removeLayer(state.markerLayer);
+      state.mode = 'park';
+      updateModeUI();
+      els.spotList.innerHTML = '<div class="list-empty">載入泊車資料中…</div>';
+      els.countText.textContent = '載入泊車資料中…';
+      try {
+        await loadParkingData();
+      } catch (e) {
+        if (state.mode === 'park') {
+          els.spotList.innerHTML = `<div class="load-error">泊車資料載入失敗。<br>${esc(String((e && e.message) || e))}<br><button type="button" id="retryPark">再試一次</button></div>`;
+          els.countText.textContent = '泊車資料載入失敗';
+          const rb = document.getElementById('retryPark');
+          if (rb) rb.addEventListener('click', () => { setMode('explore').then(() => setMode('park', opts)); });
+        }
+        return;
+      }
+      if (state.mode !== 'park') return;
+      if (!state.parkLayer) initParkLayer();
+      state.parkLayer.addTo(state.map);
+      if (opts.center) {
+        state.map.setView(opts.center, Math.max(state.map.getZoom(), 14), { animate: false });
+        state.suppressCenterUntil = Date.now() + 500;
+        state.parkCenter = { lat: opts.center[0], lng: opts.center[1] };
+        state.parkCenterLabel = opts.label || '地圖中心';
+      } else {
+        // 泊車係本地嘢：由去玩模式入嚟時，如果 zoom 太遠就拉近到 13，並以「睇到嘅地圖中心」排序
+        const vc = visibleMapCenter();
+        state.suppressCenterUntil = Date.now() + 500;
+        if (state.map.getZoom() < 13) {
+          state.map.setView(vc, 13, { animate: false });
+          panToVisibleCenter();
+        }
+        state.parkCenter = vc;
+        state.parkCenterLabel = '地圖中心';
+      }
+      buildDistrictSelect();
+      renderChips();
+      rebuildParkMarkers();
+      renderParkList();
+      getParkLive(false).then(onParkLiveReady).catch(() => {});
+    } else {
+      if (state.parkLayer && state.map.hasLayer(state.parkLayer)) state.map.removeLayer(state.parkLayer);
+      state.mode = 'explore';
+      updateModeUI();
+      if (state.markerLayer) state.markerLayer.addTo(state.map);
+      buildDistrictSelect();
+      renderChips();
+      applyFilters({ fit: false });
+    }
+  }
+
   // ---------- map ----------
   function initMap() {
     const map = L.map('map', {
@@ -214,15 +850,22 @@
       spiderfyOnMaxZoom: true,
       disableClusteringAtZoom: 16,
       zoomToBoundsOnClick: true,
-      iconCreateFunction: cluster => {
-        const n = cluster.getChildCount();
-        const size = n < 10 ? 38 : n < 50 ? 46 : 54;
-        return L.divIcon({ html: `<div class="cluster"><span>${n}</span></div>`, className: 'cluster-wrap', iconSize: [size, size] });
-      },
+      iconCreateFunction: clusterIcon,
     }).addTo(map);
     state.hover = window.matchMedia('(hover: hover)').matches;
 
-    map.on('click', () => { /* 點地圖空白位唔做嘢住 */ });
+    map.on('moveend', () => {
+      if (state.mode !== 'park') return;
+      if (Date.now() < state.suppressCenterUntil) return;
+      if (state.detailKind === 'park') return;
+      clearTimeout(state.centerTimer);
+      state.centerTimer = setTimeout(() => {
+        if (state.mode !== 'park' || state.detailKind === 'park' || !state.park.loaded) return;
+        state.parkCenter = visibleMapCenter();
+        state.parkCenterLabel = '地圖中心';
+        renderParkList();
+      }, 180);
+    });
     if (!navigator.onLine) enableFallback();
   }
 
@@ -250,6 +893,21 @@
 
   function mobileBottomCover() {
     return Math.min(els.sheet.offsetHeight, Math.round(window.innerHeight * 0.5));
+  }
+  // 地圖上「真正俾用家見到」嘅區域中間（扣返手機底部 sheet／桌面右側 panel）
+  function visibleMapCenter() {
+    const map = state.map;
+    if (!map) return { lat: 22.3, lng: 114.17 };
+    const size = map.getSize();
+    const coverB = window.innerWidth < 960 ? mobileBottomCover() : 0;
+    const coverR = window.innerWidth < 960 ? 0 : 416;
+    const pt = L.point((size.x - coverR) / 2, (size.y - coverB) / 2);
+    return map.containerPointToLatLng(pt);
+  }
+  function panToVisibleCenter() {
+    if (!state.map) return;
+    if (window.innerWidth < 960) state.map.panBy([0, Math.round(mobileBottomCover() / 2)], { animate: false });
+    else state.map.panBy([208, 0], { animate: false });
   }
 
   function fitSpots(list) {
@@ -279,6 +937,7 @@
     const cur = map.getZoom();
     const base = (typeof cur === 'number' && isFinite(cur)) ? cur : 1;
     const z = Math.max(base, opts.minZoom || 13);
+    state.suppressCenterUntil = Date.now() + 700;
     map.setView([lat, lng], z, { animate: false });
     // Leaflet panBy(+x,+y) 會令內容向左／上移，剛好將目標移去「未被面板遮住」嘅中間
     const dx = (opts.right || 0) / 2, dy = (opts.bottom || 0) / 2;
@@ -310,6 +969,19 @@
 
   // ---------- chips / list ----------
   function renderChips() {
+    if (state.mode === 'park') {
+      const c = state.park.counts;
+      const items = [
+        { k: 'all', emoji: '🅿️', label: '全部', n: c.all },
+        { k: 'carpark', emoji: '🏢', label: '停車場', n: c.carpark },
+        { k: 'meter', emoji: '⏱️', label: '街邊咪錶', n: c.meter },
+        { k: 'sensor', emoji: '📡', label: '感應車位', n: c.sensor },
+      ];
+      els.catChips.innerHTML = items.map(it =>
+        `<button type="button" class="chip${state.pfilter.type === it.k ? ' active' : ''}" data-cat="${it.k}" aria-pressed="${state.pfilter.type === it.k}">${it.emoji} ${it.label}<span class="n">${it.n}</span></button>`
+      ).join('');
+      return;
+    }
     const items = [{ k: 'all', emoji: '🧭', label: '全部', n: state.spots.length }]
       .concat(CAT_ORDER.map(k => ({ k, emoji: CATS[k].emoji, label: CATS[k].label, n: state.catCounts[k] || 0 })));
     els.catChips.innerHTML = items.map(it =>
@@ -318,10 +990,26 @@
   }
   function buildDistrictSelect() {
     const counts = {};
-    for (const s of state.spots) if (s.d) counts[s.d] = (counts[s.d] || 0) + 1;
+    let total = 0;
+    if (state.mode === 'park') {
+      if (state.park.loaded) {
+        for (const c of state.park.carparks) { total++; if (c.d) counts[c.d] = (counts[c.d] || 0) + 1; }
+        for (const m of state.park.meters) { total++; if (m.d) counts[m.d] = (counts[m.d] || 0) + 1; }
+        for (const s of state.park.sensors) { total++; if (s.d) counts[s.d] = (counts[s.d] || 0) + 1; }
+      }
+    } else {
+      total = state.spots.length;
+      for (const s of state.spots) if (s.d) counts[s.d] = (counts[s.d] || 0) + 1;
+    }
     const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, 'zh-Hant'));
-    els.districtSel.innerHTML = `<option value="all">全港（${state.spots.length}）</option>` +
-      names.map(d => `<option value="${esc(d)}">${esc(d)}（${counts[d]}）</option>`).join('');
+    const isPark = state.mode === 'park';
+    const cur = isPark ? state.pfilter.district : state.filter.district;
+    els.districtSel.innerHTML = `<option value="all">全港（${total}）</option>` +
+      names.map(d => `<option value="${esc(d)}"${d === cur ? ' selected' : ''}>${esc(d)}（${counts[d]}）</option>`).join('');
+    if (cur !== 'all' && !(cur in counts)) {
+      if (isPark) state.pfilter.district = 'all'; else state.filter.district = 'all';
+      els.districtSel.value = 'all';
+    }
   }
 
   function renderList() {
@@ -333,7 +1021,7 @@
         const tier = driveInfo(s);
         const done = !!state.progress.checkins[s.id];
         const sub = (s.p || s.d || '香港') + ' · 泊車 ' + (s.pk ? fmtShort(s.pk.m) : '—');
-        return `<button type="button" class="card${done ? ' done' : ''}${state.detailId === s.id ? ' active' : ''}" data-id="${esc(s.id)}" role="listitem">
+        return `<button type="button" class="card${done ? ' done' : ''}${state.detailKind === 'spot' && state.detailId === s.id ? ' active' : ''}" data-id="${esc(s.id)}" role="listitem">
           <span class="card-ico ${s.cat}" aria-hidden="true">${CATS[s.cat].emoji}</span>
           <span class="card-main"><span class="card-name">${esc(s.n)}</span><span class="card-sub">${esc(sub)}</span></span>
           <span class="card-meta"><span class="tag ${tier.k}" title="${esc(tier.long)}">${esc(tier.short)}</span>${done ? '<span class="done-chip">✓ 已打卡</span>' : ''}</span>
@@ -349,7 +1037,10 @@
     els.countText.textContent = `顯示 ${state.filtered.length} 個地點` + (st.total ? ` · 已打卡 ${inView}` : '');
   }
   function markActiveCard() {
-    $$('.card', els.spotList).forEach(c => c.classList.toggle('active', c.dataset.id === state.detailId));
+    $$('.card', els.spotList).forEach(c => {
+      if (c.dataset.park) c.classList.toggle('active', state.detailKind === 'park' && c.dataset.park === state.detailId);
+      else c.classList.toggle('active', state.detailKind === 'spot' && c.dataset.id === state.detailId);
+    });
   }
 
   function applyFilters(opts) {
@@ -357,7 +1048,7 @@
     state.filtered = filteredSpots();
     if (state.markerLayer) rebuildMarkers();
     renderList();
-    if (state.detailId && !state.filtered.some(s => s.id === state.detailId)) closeDetail();
+    if (state.detailKind === 'spot' && state.detailId && !state.filtered.some(s => s.id === state.detailId)) closeDetail();
     if (opts.fit && state.filtered.length) fitSpots(state.filtered);
   }
 
@@ -365,6 +1056,7 @@
   function openDetail(id) {
     const s = state.byId[id];
     if (!s) return;
+    state.detailKind = 'spot';
     state.detailId = id;
     els.detail.hidden = false;
     els.detail.innerHTML = detailHTML(s);
@@ -382,18 +1074,44 @@
     if (cb) cb.focus({ preventScroll: true });
   }
   function closeDetail() {
-    if (!state.detailId) { els.detail.hidden = true; return; }
+    if (!state.detailId) { els.detail.hidden = true; state.detailKind = null; return; }
+    const wasPark = state.detailKind === 'park';
+    let parkObj = null;
+    if (wasPark) {
+      const i = state.detailId.indexOf('|');
+      parkObj = findParkObj(state.detailId.slice(0, i), state.detailId.slice(i + 1));
+    }
+    state.detailKind = null;
     state.detailId = null;
     els.detail.hidden = true;
     els.detail.innerHTML = '';
+    if (wasPark && parkObj && state.mode === 'park' && state.map) {
+      // 閂咗停車場詳情之後：以嗰個停車點做「附近」排位中心，地圖亦置中返佢
+      state.suppressCenterUntil = Date.now() + 500;
+      state.map.setView([parkObj.la, parkObj.ln], state.map.getZoom(), { animate: false });
+      state.parkCenter = { lat: parkObj.la, lng: parkObj.ln };
+      state.parkCenterLabel = '地圖中心';
+      renderParkList();
+    }
     markActiveCard();
   }
   function refreshDetail() {
     if (!state.detailId) return;
-    const s = state.byId[state.detailId];
-    if (!s) return;
     const sc = els.detail.querySelector('.detail-scroll');
     const top = sc ? sc.scrollTop : 0;
+    if (state.detailKind === 'park') {
+      const i = state.detailId.indexOf('|');
+      const kind = state.detailId.slice(0, i), id = state.detailId.slice(i + 1);
+      const o = findParkObj(kind, id);
+      if (!o) return;
+      els.detail.innerHTML = parkDetailHTML(kind, o);
+      bindParkDetailEvents();
+      const sc2 = els.detail.querySelector('.detail-scroll');
+      if (sc2) sc2.scrollTop = top;
+      return;
+    }
+    const s = state.byId[state.detailId];
+    if (!s) return;
     els.detail.innerHTML = detailHTML(s);
     bindDetailEvents(s);
     const sc2 = els.detail.querySelector('.detail-scroll');
@@ -454,6 +1172,7 @@
         ${sites}
         ${checked}
         <div class="detail-actions">${btn}<a class="btn ghost" href="${dir}" target="_blank" rel="noopener noreferrer">🧭 帶我去</a></div>
+        <button class="btn ghost wide" id="nearParkBtn" type="button">🅿️ 附近泊車（睇停車場同咪錶）</button>
         <p class="hint">打卡會用你部機嘅定位核對（約 300 米內）；定位唔到可以手動打卡，會標明「手動」，唔計 GPS 驗證。記錄只存喺呢部機，唔會上傳。</p>
         <p class="detail-foot">資料：${esc(srcLabel(s))}。只供參考，出發前請查官方最新公告同現場資料。</p>
       </div>
@@ -466,6 +1185,12 @@
     if (ci) ci.addEventListener('click', () => {
       if (state.progress.checkins[s.id]) openCollect();
       else startCheckin(s, ci);
+    });
+    const np = els.detail.querySelector('#nearParkBtn');
+    if (np) np.addEventListener('click', () => {
+      const center = [s.lat, s.lng];
+      closeDetail();
+      setMode('park', { center: center, label: s.n });
     });
     if (s.td) fillVacancy(s);
   }
@@ -590,11 +1315,11 @@
     el.innerHTML = '<span class="lp-err">查緊運輸署即時空位…</span>';
     getVacancy().then(map => {
       const cur = document.getElementById('lpBody');
-      if (!cur || state.detailId !== spot.id) return;
+      if (!cur || state.detailKind !== 'spot' || state.detailId !== spot.id) return;
       cur.innerHTML = vacancyHTML(map.get(spot.td.i));
     }).catch(() => {
       const cur = document.getElementById('lpBody');
-      if (cur && state.detailId === spot.id) cur.innerHTML = '<span class="lp-err">即時車位暫時攞唔到（可能離線）。</span>';
+      if (cur && state.detailKind === 'spot' && state.detailId === spot.id) cur.innerHTML = '<span class="lp-err">即時車位暫時攞唔到（可能離線）。</span>';
     });
   }
 
@@ -728,8 +1453,10 @@
     const reset = $('#resetBtn', els.collectPage);
     if (reset) reset.addEventListener('click', askReset);
     $$('.log-btn', els.collectPage).forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.id;
       closeCollect();
-      openDetail(b.dataset.id);
+      if (state.mode !== 'explore') setMode('explore').then(() => openDetail(id));
+      else openDetail(id);
     }));
   }
   function openCollect() {
@@ -794,27 +1521,60 @@
   }
 
   // ---------- locate me ----------
+  function drawUserLocation(la, lo, acc) {
+    if (!state.map) return;
+    if (state.locateLayer) { state.locateLayer.remove(); state.locateLayer = null; }
+    const g = L.layerGroup();
+    L.circle([la, lo], { radius: Math.min(Math.max(acc || 50, 30), 2000), color: '#2a6f9e', weight: 1, fillColor: '#2a6f9e', fillOpacity: 0.08, interactive: false }).addTo(g);
+    L.marker([la, lo], {
+      icon: L.divIcon({ className: '', html: '<div class="you-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }),
+      interactive: false, keyboard: false,
+    }).addTo(g);
+    g.addTo(state.map);
+    state.locateLayer = g;
+  }
   function locateMe() {
     if (!('geolocation' in navigator)) { toast('呢個瀏覽器唔支援定位', 'info'); return; }
     els.locateBtn.disabled = true;
     navigator.geolocation.getCurrentPosition(pos => {
       els.locateBtn.disabled = false;
       const la = pos.coords.latitude, lo = pos.coords.longitude, acc = pos.coords.accuracy || 0;
-      if (state.locateLayer) state.locateLayer.remove();
-      const g = L.layerGroup();
-      L.circle([la, lo], { radius: Math.min(Math.max(acc, 30), 2000), color: '#2a6f9e', weight: 1, fillColor: '#2a6f9e', fillOpacity: 0.08, interactive: false }).addTo(g);
-      L.marker([la, lo], {
-        icon: L.divIcon({ className: '', html: '<div class="you-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }),
-        interactive: false, keyboard: false,
-      }).addTo(g);
-      g.addTo(state.map);
-      state.locateLayer = g;
-      const mobile = window.innerWidth < 960;
-      centerOn(la, lo, { minZoom: 14, bottom: mobile ? (state.detailId ? Math.min(window.innerHeight * 0.72, 760) : mobileBottomCover()) : 0, right: mobile ? 0 : 416 });
+      drawUserLocation(la, lo, acc);
+      if (state.mode === 'park') {
+        closeDetail();
+        state.suppressCenterUntil = Date.now() + 800;
+        state.map.setView([la, lo], Math.max(state.map.getZoom(), 15), { animate: false });
+        state.parkCenter = { lat: la, lng: lo };
+        state.parkCenterLabel = '你嘅位置';
+        renderParkList();
+      } else {
+        const mobile = window.innerWidth < 960;
+        centerOn(la, lo, { minZoom: 14, bottom: mobile ? (state.detailKind ? Math.min(window.innerHeight * 0.72, 760) : mobileBottomCover()) : 0, right: mobile ? 0 : 416 });
+      }
       toast(`📍 你而家喺呢度（誤差約 ±${Math.round(acc)} 米）`, 'info', 2800);
     }, err => {
       els.locateBtn.disabled = false;
       toast('◎ ' + (err && err.code === 1 ? '你未允許定位權限' : '暫時定位唔到'), 'info', 2800);
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  }
+  // 「📍 我附近」（泊車模式）：用 geolocation 排最近泊車點
+  function locateNearPark() {
+    if (!('geolocation' in navigator)) { toast('呢個瀏覽器唔支援定位', 'info'); return; }
+    els.randomBtn.disabled = true;
+    navigator.geolocation.getCurrentPosition(pos => {
+      els.randomBtn.disabled = false;
+      const la = pos.coords.latitude, lo = pos.coords.longitude, acc = pos.coords.accuracy || 0;
+      drawUserLocation(la, lo, acc);
+      closeDetail();
+      state.suppressCenterUntil = Date.now() + 800;
+      state.map.setView([la, lo], Math.max(state.map.getZoom(), 15), { animate: false });
+      state.parkCenter = { lat: la, lng: lo };
+      state.parkCenterLabel = '你嘅位置';
+      renderParkList();
+      toast(`📍 已用你嘅位置排序（誤差約 ±${Math.round(acc)} 米）`, 'info', 2600);
+    }, err => {
+      els.randomBtn.disabled = false;
+      toast('◎ ' + (err && err.code === 1 ? '你未允許定位權限，未能用你嘅位置排序' : '暫時定位唔到'), 'info', 2800);
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   }
 
@@ -861,29 +1621,66 @@
     els.progressCount = document.getElementById('progressCount');
     els.progressTotal = document.getElementById('progressTotal');
     els.locateBtn = document.getElementById('locateBtn');
+    els.modeBtns = $$('.mode-btn');
 
     const toggleSheet = () => setSheetExpanded(!state.sheetExpanded);
     els.sheetHandle.addEventListener('click', toggleSheet);
     els.expandBtn.addEventListener('click', toggleSheet);
 
+    els.modeBtns.forEach(b => b.addEventListener('click', () => { setMode(b.dataset.mode); }));
+
     els.catChips.addEventListener('click', e => {
       const b = e.target.closest('button[data-cat]');
       if (!b) return;
-      state.filter.cat = b.dataset.cat;
-      renderChips();
-      applyFilters({ fit: true });
+      if (state.mode === 'park') {
+        state.pfilter.type = b.dataset.cat;
+        renderChips();
+        rebuildParkMarkers();
+        renderParkList();
+      } else {
+        state.filter.cat = b.dataset.cat;
+        renderChips();
+        applyFilters({ fit: true });
+      }
     });
     els.driveChip.addEventListener('click', () => {
-      state.filter.drive = !state.filter.drive;
-      els.driveChip.setAttribute('aria-pressed', String(state.filter.drive));
-      applyFilters({ fit: true });
+      if (state.mode === 'park') {
+        state.pfilter.live = !state.pfilter.live;
+        els.driveChip.setAttribute('aria-pressed', String(state.pfilter.live));
+        if (state.pfilter.live && !state.parkLive.at) {
+          getParkLive(false).then(onParkLiveReady).catch(() => {});
+        }
+        rebuildParkMarkers();
+        renderParkList();
+      } else {
+        state.filter.drive = !state.filter.drive;
+        els.driveChip.setAttribute('aria-pressed', String(state.filter.drive));
+        applyFilters({ fit: true });
+      }
     });
     els.districtSel.addEventListener('change', () => {
-      state.filter.district = els.districtSel.value;
-      applyFilters({ fit: true });
+      const v = els.districtSel.value;
+      if (state.mode === 'park') {
+        state.pfilter.district = v;
+        rebuildParkMarkers();
+        renderParkList();
+      } else {
+        state.filter.district = v;
+        applyFilters({ fit: true });
+      }
     });
-    els.randomBtn.addEventListener('click', randomPick);
+    els.randomBtn.addEventListener('click', () => {
+      if (state.mode === 'park') locateNearPark();
+      else randomPick();
+    });
     els.spotList.addEventListener('click', e => {
+      const pb = e.target.closest('.card[data-park]');
+      if (pb) {
+        const raw = pb.dataset.park || '';
+        const i = raw.indexOf('|');
+        if (i > 0) openParkDetail(raw.slice(0, i), raw.slice(i + 1));
+        return;
+      }
       const b = e.target.closest('.card[data-id]');
       if (b) openDetail(b.dataset.id);
     });
@@ -941,6 +1738,7 @@
   async function init() {
     state.progress = loadProgress();
     bindStatic();
+    updateModeUI();
     try {
       const [spots, basemap, meta] = await Promise.all([
         fetchJSON('./data/spots.json'), fetchJSON('./data/basemap.json'), fetchJSON('./data/meta.json'),

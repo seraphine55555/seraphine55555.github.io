@@ -24,9 +24,11 @@ import io
 import json
 import math
 import os
+import re
 import sys
 import threading
 import time
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
@@ -36,6 +38,8 @@ os.makedirs(SHOTS, exist_ok=True)
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 PASS, FAIL, WARN = [], [], []
+DISTRICT_ZH = ["中西區", "灣仔區", "東區", "南區", "油尖旺區", "深水埗區", "九龍城區", "黃大仙區", "觀塘區",
+               "荃灣區", "屯門區", "元朗區", "北區", "大埔區", "沙田區", "西貢區", "離島區", "葵青區"]
 
 
 def ok(name, cond, detail=""):
@@ -70,6 +74,59 @@ def read_raw_csv(fn):
         raise RuntimeError("decode failed: " + fn)
     rows = list(csv.reader(io.StringIO(t)))
     return rows[0], rows[1:]
+
+
+def read_csv_table(fn, key):
+    """讀有前置日期行嘅 CSV，搵含 key 嘅 header 行；短行補空字串。"""
+    b = open(os.path.join(RAW, fn), "rb").read()
+    for enc in ("utf-8-sig", "utf-8", "big5hkscs", "cp950"):
+        try:
+            t = b.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    rows = list(csv.reader(io.StringIO(t)))
+    hi = None
+    for i, r in enumerate(rows[:8]):
+        if key in r:
+            hi = i
+            break
+    if hi is None:
+        raise RuntimeError(f"header with {key} not found in {fn}")
+    hdr = [c.strip() for c in rows[hi]]
+    data = []
+    for r in rows[hi + 1:]:
+        if not any(c.strip() for c in r):
+            continue
+        if len(r) < len(hdr):
+            r = r + [""] * (len(hdr) - len(r))
+        data.append(r)
+    return hdr, data
+
+
+def http_json(url, timeout=40):
+    req = urllib.request.Request(url, headers={"User-Agent": "cartrip-verify/0.2"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def carparks_live_positive_expected():
+    """即時有空位嘅官方停車場數目（同 app 同一個口徑：私家車優先，否則第一個車種）。"""
+    try:
+        vac = http_json("https://api.data.gov.hk/v1/carpark-info-vacancy?data=vacancy&lang=zh_TW").get("results", [])
+    except Exception as e:
+        return None, str(e)
+    n = 0
+    keys = ("privateCar", "LGV", "HGV", "coach", "motorCycle", "CV")
+    for r in vac:
+        entries = [r[k][0] for k in keys if isinstance(r.get(k), list) and r[k]]
+        if not entries:
+            continue
+        prim = r["privateCar"][0] if isinstance(r.get("privateCar"), list) and r["privateCar"] else entries[0]
+        t = prim.get("vacancy_type")
+        if t == "B" or (t == "A" and isinstance(prim.get("vacancy"), (int, float)) and prim["vacancy"] > 0):
+            n += 1
+    return n, ""
 
 
 def num(v):
@@ -202,6 +259,132 @@ def data_checks():
     return spots, meta, basemap
 
 
+def parking_data_checks():
+    section("1b. PARKING DATA CHECKS")
+    cps = load_json("data/carparks.json")
+    meters = load_json("data/meters.json")
+    sensors = load_json("data/sensors.json")
+    meta = load_json("data/meta.json")
+    pk = meta.get("parking", {})
+    counts = pk.get("counts", {})
+    src = {}
+    for c in cps:
+        src[c["src"]] = src.get(c["src"], 0) + 1
+    ok("carparks total 1386 (official 591 + gpa 1 + osm 794)", len(cps) == 1386 and src == {"official": 591, "gpa": 1, "osm": 794}, str(src))
+    official = [c for c in cps if c["src"] == "official"]
+    osm = [c for c in cps if c["src"] == "osm"]
+    ok("parking counts match meta", counts.get("carparksTotal") == len(cps) and counts.get("osmKept") == len(osm)
+       and counts.get("meterPoles") == len(meters["poles"]) and counts.get("meterSpaces") == sum(len(p[5]) for p in meters["poles"])
+       and counts.get("sensorSpaces") == len(sensors), str(counts))
+    ok("carparks ids unique", len({c["id"] for c in cps}) == len(cps))
+    ok("carparks coords inside HK", all(22.1 <= c["la"] <= 22.6 and 113.75 <= c["ln"] <= 114.5 for c in cps))
+    ok("carparks districts all real 18 districts", all(c.get("d") in DISTRICT_ZH for c in cps))
+    ok("official carparks all carry DPO park_Id", all(c.get("pid") for c in official))
+    ok("19 GPA carparks merged (18 matched + 1 added)", sum(1 for c in cps if c.get("gpa")) == 19 and not pk.get("gpaUnmatched"))
+    open_n = sum(1 for c in official if c.get("st") == "OPEN")
+    ok("no misleading CLOSED on TD parks; >=300 OPEN", all(c.get("st") in ("OPEN", None) for c in official) and open_n >= 300, f"open={open_n}")
+    ok("OSM carparks kept = 794, all osm| ids", len(osm) == 794 and all(c["id"].startswith("osm|") for c in osm))
+    st = pk.get("osmStats", {})
+    ok("OSM stats reconcile to 3483 raw candidates", sum(st.get(k, 0) for k in ("keptNamed", "keptUnnamed", "restricted", "nearOfficial", "selfDup", "unnamedPlain", "outside")) == 3483
+       and st.get("keptNamed", 0) + st.get("keptUnnamed", 0) == len(osm), str(st))
+    ok("parking sources list DPO/GPA/TD metres/TD sensors", {"dpo-carpark", "gpa-carparks", "td-meters", "td-sensors"} <= {x["id"] for x in meta.get("sources", [])})
+    ok("meta has >=5 honest parking notes + >=4 dropped records", len(pk.get("notes", [])) >= 5 and len(pk.get("dropped", [])) >= 4, f"notes={len(pk.get('notes', []))} dropped={len(pk.get('dropped', []))}")
+
+    # --- meters ---
+    ms = meters
+    ok("meters 11246 poles / 20745 spaces", len(ms["poles"]) == 11246 and sum(len(p[5]) for p in ms["poles"]) == 20745)
+    ok("meters pole ids unique & test ids (>90000) excluded", len({str(p[0]) for p in ms["poles"]}) == len(ms["poles"])
+       and not any(str(p[0]).isdigit() and int(p[0]) > 90000 for p in ms["poles"]))
+    ok("meter pole space counts 1..2", all(1 <= len(p[5]) <= 2 for p in ms["poles"]))
+    ok("meter space ids unique across poles", len({sid for p in ms["poles"] for sid in p[5]}) == 20745)
+    ok("meter districts normalised to real 18 names", set(ms["districts"]) <= set(DISTRICT_ZH) and len(ms["districts"]) >= 18, str(len(ms["districts"])))
+    ok("meter vehicle types only A/G/C", all(p[6][0] in ("A", "G", "C") for p in ms["poles"]))
+    ok("meter attrs sane (LPP 30..240, tu 15/30, pu 2/4)", all(p[6][1] in (30, 60, 120, 240) and p[6][3] in (15, 30) and p[6][4] in (2, 4) for p in ms["poles"]))
+    ok("meter street/district refs resolve", all(0 <= p[3] < len(ms["streets"]) and 0 <= p[4] < len(ms["districts"]) for p in ms["poles"]))
+    ok("meter stats: 15 test poles (30 spaces) skipped, 0 mixed-attribute poles",
+       pk.get("meterStats", {}).get("skippedTestSpaces") == 30 and pk.get("meterStats", {}).get("skippedTestPoles") == 15
+       and pk.get("meterStats", {}).get("mixedPoles") == 0, str(pk.get("meterStats")))
+    pole1 = next(p for p in ms["poles"] if str(p[0]) == "1")
+    st1 = ms["streets"][pole1[3]]
+    ok("meter pole 1 = 香島道 / A / LPP30 / D / $4 per 15min", st1[0] == "香島道" and st1[1] == "香港哥爾夫球會" and pole1[6][:5] == ["A", 30, "D", 15, 4.0], f"{st1} {pole1[6]}")
+
+    # --- sensors ---
+    ok("sensor snapshot 145 spaces: V41 / O25 / NU79", len(sensors) == 145
+       and sum(1 for s in sensors if s.get("occ") == "V") == 41 and sum(1 for s in sensors if s.get("occ") == "O") == 25
+       and sum(1 for s in sensors if s.get("occ") == "NU") == 79)
+    ok("sensor snapshot timestamps present", all(isinstance(s.get("t"), (int, float)) and s["t"] > 0 for s in sensors))
+    ok("sensor snapshot has no 'live' claim in meta notes", any("建置" in n or "快照" in n for n in pk.get("notes", [])))
+    ok("meta parking notes disclose OSM unnamed/limited + sensors snapshot + live coverage",
+       any("OpenStreetMap" in n for n in pk.get("notes", [])) and any("即時" in n for n in pk.get("notes", [])))
+
+    # --- semantic carparks ---
+    def find_cp(name):
+        return next((c for c in cps if name in (c.get("n") or "")), None)
+
+    cp = find_cp("九龍公園")
+    ok("official 九龍公園 exists near TST", bool(cp) and cp["src"] == "official" and hav(cp["la"], cp["ln"], 22.3005, 114.1722) <= 500,
+       str(cp and (cp.get("n"), cp.get("la"), cp.get("ln"))))
+    cp = find_cp("北角政府合署")
+    ok("GPA fields merged into 北角政府合署", bool(cp) and bool(cp.get("gpa")) and bool(cp["gpa"].get("sp")) and bool(cp["gpa"].get("fee")))
+    gpa_only = [c for c in cps if c["src"] == "gpa"]
+    ok("GPA extra 法醫學大樓 added at OSM coords", len(gpa_only) == 1 and "法醫學大樓" in gpa_only[0]["n"]
+       and hav(gpa_only[0]["la"], gpa_only[0]["ln"], 22.373860, 114.169524) < 60,
+       str(gpa_only[0] if gpa_only else None))
+    ok("official carparks with fees/spaces are populated", sum(1 for c in official if c.get("fees")) >= 20 and sum(1 for c in official if c.get("sp")) >= 20,
+       f"fees={sum(1 for c in official if c.get('fees'))} sp={sum(1 for c in official if c.get('sp'))}")
+
+    # --- raw reconciliation ---
+    if os.path.isdir(RAW):
+        dpo = json.load(open(os.path.join(RAW, "dpo_info_zh.json"), encoding="utf-8"))["results"]
+        ok("DPO info rows 591 == official carparks (same park_Id set)", len(dpo) == 591 and {str(r["park_Id"]) for r in dpo} == {c["pid"] for c in official})
+        gpa = json.loads(open(os.path.join(RAW, "gpa_carparks_tc.json"), encoding="utf-8-sig").read(), strict=False)
+        ok(f"GPA raw rows ({len(gpa)}) all accounted for (18 merged + 1 added)", len(gpa) == 19)
+        hdr, data = read_csv_table("td_parkingspaces.csv", "PoleId")
+        C = {n: i for i, n in enumerate(hdr)}
+        real = [r for r in data if not (r[C["PoleId"]].strip().isdigit() and int(r[C["PoleId"]]) > 90000)]
+        poles = {}
+        for r in real:
+            poles.setdefault(r[C["PoleId"]].strip(), []).append(r)
+        ok("raw meter CSV: 30 test spaces excluded; 11246 poles / 20745 spaces",
+           len(data) == 20775 and len(data) - len(real) == 30 and len(real) == 20745 and len(poles) == 11246,
+           f"rows={len(data)} real={len(real)} poles={len(poles)}")
+        byid = {str(p[0]): p for p in ms["poles"]}
+        step = max(1, len(poles) // 200)
+        bad = []
+        for pid, rs in list(poles.items())[::step]:
+            p = byid.get(pid)
+            if not p:
+                bad.append(pid + ":missing")
+                continue
+            r0 = rs[0]
+            exp = {
+                "street": (r0[C["Street_tc"]] or r0[C["Street"]]).strip(),
+                "section": (r0[C["SectionOfStreet_tc"]] or r0[C["SectionOfStreet"]]).strip(),
+                "ids": sorted(r[C["ParkingSpaceId"]].strip() for r in rs),
+                "attrs": [r0[C["VehicleType"]].strip(), int(float(r0[C["LPP"]])), r0[C["OperatingPeriod"]].strip(),
+                          int(float(r0[C["TimeUnit"]])), float(r0[C["PaymentUnit"]])],
+                # 2-space poles: build stores the midpoint of the pole's spaces
+                "la": sum(float(r[C["Latitude"]]) for r in rs) / len(rs), "ln": sum(float(r[C["Longitude"]]) for r in rs) / len(rs),
+            }
+            got = {"street": p and ms["streets"][p[3]][0], "section": p and ms["streets"][p[3]][1], "ids": p and sorted(p[5]),
+                   "attrs": p and p[6], "la": p and p[1], "ln": p and p[2]}
+            if (got["street"] != exp["street"] or got["section"] != exp["section"] or got["ids"] != exp["ids"]
+                    or got["attrs"] != exp["attrs"] or abs(got["la"] - exp["la"]) > 2e-5 or abs(got["ln"] - exp["ln"]) > 2e-5):
+                bad.append(pid)
+        ok("raw meter sample (~200 poles) matches app data (street/section/ids/attrs/coords)", not bad, str(bad[:5]))
+        hdr, sdata = read_csv_table("td_nm_parkingspace.csv", "ParkingSpaceId")
+        ok("sensor CSV rows 145 == sensors.json", len(sdata) == 145 and len(sensors) == 145)
+        occ_raw = {}
+        b = open(os.path.join(RAW, "td_nm_occupancystatus.csv"), "rb").read().decode("utf-8-sig", "replace")
+        for r in csv.DictReader(io.StringIO(b)):
+            occ_raw[(r.get("ParkingSpaceId") or "").strip()] = (r.get("OccupancyStatus") or "").strip()
+        got_occ = {s["id"]: s.get("occ") for s in sensors}
+        mism = [k for k in occ_raw if occ_raw.get(k) in ("V", "O", "NU") and got_occ.get(k) != occ_raw.get(k)]
+        ok("sensor occupancy snapshot matches raw CSV (V/O/NU)", not mism and sum(1 for v in got_occ.values() if v in ("V", "O", "NU")) == 145, f"mismatch={len(mism)}")
+    else:
+        warn("tools/_raw missing; skipped parking source reconciliation")
+
+
 # ---------------- browser checks ----------------
 APP_JS = os.path.join(ROOT, "app.js")
 
@@ -244,6 +427,12 @@ def browser_checks(spots, url, headed=False):
 
     def wait_count(page, total="181"):
         page.wait_for_function("(t) => document.getElementById('countText') && document.getElementById('countText').textContent.includes(t)", arg=total, timeout=20000)
+
+    PARK_READY_JS = ("(() => { const t = document.getElementById('countText') ? document.getElementById('countText').textContent : '';"
+                     " return (t.indexOf('共 ') >= 0 || t.indexOf('最近 ') >= 0) && t.indexOf('載入') < 0 && t.indexOf('泊車資料') < 0; })()")
+
+    def wait_park_ready(pg, timeout=60000):
+        pg.wait_for_function(PARK_READY_JS, timeout=timeout)
 
     # ---- main mobile context (GPS allowed) ----
     ctx = new_ctx(geolocation={"latitude": first["lat"], "longitude": first["lng"], "accuracy": 15}, permissions=["geolocation"])
@@ -425,8 +614,161 @@ def browser_checks(spots, url, headed=False):
     ok("manual flow: no page errors", not pe3, "; ".join(pe3)[:160])
     ctx3.close()
 
+    # --- parking mode (mobile) ---
+    section("4. PARKING MODE — mobile 390x844")
+    exp_live_cp, exp_live_err = carparks_live_positive_expected()
+    ctxp = new_ctx(geolocation={"latitude": 22.2975, "longitude": 114.1722, "accuracy": 20}, permissions=["geolocation"])
+    pp = ctxp.new_page()
+    pep = []
+    pp.on("pageerror", lambda e: pep.append(str(e)))
+    pp.goto(url, wait_until="domcontentloaded", timeout=45000)
+    wait_count(pp)
+    pp.locator(".mode-btn[data-mode='park']").click()
+    wait_park_ready(pp)
+    time.sleep(1.0)
+    ctp = pp.locator("#countText").inner_text()
+    ok("parking: loads 12,777 parking points; list capped at 60 with footer note",
+       "12777" in ctp and pp.locator(".card").count() == 60 and pp.locator(".list-note").count() == 1, ctp)
+    ok("parking: mode tab active; park chips show 停車場/街邊咪錶/感應車位",
+       pp.locator(".mode-btn.active").get_attribute("data-mode") == "park"
+       and all(x in pp.locator("#catChips").inner_text() for x in ("停車場", "街邊咪錶", "感應車位")))
+    ok("parking: 4 park chips fit one row",
+       pp.evaluate("(() => { const c = document.getElementById('catChips'); return c.scrollWidth <= c.clientWidth + 1; })()"),
+       str(pp.evaluate("(() => { const c = document.getElementById('catChips'); return [c.scrollWidth, c.clientWidth]; })()")))
+    ok("parking: blue clusters render on map", pp.locator(".cluster.pk").count() > 0, f"n={pp.locator('.cluster.pk').count()}")
+    ok("parking: no horizontal overflow", pp.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
+    pp.screenshot(path=os.path.join(SHOTS, "mobile-parking.png"))
+
+    # meter detail
+    pp.locator(".chip[data-cat='meter']").click()
+    pp.wait_for_function("document.getElementById('countText').textContent.includes('11246')", timeout=8000)
+    time.sleep(0.5)
+    ok("parking: 街邊咪錶 chip -> 11,246 poles", pp.locator(".card").count() == 60, pp.locator("#countText").inner_text())
+    first_key = pp.locator(".card").first.get_attribute("data-park")
+    ok("parking: first meter card is meter|… (distance-sorted list)", (first_key or "").startswith("meter|"), first_key)
+    pp.locator(".card").first.click()
+    pp.wait_for_selector("#detail:not([hidden])")
+    pp.wait_for_function("document.getElementById('parkLiveBox') && !document.getElementById('parkLiveBox').textContent.includes('載入中')", timeout=30000)
+    mtp = pp.locator("#detail").inner_text()
+    ok("parking meter detail: fee / max stay / operating period / vehicle type",
+       all(k in mtp for k in ("收費", "最長泊車", "營運時段", "車輛類型")), mtp[:90].replace("\n", " | "))
+    lvp = pp.locator("#parkLiveBox").inner_text()
+    if "空位" in lvp and "佔用" in lvp:
+        ok("parking meter detail: live occupancy rendered (vacant/occupied)", True, lvp.replace("\n", " | ")[:90])
+    elif "攞唔到" in lvp:
+        warn("parking meter live occupancy unavailable (network?)", lvp.replace("\n", " | ")[:90])
+    else:
+        ok("parking meter detail: honest no-data message", "冇佔用資料" in lvp, lvp.replace("\n", " | ")[:90])
+    pp.screenshot(path=os.path.join(SHOTS, "mobile-parking-meter.png"))
+    pp.locator(".detail-close").click()
+    pp.wait_for_selector("#detail", state="hidden")
+
+    # carpark detail (prefer an official DPO car park)
+    pp.locator(".chip[data-cat='carpark']").click()
+    pp.wait_for_function("document.getElementById('countText').textContent.includes('1386')", timeout=8000)
+    time.sleep(0.7)
+    ok("parking: 停車場 chip -> 1,386 car parks", "1386" in pp.locator("#countText").inner_text())
+    offcard = pp.locator(".card[data-park^='carpark|dpo']").first
+    official_found = offcard.count() > 0
+    if not official_found:
+        pp.select_option("#districtSel", "油尖旺區")
+        time.sleep(0.6)
+        offcard = pp.locator(".card[data-park^='carpark|dpo']").first
+        official_found = offcard.count() > 0
+    ok("parking: nearest list surfaces official (DPO) car parks", official_found)
+    if official_found:
+        offcard.scroll_into_view_if_needed()
+        offcard.click()
+        pp.wait_for_selector("#detail:not([hidden])")
+        pp.wait_for_function("document.getElementById('parkLiveBox') && !document.getElementById('parkLiveBox').textContent.includes('載入中')", timeout=30000)
+        dtp = pp.locator("#detail").inner_text()
+        ok("parking official detail: address / opening status / live block",
+           ("地址" in dtp or "開放狀態" in dtp) and pp.locator("#parkLiveBox").count() == 1, dtp[:110].replace("\n", " | "))
+        lbp = pp.locator("#parkLiveBox").inner_text()
+        if "私家車" in lbp:
+            ok("parking official detail: DPO live vacancy rendered", any(x in lbp for x in ("空位", "有位", "滿", "相關")), lbp.replace("\n", " | ")[:110])
+        elif "攞唔到" in lbp:
+            warn("parking official live vacancy unavailable (network?)", lbp.replace("\n", " | ")[:110])
+        else:
+            ok("parking official detail: honest no-live message", "冇即時空位資料" in lbp, lbp.replace("\n", " | ")[:110])
+        pp.screenshot(path=os.path.join(SHOTS, "mobile-parking-detail.png"))
+        pp.locator(".detail-close").click()
+        pp.wait_for_selector("#detail", state="hidden")
+
+    # live-vacancy filter (carpark + meter)
+    pp.select_option("#districtSel", "all")
+    pp.locator(".chip[data-cat='carpark']").click()
+    time.sleep(0.5)
+    pp.locator("#driveChip").click()
+    wait_park_ready(pp)
+    time.sleep(0.7)
+    lctp = pp.locator("#countText").inner_text()
+    m_live = re.search(r"共 (\d+) 個", lctp)
+    lc_n = int(m_live.group(1)) if m_live else -1
+    tags_pos = pp.evaluate("Array.from(document.querySelectorAll('#spotList .card .tag')).every(t => t.classList.contains('pos'))")
+    ok("parking: 即時有位 + 停車場 -> live-vacancy car parks only (all cards green)",
+       0 < lc_n < 1386 and tags_pos, f"count={lc_n} allPos={tags_pos}")
+    if exp_live_cp is not None:
+        ok("parking: live-vacancy car park count matches DPO API (±15)", abs(lc_n - exp_live_cp) <= 15, f"ui={lc_n} api={exp_live_cp}")
+    else:
+        warn("could not precompute expected live car park count", exp_live_err)
+    pp.screenshot(path=os.path.join(SHOTS, "mobile-parking-live.png"))
+
+    # all types + live filter: meaningful subset
+    pp.locator(".chip[data-cat='all']").click()
+    time.sleep(0.6)
+    lctp = pp.locator("#countText").inner_text()
+    m_live = re.search(r"共 (\d+) 個", lctp)
+    la_n = int(m_live.group(1)) if m_live else -1
+    ok("parking: live filter across all types is a meaningful subset (3k..6k)", 3000 <= la_n <= 6000, f"count={la_n}")
+    pp.locator("#driveChip").click()  # live filter off
+    time.sleep(0.5)
+
+    # sensor snapshot (not live)
+    pp.locator(".chip[data-cat='sensor']").click()
+    pp.wait_for_function("document.getElementById('countText').textContent.includes('145')", timeout=8000)
+    time.sleep(0.5)
+    ok("parking: 感應車位 chip -> 145 sensor spaces", "145" in pp.locator("#countText").inner_text())
+    pp.locator(".card").first.click()
+    pp.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.5)
+    sdp = pp.locator("#parkLiveBox").inner_text()
+    ok("parking sensor detail: snapshot honestly labelled (建置時快照)", "建置時快照" in sdp, sdp.replace("\n", " | ")[:90])
+    pp.locator(".detail-close").click()
+    pp.wait_for_selector("#detail", state="hidden")
+
+    # nearby via geolocation
+    pp.locator(".chip[data-cat='all']").click()
+    time.sleep(0.4)
+    pp.locator("#randomBtn").click()
+    pp.wait_for_function("document.getElementById('countText').textContent.includes('你嘅位置')", timeout=15000)
+    time.sleep(0.6)
+    ok("parking: 我附近 re-sorts list by real device location (label = 你嘅位置)",
+       "你嘅位置" in pp.locator("#countText").inner_text(), pp.locator("#countText").inner_text())
+    subp = pp.locator(".card").first.locator(".card-sub").inner_text()
+    m_dist = re.search(r"(\d+(?:\.\d+)?)(米|公里)", subp)
+    near_m = (float(m_dist.group(1)) * (1 if m_dist.group(2) == "米" else 1000)) if m_dist else 1e9
+    ok("parking: nearest point within 300 m of geolocation", near_m <= 300, subp)
+
+    # spot detail -> 附近泊車
+    pp.locator(".mode-btn[data-mode='explore']").click()
+    pp.wait_for_function("document.getElementById('countText').textContent.includes('顯示 181')", timeout=15000)
+    time.sleep(0.4)
+    pp.locator(".card").first.click()
+    pp.wait_for_selector("#detail:not([hidden])")
+    spot_name_p = pp.locator("#detailTitle").inner_text()
+    ok("parking: spot detail has 附近泊車 button", pp.locator("#nearParkBtn").count() == 1)
+    pp.locator("#nearParkBtn").click()
+    wait_park_ready(pp)
+    time.sleep(0.7)
+    ok("parking: 附近泊車 jumps to parking mode centred on that spot",
+       spot_name_p in pp.locator("#countText").inner_text() and pp.locator(".mode-btn.active").get_attribute("data-mode") == "park",
+       pp.locator("#countText").inner_text())
+    ok("parking mobile: no page errors", not pep, "; ".join(pep)[:200])
+    ctxp.close()
+
     # --- offline (service worker) ---
-    section("4. OFFLINE — service worker cache + graceful degradation")
+    section("5. OFFLINE — service worker cache + graceful degradation")
     ctx4 = new_ctx()
     p4 = ctx4.new_page()
     pe4, ce4 = [], []
@@ -438,8 +780,8 @@ def browser_checks(spots, url, headed=False):
     time.sleep(1.0)
     ctrl = p4.evaluate("!!navigator.serviceWorker.controller")
     ok("service worker registered & controlling", ctrl)
-    cached = p4.evaluate("caches.open('cartrip-v0.1.0-core').then(c => c.match('./data/spots.json')).then(r => !!r)")
-    ok("core cache precached spots.json", cached)
+    cached = p4.evaluate("caches.open('cartrip-v0.2.0-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); return !!(a && b && d && e); })")
+    ok("core cache precached spots + parking data (carparks/meters/sensors)", cached)
     ctx4.set_offline(True)
     p4.reload(wait_until="domcontentloaded", timeout=30000)
     wait_count(p4)
@@ -456,6 +798,32 @@ def browser_checks(spots, url, headed=False):
     time.sleep(0.3)
     ok("offline: detail still usable", bool(p4.locator("#detailTitle").inner_text()))
     p4.locator(".detail-close").click()
+    # parking offline: cached static data, live honestly unavailable
+    p4.locator(".mode-btn[data-mode='park']").click()
+    wait_park_ready(p4)
+    time.sleep(0.9)
+    oct4 = p4.locator("#countText").inner_text()
+    ok("offline parking: 12,777 points load from cache; live marked unavailable",
+       "12777" in oct4 and "即時攞唔到" in oct4, oct4)
+    p4.locator(".chip[data-cat='carpark']").click()
+    p4.wait_for_function("document.getElementById('countText').textContent.includes('1386')", timeout=8000)
+    time.sleep(0.6)
+    p4.locator(".card").first.click()
+    p4.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.6)
+    ol4 = p4.locator("#parkLiveBox").inner_text()
+    ok("offline parking: detail shows no fake live data", ("攞唔到" in ol4 or "冇即時空位資料" in ol4), ol4.replace("\n", " | ")[:90])
+    p4.locator(".detail-close").click()
+    p4.wait_for_selector("#detail", state="hidden")
+    p4.locator("#driveChip").click()
+    time.sleep(0.7)
+    olt4 = p4.locator("#countText").inner_text()
+    ok("offline parking: 即時有位 filter yields 0 + honest message",
+       "共 0 個" in olt4 and "即時資料暫時攞唔到" in p4.locator("#spotList").inner_text(), olt4)
+    p4.locator("#driveChip").click()
+    p4.locator(".mode-btn[data-mode='explore']").click()
+    p4.wait_for_function("document.getElementById('countText').textContent.includes('顯示 181')", timeout=10000)
+    time.sleep(0.3)
     # zoom out to missing tiles -> district-boundary fallback
     for _ in range(2):
         try:
@@ -475,7 +843,7 @@ def browser_checks(spots, url, headed=False):
     ctx4.close()
 
     # --- desktop ---
-    section("5. DESKTOP — 1280x800")
+    section("6. DESKTOP — 1280x800")
     ctx5 = new_ctx(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
     p5 = ctx5.new_page()
     pe5 = []
@@ -501,6 +869,36 @@ def browser_checks(spots, url, headed=False):
     pb = p5.locator("#collectPage").bounding_box()
     ok("desktop: collect page leaves map column (width ~864)", abs(pb["width"] - 864) < 3, str({k: round(v) for k, v in pb.items()}))
     p5.screenshot(path=os.path.join(SHOTS, "desktop-collect.png"))
+    p5.locator("#collectBack").click()
+    p5.wait_for_selector("#collectPage", state="hidden")
+    # parking mode (desktop)
+    p5.locator(".mode-btn[data-mode='park']").click()
+    wait_park_ready(p5)
+    time.sleep(1.0)
+    ok("desktop parking: right panel intact & 12,777 points load",
+       "12777" in p5.locator("#countText").inner_text() and p5.locator("#sheet").bounding_box()["x"] > 840,
+       p5.locator("#countText").inner_text())
+    p5.screenshot(path=os.path.join(SHOTS, "desktop-parking.png"))
+    p5.locator(".chip[data-cat='carpark']").click()
+    p5.wait_for_function("document.getElementById('countText').textContent.includes('1386')", timeout=8000)
+    time.sleep(0.6)
+    offd = p5.locator(".card[data-park^='carpark|dpo']").first
+    if offd.count() == 0:
+        p5.select_option("#districtSel", "油尖旺區")
+        time.sleep(0.6)
+        offd = p5.locator(".card[data-park^='carpark|dpo']").first
+    ok("desktop parking: official car park card available", offd.count() > 0)
+    if offd.count() > 0:
+        offd.scroll_into_view_if_needed()
+        offd.click()
+        p5.wait_for_selector("#detail:not([hidden])")
+        p5.wait_for_function("document.getElementById('parkLiveBox') && !document.getElementById('parkLiveBox').textContent.includes('載入中')", timeout=30000)
+        dbp = p5.locator("#detail").bounding_box()
+        ok("desktop parking: detail panel sits on right", dbp["x"] > 840 and 360 <= dbp["width"] <= 430, str({k: round(v) for k, v in dbp.items()}))
+        ok("desktop parking: no horizontal overflow", p5.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
+        p5.screenshot(path=os.path.join(SHOTS, "desktop-parking-detail.png"))
+        p5.locator(".detail-close").click()
+    ok("desktop parking: no page errors", not pe5, "; ".join(pe5)[:200])
     ctx5.close()
 
     browser.close()
@@ -513,6 +911,7 @@ def main():
     ap.add_argument("--headed", action="store_true")
     args = ap.parse_args()
     spots, meta, basemap = data_checks()
+    parking_data_checks()
     srv = None
     url = args.url
     if not url:

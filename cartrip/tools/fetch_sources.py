@@ -23,6 +23,12 @@ FILES = {
     "lcsd_beaches.json": "https://www.lcsd.gov.hk/datagovhk/facility/facility-beaches.json",
     "td_carpark_basic.json": "https://resource.data.one.gov.hk/td/carpark/basic_info_all.json",
     "hksar_18_district_boundary.json": "https://www.had.gov.hk/psi/hong-kong-administrative-boundaries/hksar_18_district_boundary.json",
+    # 泊車資料（tools/build_parking.py 用）
+    "dpo_info_zh.json": "https://api.data.gov.hk/v1/carpark-info-vacancy?data=info&lang=zh_TW",
+    "gpa_carparks_tc.json": "https://www.gpa.gov.hk/doc/psi/ds/psi-t-cp_TC.json",
+    "td_parkingspaces.csv": "https://resource.data.one.gov.hk/td/psiparkingspaces/spaceinfo/parkingspaces.csv",
+    "td_nm_parkingspace.csv": "https://data.nmospiot.gov.hk/api/pvds/Download/parkingspace",
+    "td_nm_occupancystatus.csv": "https://data.nmospiot.gov.hk/api/pvds/Download/occupancystatus",
 }
 
 OVERPASS = "https://overpass-api.de/api/interpreter"
