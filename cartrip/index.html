@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3e9">
+<title>車遊香港｜露營・燒烤・釣魚・沙灘自駕地圖</title>
+<meta name="description" content="用香港真實地圖同官方開放數據，搵露營、燒烤、釣魚、沙灘地點：睇最近停車場、設施同即時車位，去到打卡儲徽章。">
+<meta property="og:title" content="車遊香港｜露營・燒烤・釣魚・沙灘自駕地圖">
+<meta property="og:description" content="真香港地圖 × 官方開放數據：搵露營、燒烤、釣魚、沙灘地點，睇泊車同設施，去到打卡儲徽章。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="./icons/icon-512.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="stylesheet" href="./vendor/leaflet.css">
+<link rel="stylesheet" href="./vendor/MarkerCluster.css">
+<link rel="stylesheet" href="./vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <div id="map" role="application" aria-label="香港地圖：顯示符合篩選嘅地點"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🚗</span>
+      <div class="brand-text">
+        <h1>車遊香港</h1>
+        <p>露營 · 燒烤 · 釣魚 · 沙灘</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="weatherBtn" class="pill" type="button" aria-label="香港天氣">🌤 天氣</button>
+      <button id="progressBtn" class="pill" type="button" aria-label="我的收集">🏅 <span id="progressCount">0</span><span id="progressTotal"></span></button>
+    </div>
+  </header>
+
+  <button id="locateBtn" class="map-fab" type="button" aria-label="我而家喺邊" title="我而家喺邊">◎</button>
+
+  <section id="sheet" class="sheet" aria-label="地點清單">
+    <button id="sheetHandle" class="sheet-handle" type="button" aria-label="展開或收起清單"><span></span></button>
+    <div class="filters">
+      <div id="catChips" class="chips" aria-label="活動類別"></div>
+      <div class="filter-row">
+        <button id="driveChip" class="toggle-chip" type="button" aria-pressed="false">🚗 泊車 ≤1 公里</button>
+        <select id="districtSel" class="district-select" aria-label="地區">
+          <option value="all">全港</option>
+        </select>
+        <button id="randomBtn" class="random-btn" type="button" aria-label="隨機推介一個地方">🎲 抽一個</button>
+      </div>
+    </div>
+    <div class="list-head">
+      <span id="countText" aria-live="polite">載入地點中…</span>
+      <button id="expandBtn" class="expand-btn" type="button" aria-expanded="false">展開清單</button>
+    </div>
+    <div id="spotList" class="spot-list" role="list"></div>
+  </section>
+
+  <article id="detail" class="detail" role="dialog" aria-labelledby="detailTitle" hidden></article>
+
+  <section id="collectPage" class="page" hidden aria-label="我的收集"></section>
+
+  <div id="modal" class="modal" hidden></div>
+  <div id="toastWrap" class="toast-wrap" aria-live="polite" aria-atomic="false"></div>
+</div>
+<noscript>
+  <div style="padding:24px;font-family:sans-serif">呢個地圖遊戲需要 JavaScript。請喺瀏覽器設定開啟 JavaScript 再試。</div>
+</noscript>
+<script src="./vendor/leaflet.js" defer></script>
+<script src="./vendor/leaflet.markercluster.js" defer></script>
+<script src="./app.js" defer></script>
+</body>
+</html>
