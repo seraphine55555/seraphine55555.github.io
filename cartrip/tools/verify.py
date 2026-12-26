@@ -691,6 +691,7 @@ def browser_checks(spots, url, headed=False):
             warn("parking official live vacancy unavailable (network?)", lbp.replace("\n", " | ")[:110])
         else:
             ok("parking official detail: honest no-live message", "冇即時空位資料" in lbp, lbp.replace("\n", " | ")[:110])
+        time.sleep(0.5)
         pp.screenshot(path=os.path.join(SHOTS, "mobile-parking-detail.png"))
         pp.locator(".detail-close").click()
         pp.wait_for_selector("#detail", state="hidden")
@@ -896,6 +897,7 @@ def browser_checks(spots, url, headed=False):
         dbp = p5.locator("#detail").bounding_box()
         ok("desktop parking: detail panel sits on right", dbp["x"] > 840 and 360 <= dbp["width"] <= 430, str({k: round(v) for k, v in dbp.items()}))
         ok("desktop parking: no horizontal overflow", p5.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
+        time.sleep(0.5)
         p5.screenshot(path=os.path.join(SHOTS, "desktop-parking-detail.png"))
         p5.locator(".detail-close").click()
     ok("desktop parking: no page errors", not pe5, "; ".join(pe5)[:200])

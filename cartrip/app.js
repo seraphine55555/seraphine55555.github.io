@@ -806,11 +806,12 @@
         state.parkCenter = vc;
         state.parkCenterLabel = '地圖中心';
       }
+      // 先開始攞即時資料（loading 狀態會令列表顯示「即時載入中」），再同步畫第一版
+      getParkLive(false).then(onParkLiveReady).catch(() => {});
       buildDistrictSelect();
       renderChips();
       rebuildParkMarkers();
       renderParkList();
-      getParkLive(false).then(onParkLiveReady).catch(() => {});
     } else {
       if (state.parkLayer && state.map.hasLayer(state.parkLayer)) state.map.removeLayer(state.parkLayer);
       state.mode = 'explore';
