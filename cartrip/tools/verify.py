@@ -385,6 +385,93 @@ def parking_data_checks():
         warn("tools/_raw missing; skipped parking source reconciliation")
 
 
+def countryparks_data_checks():
+    section("1c. COUNTRY PARKS DATA CHECKS")
+    d = load_json("data/countryparks.json")
+    meta = load_json("data/meta.json")
+    cp = meta.get("countryParks", {})
+    items = d["items"]
+    parks = [x for x in items if x["k"] == "park"]
+    specials = [x for x in items if x["k"] == "special"]
+    ok("25 country parks + 22 special areas = 47 items", len(parks) == 25 and len(specials) == 22 and len(items) == 47, f"{len(parks)}/{len(specials)}")
+    pa = sum(x["area"] for x in parks)
+    ia = sum(x["area"] for x in specials if x["where"] == "in")
+    oa = sum(x["area"] for x in specials if x["where"] == "out")
+    ok("official areas: parks 43,997; specials in 1,152 / out 845; combined 44,842",
+       pa == 43997 and ia == 1152 and round(oa) == 845 and pa + round(oa) == 44842, f"{pa}/{ia}/{round(oa, 2)}")
+    ok("official list dates recorded (parks 01.03.2024; specials 01.04.2011)",
+       cp.get("listDates") == {"parks": "01.03.2024", "specialAreas": "01.04.2011"})
+    ok("11 specials inside + 11 outside country parks", sum(1 for x in specials if x["where"] == "in") == 11 and sum(1 for x in specials if x["where"] == "out") == 11)
+    ok("25/25 parks have OSM boundary; 10/22 specials have boundary; 12 listed without location",
+       sum(1 for x in parks if x.get("geom")) == 25 and sum(1 for x in specials if x.get("geom")) == 10
+       and len(cp.get("osm", {}).get("specialsWithoutBoundary", [])) == 12, str(cp.get("osm", {})))
+    ok("all parks have name/EN/date/area/web/district",
+       all(x.get("n") and x.get("ne") and x.get("date") and x.get("area") and x.get("web") and x.get("d") in DISTRICT_ZH for x in parks))
+    ok("items with coordinates have real 18-district", all(x.get("d") in DISTRICT_ZH for x in items if x.get("la") is not None))
+
+    def find(nm):
+        return next((x for x in items if x["n"] == nm), None)
+
+    tm = find("大帽山郊野公園")
+    ok("大帽山郊野公園 1,440 ha / 23.02.1979 / 元朗區", bool(tm) and tm["area"] == 1440 and tm["date"] == "23.02.1979" and tm.get("d") == "元朗區",
+       str(tm and (tm["area"], tm["date"], tm.get("d"))))
+    rn = find("紅花嶺郊野公園")
+    ok("紅花嶺郊野公園 530 ha / 01.03.2024 (newest)", bool(rn) and rn["area"] == 530 and rn["date"] == "01.03.2024")
+    sk = find("西貢東郊野公園")
+    ok("西貢東郊野公園 4,494 ha (revised)", bool(sk) and sk["area"] == 4494 and bool(sk.get("rev")))
+    sb = find("船灣郊野公園(擴建部分)")
+    ok("船灣郊野公園(擴建部分) 630 ha (extensions kept separate)", bool(sb) and sb["area"] == 630)
+    dz = find("大東山")
+    ok("大東山 date corrected to 04.01.1980 (official page typo 0980)",
+       bool(dz) and dz["date"] == "04.01.1980" and any("0980" in c for c in cp.get("corrections", [])))
+    td = find("東龍洲炮台")
+    ok("東龍洲炮台 special area has OSM boundary + 2 spots", bool(td) and bool(td.get("geom")) and len(td.get("spots", [])) == 2)
+    wl = find("香港濕地公園")
+    ok("香港濕地公園 special area listed without OSM boundary", bool(wl) and not wl.get("geom") and wl["area"] == 61)
+
+    ft = cp.get("facilityTotals", {})
+    ok("facility totals: 41 camps, 168 toilets, 288 shelters, 6 visitor centres, 61 viewing points",
+       ft.get("camp") == 41 and ft.get("toilet") == 168 and ft.get("shelter") == 288 and ft.get("vc") == 6 and ft.get("view") == 61, str(ft))
+    ok("BBQ: 155 sites → 49 areas; 15 mountain-bike trails",
+       cp.get("rawRows", {}).get("AFCD_Barbecue_Site.csv#areas") == 49 and cp.get("rawRows", {}).get("AFCD_Barbecue_Site.csv") == 155 and ft.get("bike") == 15)
+    ok("21 closed facilities + 4 closed trails snapshot", cp.get("closed") == {"facilities": 21, "trails": 4}, str(cp.get("closed")))
+    ok("all official labels resolved (no unmatched labels)", not cp.get("unmatchedLabels"), str(cp.get("unmatchedLabels")))
+    ok("spot assignment: 88 parks + 2 special (all 90 AFCD camp/BBQ spots)",
+       cp.get("spotAssign") == {"park": 88, "special": 2, "none": 91}, str(cp.get("spotAssign")))
+    spots = load_json("data/spots.json")
+    ok("spots.json: 88 spots with cp/cpId, 2 with sa/saId, total 181",
+       sum(1 for s in spots if s.get("cp") and s.get("cpId")) == 88 and sum(1 for s in spots if s.get("sa") and s.get("saId")) == 2 and len(spots) == 181)
+    ok("大帽山 carries trails + attractions + spots + closed warning",
+       bool(tm) and len(tm.get("trails", [])) >= 4 and bool(tm.get("attrs")) and bool(tm.get("spots")) and len(tm.get("closedF", [])) >= 2)
+    ok("countryparks.json compact (<300KB)", os.path.getsize(os.path.join(ROOT, "data/countryparks.json")) < 300000,
+       f"{os.path.getsize(os.path.join(ROOT, 'data/countryparks.json')):,} bytes")
+
+    if os.path.isdir(RAW):
+        facts = open(os.path.join(RAW, "afcd_the_facts_tc.html"), encoding="utf-8").read()
+        fs = "".join(facts.split())
+        ok("AFCD facts page: 25 country parks + 22 special areas + 44,842 ha",
+           "25個郊野公園和22個特別地區" in fs and "44842公頃" in fs)
+        geom = json.load(open(os.path.join(RAW, "overpass_countryparks_geom.json"), encoding="utf-8"))["elements"]
+        ok("OSM raw: 35 relations (25 parks + 10 specials) all consumed; no orphan inner rings",
+           len([e for e in geom if e.get("type") == "relation"]) == 35 and cp.get("osm", {}).get("orphanInnerRings", 0) == 0)
+        hdr, rows = read_csv_table("AFCD_Campsite.csv", "Country Park")
+        ok("raw campsite rows 41", len(rows) == 41)
+        hdr, rows = read_csv_table("AFCD_Barbecue_Site.csv", "Country Park")
+        areas = {r[hdr.index("燒烤地區")].strip() for r in rows if r[hdr.index("燒烤地區")].strip()}
+        ok("raw BBQ rows 155 with 49 燒烤地區", len(rows) == 155 and len(areas) == 49, f"rows={len(rows)} areas={len(areas)}")
+        hdr, rows = read_csv_table("AFCD_Toilet.csv", "Country Park/Special Area")
+        ok("raw toilet rows 168", len(rows) == 168)
+        hdr, rows = read_csv_table("cp_shelter_tc.csv", "郊野公園/特別地區")
+        ok("raw shelter rows 289 (1 不適用)", len(rows) == 289 and sum(1 for r in rows if "不適用" in r[hdr.index("郊野公園/特別地區")]) == 1)
+        cf = json.load(open(os.path.join(RAW, "afcd_closed_facilities.geojson"), encoding="utf-8"))["features"]
+        ct = json.load(open(os.path.join(RAW, "afcd_closed_trails.geojson"), encoding="utf-8"))["features"]
+        ok("raw closed features 21 facilities + 4 trails", len(cf) == 21 and len(ct) == 4)
+        hj = json.load(open(os.path.join(RAW, "afcd_hiking_trails.geojson"), encoding="utf-8"))["features"]
+        ok("raw hiking trail features 168", len(hj) == 168)
+    else:
+        warn("tools/_raw missing; skipped country park source reconciliation")
+
+
 # ---------------- browser checks ----------------
 APP_JS = os.path.join(ROOT, "app.js")
 
@@ -409,6 +496,7 @@ def browser_checks(spots, url, headed=False):
 
     proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY")
     by_id = {s["id"]: s for s in spots}
+    cp_items = load_json("data/countryparks.json")["items"]
     first = spots[0]
     camp_spots = [s for s in spots if s["cat"] == "camp"]
     td_spot = next(s for s in spots if s.get("td"))
@@ -433,6 +521,9 @@ def browser_checks(spots, url, headed=False):
 
     def wait_park_ready(pg, timeout=60000):
         pg.wait_for_function(PARK_READY_JS, timeout=timeout)
+
+    def wait_cp_ready(pg, n=47, timeout=45000):
+        pg.wait_for_function("(n) => { const t = document.getElementById('countText').textContent; return t.indexOf('共 ' + n + ' 個') >= 0 && t.indexOf('載入') < 0; }", arg=n, timeout=timeout)
 
     # ---- main mobile context (GPS allowed) ----
     ctx = new_ctx(geolocation={"latitude": first["lat"], "longitude": first["lng"], "accuracy": 15}, permissions=["geolocation"])
@@ -799,8 +890,137 @@ def browser_checks(spots, url, headed=False):
     ok("parking mobile: no page errors", not pep, "; ".join(pep)[:200])
     ctxp.close()
 
+    # --- country parks mode (mobile) ---
+    section("5. COUNTRY PARKS — mobile 390x844")
+    ctxc = new_ctx(geolocation={"latitude": 22.2975, "longitude": 114.1722, "accuracy": 20}, permissions=["geolocation"])
+    pc = ctxc.new_page()
+    pec = []
+    pc.on("pageerror", lambda e: pec.append(str(e)))
+    pc.goto(url, wait_until="domcontentloaded", timeout=45000)
+    wait_count(pc)
+    pc.locator(".mode-btn[data-mode='country']").click()
+    wait_cp_ready(pc, 47)
+    time.sleep(0.9)
+    ctc = pc.locator("#countText").inner_text()
+    ok("country mode: 47 items (25 parks + 22 special areas) load", pc.locator(".cp-card").count() == 47 and "共 47 個" in ctc, ctc)
+    ok("country mode: 3 mode tabs + 3 chips fit one row",
+       pc.evaluate("(() => { const m = document.querySelector('.mode-switch'); const c = document.getElementById('catChips'); return c.scrollWidth <= c.clientWidth + 1 && m.scrollWidth <= m.clientWidth + 1; })()")
+       and all(x in pc.locator("#catChips").inner_text() for x in ("郊野公園", "特別地區")))
+    ok("country mode: 35 OSM polygons added to map (25 parks + 10 specials)",
+       pc.evaluate("(() => { const st = window.__cartrip; return !!(st && st.cpLayer && st.cpLayer.getLayers().length === 35); })()"))
+    ok("country mode: driveChip hidden; 我附近 button shown",
+       not pc.locator("#driveChip").is_visible() and "我附近" in pc.locator("#randomBtn").inner_text())
+    ok("country mode: no horizontal overflow", pc.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
+    pc.screenshot(path=os.path.join(SHOTS, "mobile-countryparks.png"))
+
+    # click a park polygon on the map (canvas hit test) -> detail
+    ptc = pc.evaluate("(() => { const st = window.__cartrip; const it = st.cp.items.find(x => x.id === 'cp-10'); const p = st.map.latLngToContainerPoint([it.la, it.ln]); return {x: p.x, y: p.y}; })()")
+    pc.mouse.click(ptc["x"], ptc["y"])
+    pc.wait_for_selector("#detail:not([hidden])", timeout=10000)
+    time.sleep(0.5)
+    ok("country mode: clicking a park polygon opens its detail", pc.locator("#detailTitle").inner_text() == "大帽山郊野公園", pc.locator("#detailTitle").inner_text())
+    pc.locator(".detail-close").click()
+    pc.wait_for_selector("#detail", state="hidden")
+    time.sleep(0.3)
+
+    # park filter + official facts detail
+    pc.locator(".chip[data-cat='park']").click()
+    pc.wait_for_function("document.getElementById('countText').textContent.includes('共 25 個')", timeout=8000)
+    time.sleep(0.4)
+    ok("country mode: 郊野公園 chip -> 25 cards", pc.locator(".cp-card").count() == 25)
+    cardc = pc.locator(".cp-card", has_text="大帽山郊野公園").first
+    cardc.scroll_into_view_if_needed()
+    cardc.click()
+    pc.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.5)
+    dtc = pc.locator("#detail").inner_text()
+    ok("park detail: official area 1,440 ha & designation date 23.02.1979", "1,440 公頃" in dtc and "23.02.1979" in dtc)
+    ok("park detail: AFCD facilities + trails + attractions + spots + closed notice",
+       all(k in dtc for k in ("營地", "廁所", "行山路線", "麥理浩徑", "我哋收錄嘅去玩點", "建置時封閉提示")), dtc[:80].replace("\n", " | "))
+    pc.screenshot(path=os.path.join(SHOTS, "mobile-countrypark-detail.png"))
+    pc.locator(".cp-spot").first.click()
+    pc.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    ok("park detail: tapping a spot opens spot detail with country park badge",
+       pc.locator("#cpLinkBtn").count() == 1 and "大帽山郊野公園" in pc.locator("#cpLinkBtn").inner_text())
+    pc.locator("#cpLinkBtn").click()
+    pc.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.5)
+    ok("spot detail badge returns to country park detail",
+       pc.locator("#detailTitle").inner_text() == "大帽山郊野公園" and pc.locator(".mode-btn.active").get_attribute("data-mode") == "country")
+    pc.locator(".detail-close").click()
+    pc.wait_for_selector("#detail", state="hidden")
+    time.sleep(0.3)
+
+    # special areas
+    pc.locator(".chip[data-cat='special']").click()
+    pc.wait_for_function("document.getElementById('countText').textContent.includes('共 22 個')", timeout=8000)
+    time.sleep(0.4)
+    ok("country mode: 特別地區 chip -> 22 cards", pc.locator(".cp-card").count() == 22)
+    sc1 = pc.locator(".cp-card", has_text="城門風水樹林").first
+    sc1.scroll_into_view_if_needed()
+    sc1.click()
+    pc.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    sdtc = pc.locator("#detail").inner_text()
+    ok("special area without OSM boundary: official 6 ha & honest no-location note", "6 公頃" in sdtc and "未有 OSM 界線資料" in sdtc, pc.locator("#detailTitle").inner_text())
+    pc.locator(".detail-close").click()
+    pc.wait_for_selector("#detail", state="hidden")
+    time.sleep(0.25)
+    sc2 = pc.locator(".cp-card", has_text="東龍洲炮台").first
+    sc2.scroll_into_view_if_needed()
+    sc2.click()
+    pc.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    sdtc2 = pc.locator("#detail").inner_text()
+    ok("special area with OSM boundary: map location + spots shown", "未有 OSM 界線資料" not in sdtc2 and "營地" in sdtc2 and "我哋收錄嘅去玩點" in sdtc2, pc.locator("#detailTitle").inner_text())
+    pc.locator(".detail-close").click()
+    pc.wait_for_selector("#detail", state="hidden")
+    time.sleep(0.25)
+
+    # all + district filter count derived from data
+    pc.locator(".chip[data-cat='all']").click()
+    time.sleep(0.3)
+    exp_saikung = sum(1 for it in cp_items if it.get("d") == "西貢區")
+    pc.select_option("#districtSel", "西貢區")
+    time.sleep(0.5)
+    ok("country mode: district filter 西貢區 -> data-derived count",
+       f"共 {exp_saikung} 個" in pc.locator("#countText").inner_text() and pc.locator(".cp-card").count() == exp_saikung, pc.locator("#countText").inner_text())
+    pc.select_option("#districtSel", "all")
+    time.sleep(0.3)
+
+    # nearby
+    pc.locator("#randomBtn").click()
+    pc.wait_for_function("document.getElementById('countText').textContent.includes('你嘅位置')", timeout=15000)
+    time.sleep(0.5)
+    ok("country mode: 我附近 re-sorts by device location", "你嘅位置" in pc.locator("#countText").inner_text())
+    subc = pc.locator(".cp-card").first.locator(".card-sub").inner_text()
+    mc = re.search(r"(\d+(?:\.\d+)?)(米|公里)", subc)
+    near_cp = (float(mc.group(1)) * (1 if mc.group(2) == "米" else 1000)) if mc else 1e9
+    ok("country mode: nearest park ≤ 8 km from TST geolocation", near_cp <= 8000, subc)
+
+    # spot badge from explore mode -> country park detail
+    pc.locator(".mode-btn[data-mode='explore']").click()
+    pc.wait_for_function("document.getElementById('countText').textContent.includes('顯示 181')", timeout=15000)
+    time.sleep(0.4)
+    ok("explore mode restores driveChip & 抽一個", pc.locator("#driveChip").is_visible() and "抽一個" in pc.locator("#randomBtn").inner_text())
+    pc.locator(".card").first.click()
+    pc.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    ok("explore spot detail shows country park badge", pc.locator("#cpLinkBtn").count() == 1)
+    pc.locator("#cpLinkBtn").click()
+    wait_cp_ready(pc, 47)
+    time.sleep(0.6)
+    ok("spot → country mode opens that park detail",
+       pc.locator(".mode-btn.active").get_attribute("data-mode") == "country" and pc.locator("#detail:not([hidden])").count() == 1
+       and "船灣郊野公園" in pc.locator("#detailTitle").inner_text(), pc.locator("#detailTitle").inner_text())
+    pc.locator(".detail-close").click()
+    pc.wait_for_selector("#detail", state="hidden")
+    ok("country mobile: no page errors", not pec, "; ".join(pec)[:200])
+    ctxc.close()
+
     # --- offline (service worker) ---
-    section("5. OFFLINE — service worker cache + graceful degradation")
+    section("6. OFFLINE — service worker cache + graceful degradation")
     ctx4 = new_ctx()
     p4 = ctx4.new_page()
     pe4, ce4 = [], []
@@ -812,8 +1032,8 @@ def browser_checks(spots, url, headed=False):
     time.sleep(1.0)
     ctrl = p4.evaluate("!!navigator.serviceWorker.controller")
     ok("service worker registered & controlling", ctrl)
-    cached = p4.evaluate("caches.open('cartrip-v0.2.1-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); return !!(a && b && d && e); })")
-    ok("core cache precached spots + parking data (carparks/meters/sensors)", cached)
+    cached = p4.evaluate("caches.open('cartrip-v0.3.0-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); return !!(a && b && d && e && f); })")
+    ok("core cache precached spots + parking + country park data", cached)
     ctx4.set_offline(True)
     p4.reload(wait_until="domcontentloaded", timeout=30000)
     wait_count(p4)
@@ -853,6 +1073,21 @@ def browser_checks(spots, url, headed=False):
     ok("offline parking: 即時有位 filter yields 0 + honest message",
        "共 0 個" in olt4 and "即時資料暫時攞唔到" in p4.locator("#spotList").inner_text(), olt4)
     p4.locator("#driveChip").click()
+    p4.locator(".mode-btn[data-mode='country']").click()
+    wait_cp_ready(p4, 47)
+    time.sleep(0.8)
+    ok("offline country mode: 47 items from cached countryparks.json", p4.locator(".cp-card").count() == 47 and "共 47 個" in p4.locator("#countText").inner_text(), p4.locator("#countText").inner_text())
+    p4.locator(".chip[data-cat='park']").click()
+    time.sleep(0.4)
+    cc4 = p4.locator(".cp-card", has_text="大帽山郊野公園").first
+    cc4.scroll_into_view_if_needed()
+    cc4.click()
+    p4.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    ok("offline park detail: official facts available", "1,440 公頃" in p4.locator("#detail").inner_text())
+    p4.locator(".detail-close").click()
+    p4.wait_for_selector("#detail", state="hidden")
+    time.sleep(0.25)
     p4.locator(".mode-btn[data-mode='explore']").click()
     p4.wait_for_function("document.getElementById('countText').textContent.includes('顯示 181')", timeout=10000)
     time.sleep(0.3)
@@ -875,7 +1110,7 @@ def browser_checks(spots, url, headed=False):
     ctx4.close()
 
     # --- desktop ---
-    section("6. DESKTOP — 1280x800")
+    section("7. DESKTOP — 1280x800")
     ctx5 = new_ctx(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
     p5 = ctx5.new_page()
     pe5 = []
@@ -931,7 +1166,27 @@ def browser_checks(spots, url, headed=False):
         time.sleep(0.5)
         p5.screenshot(path=os.path.join(SHOTS, "desktop-parking-detail.png"))
         p5.locator(".detail-close").click()
+        p5.wait_for_selector("#detail", state="hidden")
     ok("desktop parking: no page errors", not pe5, "; ".join(pe5)[:200])
+    # country parks (desktop)
+    p5.locator(".mode-btn[data-mode='country']").click()
+    wait_cp_ready(p5, 47)
+    time.sleep(0.8)
+    ok("desktop country mode: right panel intact & 47 items",
+       p5.locator(".cp-card").count() == 47 and p5.locator("#sheet").bounding_box()["x"] > 840,
+       p5.locator("#countText").inner_text())
+    p5.screenshot(path=os.path.join(SHOTS, "desktop-countryparks.png"))
+    cc5 = p5.locator(".cp-card", has_text="大帽山郊野公園").first
+    cc5.scroll_into_view_if_needed()
+    cc5.click()
+    p5.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.5)
+    dcp = p5.locator("#detail").bounding_box()
+    ok("desktop country detail panel sits on right", dcp["x"] > 840 and 360 <= dcp["width"] <= 430, str({k: round(v) for k, v in dcp.items()}))
+    ok("desktop country: no horizontal overflow", p5.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
+    p5.screenshot(path=os.path.join(SHOTS, "desktop-countrypark-detail.png"))
+    p5.locator(".detail-close").click()
+    ok("desktop country: no page errors", not pe5, "; ".join(pe5)[:200])
     ctx5.close()
 
     browser.close()
@@ -945,6 +1200,7 @@ def main():
     args = ap.parse_args()
     spots, meta, basemap = data_checks()
     parking_data_checks()
+    countryparks_data_checks()
     srv = None
     url = args.url
     if not url:

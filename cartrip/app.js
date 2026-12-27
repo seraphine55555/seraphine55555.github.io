@@ -4,7 +4,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.2.1';
+  const VERSION = '0.3.0';
   const STORE_KEY = 'cartrip.progress.v1';
   const HK_BOUNDS = [[22.14, 113.82], [22.58, 114.47]];
   const HKO_RHR = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc';
@@ -36,6 +36,12 @@
   const OSM_PK_LABEL = { surface: '露天', 'multi-storey': '多層', underground: '地庫', street_side: '路邊', lane: '巷', carports: '車棚', sheds: '棚' };
   const OSM_ACCESS_LABEL = { yes: '公眾', permissive: '容許公眾', customers: '只限顧客' };
   const PARK_SRC_LABEL = { official: '一站式停車場 API（運輸署＋東九龍）', gpa: '政府產業署', osm: 'OpenStreetMap 社區資料' };
+  // 郊野公園模式：官方設施統計欄位
+  const CP_FAC = [
+    ['camp', '⛺', '營地'], ['bbq', '🔥', '燒烤區'], ['toilet', '🚻', '廁所'], ['shelter', '⛱️', '涼亭'],
+    ['vc', '🏠', '遊客中心'], ['view', '🌅', '觀景台'], ['water', '💧', '加水站'], ['mw', '🌳', '晨運園地'],
+    ['kiosk', '☕', '茶水亭'], ['tree', '🌲', '樹木研習徑牌'], ['post', '📐', '距離柱'], ['bike', '🚵', '越野單車徑'],
+  ];
 
   const CATS = {
     camp: { label: '露營', emoji: '⛺' },
@@ -93,6 +99,11 @@
     parkCenter: null, parkCenterLabel: '地圖中心',
     suppressCenterUntil: 0, centerTimer: null,
     sheetExpanded: false, sheetDragAt: 0,
+    // 郊野公園模式
+    cfilter: { type: 'all', district: 'all' },
+    cp: { loaded: false, loading: null, items: [], byId: new Map(), counts: { park: 0, special: 0, all: 0 }, meta: null },
+    cpLayer: null, cpPolys: null,
+    cpCenter: null, cpCenterLabel: '地圖中心',
   };
 
   const els = {};
@@ -544,6 +555,246 @@
   }
 
 
+  // ---------- country parks mode ----------
+  function loadCountryData() {
+    if (state.cp.loaded) return Promise.resolve(state.cp);
+    if (state.cp.loading) return state.cp.loading;
+    state.cp.loading = fetchJSON('./data/countryparks.json').then(js => {
+      const items = js.items || [];
+      state.cp.items = items;
+      state.cp.byId = new Map(items.map(x => [x.id, x]));
+      state.cp.counts = {
+        park: items.filter(x => x.k === 'park').length,
+        special: items.filter(x => x.k === 'special').length,
+        all: items.length,
+      };
+      state.cp.meta = { builtAt: js.builtAt, officialPage: js.officialPage };
+      state.cp.loaded = true;
+      return state.cp;
+    }).finally(() => { state.cp.loading = null; });
+    return state.cp.loading;
+  }
+  function fmtArea(n) {
+    if (typeof n !== 'number' || !isFinite(n)) return '';
+    return n.toLocaleString('zh-HK', { maximumFractionDigits: 2 });
+  }
+  function filteredCountry() {
+    const f = state.cfilter;
+    return state.cp.items.filter(it =>
+      (f.type === 'all' || it.k === f.type) && (f.district === 'all' || it.d === f.district));
+  }
+  function cpCardHTML(it) {
+    const active = state.detailKind === 'cp' && state.detailId === it.id ? ' active' : '';
+    const bits = [];
+    if (it.k === 'special') bits.push(it.where === 'in' ? '園內特別地區' : '園外特別地區');
+    if (it.d) bits.push(it.d);
+    if (isFinite(it.dist)) bits.push(fmtShort(it.dist));
+    return `<button type="button" class="card cp-card${active}" data-cp="${esc(it.id)}" role="listitem">
+      <span class="card-ico cp ${it.k}" aria-hidden="true">${it.k === 'park' ? '🌳' : '🌿'}</span>
+      <span class="card-main"><span class="card-name">${esc(it.n)}</span><span class="card-sub">${esc(bits.join(' · '))}</span></span>
+      <span class="card-meta"><span class="tag cp-area">${esc(fmtArea(it.area))} 公頃</span></span>
+    </button>`;
+  }
+  function cpNotes() {
+    const notes = [];
+    const noGeom = state.cp.items.filter(x => !x.geom).length;
+    if (state.cfilter.type !== 'park' && noGeom) {
+      notes.push(`${noGeom} 個特別地區未有 OSM 界線／位置，只會喺清單顯示官方資料。`);
+    }
+    notes.push('官方面積：郊野公園 43,997 公頃 ＋ 園外特別地區 845 公頃 ＝ 44,842 公頃（園內特別地區面積已計入郊野公園）。');
+    return notes.map(t => `<div class="list-note">${esc(t)}</div>`).join('');
+  }
+  function renderCpList() {
+    if (state.mode !== 'country' || !state.cp.loaded) return;
+    const all = filteredCountry();
+    const center = state.cpCenter || (state.map ? visibleMapCenter() : { lat: 22.3, lng: 114.17 });
+    const withD = all.map(it => Object.assign({}, it, {
+      dist: (it.la != null && it.ln != null) ? hav(center.lat, center.lng, it.la, it.ln) : Infinity,
+    }));
+    withD.sort((a, b) => (a.dist - b.dist) || a.n.localeCompare(b.n, 'zh-Hant'));
+    els.spotList.innerHTML = withD.map(cpCardHTML).join('') + cpNotes();
+    els.countText.textContent = `共 ${all.length} 個 · ${state.cpCenterLabel || '地圖中心'}`;
+    markActiveCard();
+  }
+  function cpStyle(it, active) {
+    const park = it.k === 'park';
+    return {
+      color: park ? '#2f6b4f' : '#1f7a78',
+      weight: active ? 3 : 1.6,
+      opacity: active ? 1 : 0.85,
+      fillColor: park ? '#4f8f6a' : '#2f9f98',
+      fillOpacity: active ? 0.3 : (park ? 0.14 : 0.18),
+      dashArray: park ? null : '4 4',
+    };
+  }
+  function initCpLayer() {
+    state.cpLayer = L.layerGroup();
+    state.cpPolys = new Map();
+    for (const it of state.cp.items) {
+      if (!it.geom) continue;
+      const layer = L.geoJSON(it.geom, {
+        style: () => cpStyle(it, state.detailKind === 'cp' && state.detailId === it.id),
+        onEachFeature: (feature, lyr) => {
+          lyr.on('click', e => {
+            if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+            openCpDetail(it.id);
+          });
+          lyr.bindTooltip(esc(it.n), { sticky: true, direction: 'top' });
+        },
+      });
+      state.cpLayer.addLayer(layer);
+      state.cpPolys.set(it.id, layer);
+    }
+  }
+  function highlightCp(id) {
+    if (!state.cpPolys) return;
+    for (const it of state.cp.items) {
+      const layer = state.cpPolys.get(it.id);
+      if (!layer) continue;
+      const on = it.id === id;
+      layer.setStyle(cpStyle(it, on));
+      if (on && layer.bringToFront) layer.bringToFront();
+    }
+  }
+  function clearCpHighlight() {
+    if (!state.cpPolys) return;
+    for (const it of state.cp.items) {
+      const layer = state.cpPolys.get(it.id);
+      if (layer) layer.setStyle(cpStyle(it, false));
+    }
+  }
+  function cpAllBounds() {
+    const b = L.latLngBounds([]);
+    for (const it of state.cp.items) if (it.b) b.extend([[it.b[0], it.b[1]], [it.b[2], it.b[3]]]);
+    return b;
+  }
+  function cpListPadding() {
+    if (window.innerWidth < 960) return { tl: [16, 96], br: [16, mobileBottomCover() + 14] };
+    return { tl: [16, 96], br: [416 + 24, 24] };
+  }
+  function cpDetailPadding() {
+    if (window.innerWidth < 960) return { tl: [16, 88], br: [16, Math.min(Math.round(window.innerHeight * 0.72), 760) + 8] };
+    return { tl: [16, 96], br: [416 + 24, 24] };
+  }
+  function fitAllCountryParks() {
+    const b = cpAllBounds();
+    if (!b.isValid()) return;
+    const pd = cpListPadding();
+    state.suppressCenterUntil = Date.now() + 650;
+    state.map.fitBounds(b, { paddingTopLeft: pd.tl, paddingBottomRight: pd.br, animate: false });
+  }
+  function cpDetailHTML(it) {
+    const badges =
+      `<span class="cat-badge ${it.k === 'park' ? 'cp' : 'sa'}">${it.k === 'park' ? '🌳 郊野公園' : '🌿 特別地區'}</span>` +
+      (it.d ? `<span class="grp-badge">${esc(it.d)}</span>` : '') +
+      (it.k === 'special' ? `<span class="grp-badge">${it.where === 'in' ? '園內特別地區' : '園外特別地區'}</span>` : '');
+    const facs = CP_FAC.filter(([k]) => it.f && it.f[k] > 0)
+      .map(([k, emoji, label]) => `<span class="cp-fac">${emoji} ${esc(label)} <b>${it.f[k]}</b></span>`).join('');
+    const cf = (it.closedF || []).map(x => `${esc(x[0])}（${esc(x[1])} 起，${esc(x[2] || '暫時封閉')}）`);
+    const ct = (it.closedT || []).map(x => `${esc(x[0])}（${esc(x[1])} 起，${esc(x[2] || '暫時封閉')}）`);
+    let warn = '';
+    if (cf.length || ct.length) {
+      warn = `<div class="cp-warn"><b>⚠️ 建置時封閉提示</b>` +
+        (cf.length ? `<div>設施：${cf.join('；')}</div>` : '') +
+        (ct.length ? `<div>路段：${ct.join('；')}</div>` : '') +
+        `<span>資料係建置時嘅官方快照；出發前請查漁護署「郊野樂行」最新公告。</span></div>`;
+    }
+    let trails = '';
+    if (it.trails && it.trails.length) {
+      const rows = it.trails.map(t => {
+        const [n, type, diff, km, sec] = t;
+        const secTxt = sec ? `（第 ${String(sec).split(',').join('、')} 段）` : '';
+        return `<li><b>${esc(n)}${esc(secTxt)}</b><span>${esc(type)}${diff ? ' · ' + esc(diff) : ''}${km ? ' · ' + km + ' 公里' : ''}</span></li>`;
+      }).join('');
+      const more = (it.trailTotal && it.trailTotal > it.trails.length) ? `，顯示 ${it.trails.length} 條` : '';
+      trails = `<details class="cp-sec"${it.trails.length <= 6 ? ' open' : ''}><summary>🥾 行山路線（${it.trailTotal || it.trails.length} 條${more}）</summary><ul class="cp-list">${rows}</ul></details>`;
+    }
+    let attrs = '';
+    if (it.attrs && it.attrs.length) {
+      const rows = it.attrs.map(a => {
+        const [name, loc, web] = a;
+        const label = web ? `<a href="${esc(web)}" target="_blank" rel="noopener noreferrer">${esc(name)} ↗</a>` : esc(name);
+        return `<li><b>${label}</b>${loc && loc !== name ? `<span>${esc(loc)}</span>` : ''}</li>`;
+      }).join('');
+      attrs = `<details class="cp-sec"><summary>📸 景點（${it.attrs.length}）</summary><ul class="cp-list">${rows}</ul></details>`;
+    }
+    let bikes = '';
+    if (it.bikes && it.bikes.length) bikes = `<p class="cp-bikes">🚵 越野單車徑：${esc(it.bikes.join('、'))}</p>`;
+    let spotsHtml = '';
+    const cpSpots = (it.spots || []).map(id => state.byId[id]).filter(Boolean);
+    if (cpSpots.length) {
+      spotsHtml = `<details class="cp-sec" open><summary>🎒 我哋收錄嘅去玩點（${cpSpots.length}）</summary><div class="cp-spots">` +
+        cpSpots.map(s => `<button type="button" class="cp-spot" data-id="${esc(s.id)}">${CATS[s.cat].emoji} ${esc(s.n)}<span>${esc(s.d || '')}</span></button>`).join('') +
+        `</div></details>`;
+    }
+    const geomNote = it.geom ? '' : '<p class="cp-nogeom">呢個特別地區未有 OSM 界線資料，地圖上冇顯示位置；只列出官方資料。</p>';
+    const officialLink = it.web
+      ? `<a class="btn ghost wide as-link" href="${esc(it.web)}" target="_blank" rel="noopener noreferrer">🏛️ 漁護署官方介紹 ↗</a>` : '';
+    return `<div class="detail-inner cp-detail">
+      <div class="detail-head"><div class="detail-badges">${badges}</div><button class="icon-btn detail-close" type="button" aria-label="閂返詳情">✕</button></div>
+      <h2 id="detailTitle">${esc(it.n)}</h2>
+      ${it.ne ? `<p class="detail-en">${esc(it.ne)}</p>` : ''}
+      <div class="detail-scroll">
+        <div class="cp-facts">
+          <div class="cp-fact"><span>官方面積</span><b>${esc(fmtArea(it.area))} 公頃</b></div>
+          <div class="cp-fact"><span>劃定日期</span><b>${esc(it.date)}${it.rev ? '（修訂）' : ''}</b></div>
+        </div>
+        ${geomNote}
+        ${warn}
+        ${facs ? `<div class="cp-facs">${facs}</div>` : '<p class="cp-empty">官方設施數據未有記錄</p>'}
+        ${trails}
+        ${attrs}
+        ${bikes}
+        ${spotsHtml}
+        <p class="hint">面積／劃定日期：漁護署「郊野公園及特別地區概覽」；界線：OpenStreetMap（只作顯示，經簡化）；設施數目：漁護署開放數據；封閉提示：空間數據共享平台建置時快照。行山徑可途經多個公園；設施數字於邊界位置可能略有偏差。</p>
+        ${officialLink}
+      </div>
+    </div>`;
+  }
+  function bindCpDetailEvents() {
+    const close = els.detail.querySelector('.detail-close');
+    if (close) close.addEventListener('click', closeDetail);
+    $$('.cp-spot', els.detail).forEach(b => b.addEventListener('click', () => openDetail(b.dataset.id)));
+  }
+  function openCpDetail(id) {
+    const it = state.cp.byId.get(id);
+    if (!it || state.mode !== 'country') return;
+    state.detailKind = 'cp';
+    state.detailId = id;
+    els.detail.hidden = false;
+    els.detail.innerHTML = cpDetailHTML(it);
+    bindCpDetailEvents();
+    markActiveCard();
+    highlightCp(id);
+    if (it.b) {
+      const pd = cpDetailPadding();
+      state.suppressCenterUntil = Date.now() + 650;
+      state.map.fitBounds([[it.b[0], it.b[1]], [it.b[2], it.b[3]]], { paddingTopLeft: pd.tl, paddingBottomRight: pd.br, animate: false });
+    } else if (it.la != null && it.ln != null) {
+      centerOn(it.la, it.ln, { minZoom: 15, bottom: window.innerWidth < 960 ? Math.min(window.innerHeight * 0.72, 760) : 0, right: window.innerWidth < 960 ? 0 : 416 });
+    }
+    const cb = els.detail.querySelector('.detail-close');
+    if (cb) cb.focus({ preventScroll: true });
+  }
+  function locateNearCp() {
+    if (!('geolocation' in navigator)) { toast('呢個瀏覽器唔支援定位', 'info'); return; }
+    els.randomBtn.disabled = true;
+    navigator.geolocation.getCurrentPosition(pos => {
+      els.randomBtn.disabled = false;
+      const la = pos.coords.latitude, lo = pos.coords.longitude, acc = pos.coords.accuracy || 0;
+      drawUserLocation(la, lo, acc);
+      state.suppressCenterUntil = Date.now() + 800;
+      state.map.setView([la, lo], Math.max(state.map.getZoom(), 12), { animate: false });
+      state.cpCenter = { lat: la, lng: lo };
+      state.cpCenterLabel = '你嘅位置';
+      renderCpList();
+      toast(`📍 已用你嘅位置排序（誤差約 ±${Math.round(acc)} 米）`, 'info', 2600);
+    }, err => {
+      els.randomBtn.disabled = false;
+      toast('◎ ' + (err && err.code === 1 ? '你未允許定位權限，未能用你嘅位置排序' : '暫時定位唔到'), 'info', 2800);
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  }
+
   // ---------- parking mode: detail / switch ----------
   function parkLiveHTML(kind, o) {
     if (kind === 'carpark') {
@@ -743,12 +994,20 @@
       b.setAttribute('aria-selected', String(on));
     });
     if (state.mode === 'park') {
+      els.driveChip.style.display = '';
       els.driveChip.textContent = '🟢 即時有位';
       els.driveChip.setAttribute('aria-pressed', String(state.pfilter.live));
       els.driveChip.setAttribute('title', '只顯示私家車／客貨車（或該場唯一車種）即時有位嘅停車場，同有空位嘅咪錶');
       els.randomBtn.textContent = '📍 我附近';
       els.randomBtn.setAttribute('aria-label', '用我嘅位置搵附近泊車');
+    } else if (state.mode === 'country') {
+      els.driveChip.style.display = 'none';
+      els.driveChip.setAttribute('aria-pressed', 'false');
+      els.driveChip.removeAttribute('title');
+      els.randomBtn.textContent = '📍 我附近';
+      els.randomBtn.setAttribute('aria-label', '用我嘅位置搵附近郊野公園');
     } else {
+      els.driveChip.style.display = '';
       els.driveChip.textContent = '🚗 泊車 ≤1 公里';
       els.driveChip.setAttribute('aria-pressed', String(state.filter.drive));
       els.driveChip.removeAttribute('title');
@@ -767,12 +1026,17 @@
         state.parkCenterLabel = opts.label || '地圖中心';
         closeDetail();
         renderParkList();
+      } else if (mode === 'country' && opts.focusId) {
+        openCpDetail(opts.focusId);
       }
       return;
     }
     closeDetail();
+    // 清走目前模式嘅圖層（去玩 markers／泊車 markers／郊野公園 polygons）
+    for (const k of ['markerLayer', 'parkLayer', 'cpLayer']) {
+      if (state[k] && state.map && state.map.hasLayer(state[k])) state.map.removeLayer(state[k]);
+    }
     if (mode === 'park') {
-      if (state.markerLayer && state.map && state.map.hasLayer(state.markerLayer)) state.map.removeLayer(state.markerLayer);
       state.mode = 'park';
       updateModeUI();
       els.spotList.innerHTML = '<div class="list-empty">載入泊車資料中…</div>';
@@ -813,8 +1077,33 @@
       renderChips();
       rebuildParkMarkers();
       renderParkList();
+    } else if (mode === 'country') {
+      state.mode = 'country';
+      updateModeUI();
+      els.spotList.innerHTML = '<div class="list-empty">載入郊野公園資料中…</div>';
+      els.countText.textContent = '載入郊野公園資料中…';
+      try {
+        await loadCountryData();
+      } catch (e) {
+        if (state.mode === 'country') {
+          els.spotList.innerHTML = `<div class="load-error">郊野公園資料載入失敗。<br>${esc(String((e && e.message) || e))}<br><button type="button" id="retryCp">再試一次</button></div>`;
+          els.countText.textContent = '郊野公園資料載入失敗';
+          const rb = document.getElementById('retryCp');
+          if (rb) rb.addEventListener('click', () => { setMode('explore').then(() => setMode('country', opts)); });
+        }
+        return;
+      }
+      if (state.mode !== 'country') return;
+      if (!state.cpLayer) initCpLayer();
+      state.cpLayer.addTo(state.map);
+      buildDistrictSelect();
+      renderChips();
+      fitAllCountryParks();
+      state.cpCenter = visibleMapCenter();
+      state.cpCenterLabel = '地圖中心';
+      renderCpList();
+      if (opts.focusId) openCpDetail(opts.focusId);
     } else {
-      if (state.parkLayer && state.map.hasLayer(state.parkLayer)) state.map.removeLayer(state.parkLayer);
       state.mode = 'explore';
       updateModeUI();
       if (state.markerLayer) state.markerLayer.addTo(state.map);
@@ -857,15 +1146,23 @@
     state.hover = window.matchMedia('(hover: hover)').matches;
 
     map.on('moveend', () => {
-      if (state.mode !== 'park') return;
+      if (state.mode !== 'park' && state.mode !== 'country') return;
       if (Date.now() < state.suppressCenterUntil) return;
-      if (state.detailKind === 'park') return;
+      const inDetail = (state.mode === 'park' && state.detailKind === 'park') || (state.mode === 'country' && state.detailKind === 'cp');
+      if (inDetail) return;
       clearTimeout(state.centerTimer);
       state.centerTimer = setTimeout(() => {
-        if (state.mode !== 'park' || state.detailKind === 'park' || !state.park.loaded) return;
-        state.parkCenter = visibleMapCenter();
-        state.parkCenterLabel = '地圖中心';
-        renderParkList();
+        if (state.mode === 'park') {
+          if (state.detailKind === 'park' || !state.park.loaded) return;
+          state.parkCenter = visibleMapCenter();
+          state.parkCenterLabel = '地圖中心';
+          renderParkList();
+        } else if (state.mode === 'country') {
+          if (state.detailKind === 'cp' || !state.cp.loaded) return;
+          state.cpCenter = visibleMapCenter();
+          state.cpCenterLabel = '地圖中心';
+          renderCpList();
+        }
       }, 180);
     });
     if (!navigator.onLine) enableFallback();
@@ -984,6 +1281,18 @@
       ).join('');
       return;
     }
+    if (state.mode === 'country') {
+      const c = state.cp.counts;
+      const items = [
+        { k: 'all', emoji: '🏞️', label: '全部', n: c.all },
+        { k: 'park', emoji: '🌳', label: '郊野公園', n: c.park },
+        { k: 'special', emoji: '🌿', label: '特別地區', n: c.special },
+      ];
+      els.catChips.innerHTML = items.map(it =>
+        `<button type="button" class="chip${state.cfilter.type === it.k ? ' active' : ''}" data-cat="${it.k}" aria-pressed="${state.cfilter.type === it.k}">${it.emoji} ${it.label}<span class="n">${it.n}</span></button>`
+      ).join('');
+      return;
+    }
     const items = [{ k: 'all', emoji: '🧭', label: '全部', n: state.spots.length }]
       .concat(CAT_ORDER.map(k => ({ k, emoji: CATS[k].emoji, label: CATS[k].label, n: state.catCounts[k] || 0 })));
     els.catChips.innerHTML = items.map(it =>
@@ -999,17 +1308,24 @@
         for (const m of state.park.meters) { total++; if (m.d) counts[m.d] = (counts[m.d] || 0) + 1; }
         for (const s of state.park.sensors) { total++; if (s.d) counts[s.d] = (counts[s.d] || 0) + 1; }
       }
+    } else if (state.mode === 'country') {
+      if (state.cp.loaded) {
+        for (const it of state.cp.items) { total++; if (it.d) counts[it.d] = (counts[it.d] || 0) + 1; }
+      }
     } else {
       total = state.spots.length;
       for (const s of state.spots) if (s.d) counts[s.d] = (counts[s.d] || 0) + 1;
     }
     const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, 'zh-Hant'));
     const isPark = state.mode === 'park';
-    const cur = isPark ? state.pfilter.district : state.filter.district;
-    els.districtSel.innerHTML = `<option value="all">全港（${total}）</option>` +
+    const isCountry = state.mode === 'country';
+    const cur = isPark ? state.pfilter.district : (isCountry ? state.cfilter.district : state.filter.district);
+    els.districtSel.innerHTML = `<option value="all">${isCountry ? '全部地區' : '全港'}（${total}）</option>` +
       names.map(d => `<option value="${esc(d)}"${d === cur ? ' selected' : ''}>${esc(d)}（${counts[d]}）</option>`).join('');
     if (cur !== 'all' && !(cur in counts)) {
-      if (isPark) state.pfilter.district = 'all'; else state.filter.district = 'all';
+      if (isPark) state.pfilter.district = 'all';
+      else if (isCountry) state.cfilter.district = 'all';
+      else state.filter.district = 'all';
       els.districtSel.value = 'all';
     }
   }
@@ -1041,6 +1357,7 @@
   function markActiveCard() {
     $$('.card', els.spotList).forEach(c => {
       if (c.dataset.park) c.classList.toggle('active', state.detailKind === 'park' && c.dataset.park === state.detailId);
+      else if (c.dataset.cp) c.classList.toggle('active', state.detailKind === 'cp' && c.dataset.cp === state.detailId);
       else c.classList.toggle('active', state.detailKind === 'spot' && c.dataset.id === state.detailId);
     });
   }
@@ -1058,6 +1375,7 @@
   function openDetail(id) {
     const s = state.byId[id];
     if (!s) return;
+    if (state.detailKind === 'cp') clearCpHighlight();
     state.detailKind = 'spot';
     state.detailId = id;
     els.detail.hidden = false;
@@ -1078,6 +1396,7 @@
   function closeDetail() {
     if (!state.detailId) { els.detail.hidden = true; state.detailKind = null; return; }
     const wasPark = state.detailKind === 'park';
+    const wasCp = state.detailKind === 'cp';
     let parkObj = null;
     if (wasPark) {
       const i = state.detailId.indexOf('|');
@@ -1095,12 +1414,29 @@
       state.parkCenterLabel = '地圖中心';
       renderParkList();
     }
+    if (wasCp) {
+      clearCpHighlight();
+      if (state.mode === 'country' && state.cp.loaded) {
+        state.cpCenter = visibleMapCenter();
+        state.cpCenterLabel = '地圖中心';
+        renderCpList();
+      }
+    }
     markActiveCard();
   }
   function refreshDetail() {
     if (!state.detailId) return;
     const sc = els.detail.querySelector('.detail-scroll');
     const top = sc ? sc.scrollTop : 0;
+    if (state.detailKind === 'cp') {
+      const it = state.cp.byId.get(state.detailId);
+      if (!it) return;
+      els.detail.innerHTML = cpDetailHTML(it);
+      bindCpDetailEvents();
+      const sc2 = els.detail.querySelector('.detail-scroll');
+      if (sc2) sc2.scrollTop = top;
+      return;
+    }
     if (state.detailKind === 'park') {
       const i = state.detailId.indexOf('|');
       const kind = state.detailId.slice(0, i), id = state.detailId.slice(i + 1);
@@ -1156,6 +1492,7 @@
           <span class="cat-badge ${s.cat}">${cat.emoji} ${cat.label}</span>
           <span class="grp-badge">${grpLabel(s)}</span>
           ${s.d ? `<span class="grp-badge">${esc(s.d)}</span>` : ''}
+          ${(s.cp || s.sa) ? `<button type="button" class="grp-badge cp-link" id="cpLinkBtn" data-cp-id="${esc(s.cpId || s.saId)}">${s.cp ? '🌳' : '🌿'} ${esc(s.cp || s.sa)}</button>` : ''}
         </div>
         <button class="icon-btn detail-close" type="button" aria-label="閂返詳情">✕</button>
       </div>
@@ -1193,6 +1530,12 @@
       const center = [s.lat, s.lng];
       closeDetail();
       setMode('park', { center: center, label: s.n });
+    });
+    const cpl = els.detail.querySelector('#cpLinkBtn');
+    if (cpl) cpl.addEventListener('click', () => {
+      const cid = cpl.dataset.cpId;
+      closeDetail();
+      setMode('country', { focusId: cid });
     });
     if (s.td) fillVacancy(s);
   }
@@ -1549,6 +1892,12 @@
         state.parkCenter = { lat: la, lng: lo };
         state.parkCenterLabel = '你嘅位置';
         renderParkList();
+      } else if (state.mode === 'country') {
+        state.suppressCenterUntil = Date.now() + 800;
+        state.map.setView([la, lo], Math.max(state.map.getZoom(), 12), { animate: false });
+        state.cpCenter = { lat: la, lng: lo };
+        state.cpCenterLabel = '你嘅位置';
+        renderCpList();
       } else {
         const mobile = window.innerWidth < 960;
         centerOn(la, lo, { minZoom: 14, bottom: mobile ? (state.detailKind ? Math.min(window.innerHeight * 0.72, 760) : mobileBottomCover()) : 0, right: mobile ? 0 : 416 });
@@ -1710,6 +2059,10 @@
         renderChips();
         rebuildParkMarkers();
         renderParkList();
+      } else if (state.mode === 'country') {
+        state.cfilter.type = b.dataset.cat;
+        renderChips();
+        renderCpList();
       } else {
         state.filter.cat = b.dataset.cat;
         renderChips();
@@ -1737,6 +2090,9 @@
         state.pfilter.district = v;
         rebuildParkMarkers();
         renderParkList();
+      } else if (state.mode === 'country') {
+        state.cfilter.district = v;
+        renderCpList();
       } else {
         state.filter.district = v;
         applyFilters({ fit: true });
@@ -1744,6 +2100,7 @@
     });
     els.randomBtn.addEventListener('click', () => {
       if (state.mode === 'park') locateNearPark();
+      else if (state.mode === 'country') locateNearCp();
       else randomPick();
     });
     els.spotList.addEventListener('click', e => {
@@ -1754,6 +2111,8 @@
         if (i > 0) openParkDetail(raw.slice(0, i), raw.slice(i + 1));
         return;
       }
+      const cb = e.target.closest('.card[data-cp]');
+      if (cb) { openCpDetail(cb.dataset.cp); return; }
       const b = e.target.closest('.card[data-id]');
       if (b) openDetail(b.dataset.id);
     });
@@ -1830,6 +2189,7 @@
       renderChips();
       initMap();
       applyFilters({ fit: false });
+      window.__cartrip = state; // 驗證／除錯用（唯讀狀態；唔影響功能）
       fitHome();
       updateProgressPill();
       initWeather();

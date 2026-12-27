@@ -29,6 +29,21 @@ FILES = {
     "td_parkingspaces.csv": "https://resource.data.one.gov.hk/td/psiparkingspaces/spaceinfo/parkingspaces.csv",
     "td_nm_parkingspace.csv": "https://data.nmospiot.gov.hk/api/pvds/Download/parkingspace",
     "td_nm_occupancystatus.csv": "https://data.nmospiot.gov.hk/api/pvds/Download/occupancystatus",
+    # 郊野公園資料（tools/build_countryparks.py 用）
+    "afcd_the_facts_tc.html": "https://www.afcd.gov.hk/tc_chi/country/cou_lea/the_facts.html",
+    "afcd_the_facts_en.html": "https://www.afcd.gov.hk/english/country/cou_lea/the_facts.html",
+    "afcd_country_parks_points.geojson": "https://portal.csdi.gov.hk/csdi-webpage/file-api?dataset_id=afcd_rcd_1635129924112_81508&format=geojson&layer_name=CTRY_PARK",
+    "afcd_attractions.geojson": "https://portal.csdi.gov.hk/csdi-webpage/file-api?dataset_id=afcd_rcd_1728896853370_57183&format=geojson&layer_name=Attractions_in_Country_Parks",
+    "afcd_hiking_trails.geojson": "https://portal.csdi.gov.hk/csdi-webpage/file-api?dataset_id=afcd_rcd_1665568199103_4360&format=geojson&layer_name=HikingTrails_HikingTrails_Ext_GDB",
+    "afcd_closed_trails.geojson": "https://portal.csdi.gov.hk/csdi-webpage/file-api?dataset_id=afcd_rcd_1742550096880_1424&format=geojson&layer_name=CPISDBOCLOSED_TRAIL_IN_CP_GDB",
+    "afcd_closed_facilities.geojson": "https://portal.csdi.gov.hk/csdi-webpage/file-api?dataset_id=afcd_rcd_1728897009646_22480&format=geojson&layer_name=CPISDBOCLOSED_FACILITY_IN_CP_GDB",
+    "afcd_viewing_points_tc.csv": "https://www.afcd.gov.hk/data/Viewing_Point_TC.csv",
+    "afcd_refreshment_kiosk_tc.csv": "https://www.afcd.gov.hk/data/Refreshment_Kiosk_TC.csv",
+    "afcd_morning_walker_garden.csv": "https://www.afcd.gov.hk/data/AFCD_Morning_Walker_Garden.csv",
+    "afcd_water_dispenser_tc.csv": "https://www.afcd.gov.hk/data/cp_water_dispenser_tc.csv",
+    "afcd_tree_walks_tc.csv": "https://www.afcd.gov.hk/data/tree_walks_tc.csv",
+    "afcd_mountain_bike_trail_tc.csv": "https://www.afcd.gov.hk/data/Mountain_Bike_Trail_TC.csv",
+    "AFCD_Distance_Post.csv": "https://www.afcd.gov.hk/data/AFCD_Distance_Post.csv",
 }
 
 OVERPASS = "https://overpass-api.de/api/interpreter"
@@ -38,6 +53,16 @@ OVERPASS_QUERY = """[out:json][timeout:90];
   nwr["amenity"="parking"](22.10,113.78,22.60,114.50);
 );
 out center tags;"""
+
+# 郊野公園界線：25 個郊野公園 + 10 個有 OSM 界線嘅特別地區（其餘 12 個特別地區 OSM 冇界線）
+# 注意 Overpass 多個 id 要寫 rel(id:...)，唔可以 rel(id1,id2,...)（會被當 bbox 參數）
+CP_OVERPASS_QUERY = """[out:json][timeout:240];
+area["ISO3166-1"="HK"]->.hk;
+(
+  rel["boundary"="national_park"]["operator"~"漁農自然護理署|Agriculture, Fisheries"](area.hk);
+  rel(id:7935215,7927937,7927983,7932816,7935169,7935170,8365243,8379875,9162426,9645284,2672497);
+);
+out geom;"""
 
 
 def get(url, timeout=90):
@@ -67,6 +92,19 @@ def main():
         print(f"OK overpass {len(b):,} bytes, {len(j.get('elements', []))} elements")
     except Exception as e:
         print(f"FAIL overpass: {e}")
+    try:
+        body = urllib.parse.urlencode({"data": CP_OVERPASS_QUERY}).encode()
+        req = urllib.request.Request(OVERPASS, data=body, headers={
+            "User-Agent": "cartrip-hk/0.1 (personal project; data build)",
+            "Content-Type": "application/x-www-form-urlencoded",
+        })
+        with urllib.request.urlopen(req, timeout=300) as r:
+            b = r.read()
+        j = json.loads(b)
+        open(os.path.join(RAW, "overpass_countryparks_geom.json"), "wb").write(b)
+        print(f"OK overpass country parks {len(b):,} bytes, {len(j.get('elements', []))} relations")
+    except Exception as e:
+        print(f"FAIL overpass country parks: {e}")
 
 
 if __name__ == "__main__":
