@@ -494,6 +494,37 @@ def browser_checks(spots, url, headed=False):
     h2 = page.locator("#sheet").bounding_box()["height"]
     ok("collapse list restores sheet", abs(h2 - h0) < 20, f"{h2:.0f} vs {h0:.0f}")
 
+    # --- sheet drag gesture: pull handle up/down like a native bottom sheet ---
+    hb = page.locator("#sheetHandle").bounding_box()
+    hx, hy = hb["x"] + hb["width"] / 2, hb["y"] + hb["height"] / 2
+    page.mouse.move(hx, hy)
+    page.mouse.down()
+    for i in range(1, 11):
+        page.mouse.move(hx, hy - 30 * i)
+        time.sleep(0.02)
+    page.mouse.up()
+    time.sleep(0.5)
+    hd1 = page.locator("#sheet").bounding_box()["height"]
+    ok("drag handle up expands sheet", hd1 > h0 + 200 and page.locator("#sheet.expanded").count() == 1, f"{hd1:.0f}")
+    hb = page.locator("#sheetHandle").bounding_box()
+    hy = hb["y"] + hb["height"] / 2
+    page.mouse.move(hx, hy)
+    page.mouse.down()
+    for i in range(1, 11):
+        page.mouse.move(hx, hy + 30 * i)
+        time.sleep(0.02)
+    page.mouse.up()
+    time.sleep(0.5)
+    hd2 = page.locator("#sheet").bounding_box()["height"]
+    ok("drag handle down collapses sheet", abs(hd2 - h0) < 20 and page.locator("#sheet.expanded").count() == 0, f"{hd2:.0f} vs {h0:.0f}")
+    time.sleep(0.5)
+    page.locator("#sheetHandle").click()
+    time.sleep(0.45)
+    ok("tap handle still toggles sheet exactly once", page.locator("#sheet.expanded").count() == 1 and page.locator("#expandBtn").inner_text() == "收起清單")
+    page.locator("#sheetHandle").click()
+    time.sleep(0.45)
+    ok("tap handle again collapses sheet", abs(page.locator("#sheet").bounding_box()["height"] - h0) < 20)
+
     # --- random picker ---
     page.locator("#randomBtn").click()
     page.wait_for_selector("#detail:not([hidden])")
@@ -781,7 +812,7 @@ def browser_checks(spots, url, headed=False):
     time.sleep(1.0)
     ctrl = p4.evaluate("!!navigator.serviceWorker.controller")
     ok("service worker registered & controlling", ctrl)
-    cached = p4.evaluate("caches.open('cartrip-v0.2.0-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); return !!(a && b && d && e); })")
+    cached = p4.evaluate("caches.open('cartrip-v0.2.1-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); return !!(a && b && d && e); })")
     ok("core cache precached spots + parking data (carparks/meters/sensors)", cached)
     ctx4.set_offline(True)
     p4.reload(wait_until="domcontentloaded", timeout=30000)

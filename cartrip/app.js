@@ -4,7 +4,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.2.0';
+  const VERSION = '0.2.1';
   const STORE_KEY = 'cartrip.progress.v1';
   const HK_BOUNDS = [[22.14, 113.82], [22.58, 114.47]];
   const HKO_RHR = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc';
@@ -92,6 +92,7 @@
     parkLayer: null,
     parkCenter: null, parkCenterLabel: '地圖中心',
     suppressCenterUntil: 0, centerTimer: null,
+    sheetExpanded: false, sheetDragAt: 0,
   };
 
   const els = {};
@@ -1592,13 +1593,80 @@
     toast(`🎲 今晚去「${s.n}」？要去再撳「我到咗」打卡。`, 'info', 2800);
   }
 
-  // ---------- sheet expand ----------
+  // ---------- sheet expand / drag ----------
   function setSheetExpanded(on) {
     state.sheetExpanded = !!on;
+    // 清走拖曳時留低嘅 inline height，等 CSS class 接手做動畫
+    els.sheet.style.height = '';
+    els.sheet.style.transition = '';
+    els.sheet.classList.remove('dragging');
     els.sheet.classList.toggle('expanded', state.sheetExpanded);
     els.expandBtn.textContent = state.sheetExpanded ? '收起清單' : '展開清單';
     els.expandBtn.setAttribute('aria-expanded', String(state.sheetExpanded));
     els.sheetHandle.setAttribute('aria-label', state.sheetExpanded ? '收起清單' : '展開清單');
+  }
+  function sheetBounds() {
+    const vh = window.innerHeight;
+    const minH = Math.max(300, Math.round(vh * 46 / 100));
+    const maxH = Math.max(minH, Math.round(vh * 84 / 100));
+    return { minH, maxH };
+  }
+  // 手機：可以由把手／清單標題列向上拉開、向下拉返（跟手高度，放手自動吸附）
+  function bindSheetDrag() {
+    const targets = [els.sheetHandle, els.sheet.querySelector('.list-head')].filter(Boolean);
+    targets.forEach(t => {
+      t.addEventListener('pointerdown', e => {
+        if (window.innerWidth >= 960) return;              // 桌面右側 panel 固定高度，唔拖
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (t !== els.sheetHandle && e.target.closest('button')) return; // 標題列嘅「展開清單」照常點擊
+        const H = sheetBounds();
+        const startY = e.clientY;
+        const startH = els.sheet.getBoundingClientRect().height;
+        const id = e.pointerId;
+        let moved = false;
+        let curH = startH;
+        try { t.setPointerCapture(id); } catch (err) { /* 舊瀏覽器冇 pointer capture 都照拖 */ }
+        els.sheet.classList.add('dragging');
+        els.sheet.style.transition = 'none';
+        els.sheet.style.height = startH + 'px';
+        const onMove = ev => {
+          if (ev.pointerId !== id) return;
+          const dy = startY - ev.clientY;                  // 向上拉 = 正數
+          if (!moved && Math.abs(dy) < 12) return;         // 未算拖（手指抖動），留返俾 tap
+          moved = true;
+          if (ev.cancelable) ev.preventDefault();
+          curH = Math.min(H.maxH, Math.max(H.minH, startH + dy));
+          els.sheet.style.height = curH + 'px';
+        };
+        const finish = ev => {
+          if (ev.pointerId !== id) return;
+          t.removeEventListener('pointermove', onMove);
+          t.removeEventListener('pointerup', finish);
+          t.removeEventListener('pointercancel', finish);
+          try { t.releasePointerCapture(id); } catch (err) { /* ignore */ }
+          els.sheet.classList.remove('dragging');
+          state.sheetDragAt = Date.now();                  // 之後 450ms 內嘅 click 唔好再 toggle 一次
+          const cancelled = ev.type === 'pointercancel';
+          if (cancelled) {
+            els.sheet.style.transition = '';
+            els.sheet.style.height = '';
+            return;
+          }
+          if (!moved) {
+            els.sheet.style.transition = '';
+            els.sheet.style.height = '';
+            setSheetExpanded(!state.sheetExpanded);
+            return;
+          }
+          const expand = curH > (H.minH + H.maxH) / 2;
+          els.sheet.style.transition = '';
+          setSheetExpanded(expand);
+        };
+        t.addEventListener('pointermove', onMove);
+        t.addEventListener('pointerup', finish);
+        t.addEventListener('pointercancel', finish);
+      });
+    });
   }
 
   // ---------- events ----------
@@ -1624,9 +1692,13 @@
     els.locateBtn = document.getElementById('locateBtn');
     els.modeBtns = $$('.mode-btn');
 
-    const toggleSheet = () => setSheetExpanded(!state.sheetExpanded);
+    const toggleSheet = () => {
+      if (Date.now() - (state.sheetDragAt || 0) < 450) return; // 拖完／tap 完嘅 click 唔重複 toggle
+      setSheetExpanded(!state.sheetExpanded);
+    };
     els.sheetHandle.addEventListener('click', toggleSheet);
     els.expandBtn.addEventListener('click', toggleSheet);
+    bindSheetDrag();
 
     els.modeBtns.forEach(b => b.addEventListener('click', () => { setMode(b.dataset.mode); }));
 
