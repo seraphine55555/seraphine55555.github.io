@@ -1,0 +1,286 @@
+{
+ "checkedAt": "2026-12-27",
+ "snapshot": "Overpass API nwr[amenity=parking] bbox (22.13,113.80,22.60,114.50); 3,481 parking elements; fetched 2026-12-27",
+ "source": "OpenStreetMap（ODbL 1.0）",
+ "attribution": "© OpenStreetMap contributors",
+ "entries": [
+  {
+   "id": "index|hkfp_ching-fu-court",
+   "osm": "node/12446579357",
+   "osmUrl": "https://www.openstreetmap.org/node/12446579357",
+   "osmName": "",
+   "dist": 70,
+   "lat": 22.3416689,
+   "lon": 114.1073174,
+   "tags": {
+    "parking": "underground"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_ching-tin-estate",
+   "osm": "way/1593950412",
+   "osmUrl": "https://www.openstreetmap.org/way/1593950412",
+   "osmName": "",
+   "dist": 37,
+   "lat": 22.4112651,
+   "lon": 113.9719846,
+   "tags": {
+    "fee": "yes",
+    "parking": "underground",
+    "access": "yes"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_lung-yat-estate",
+   "osm": "way/1368910443",
+   "osmUrl": "https://www.openstreetmap.org/way/1368910443",
+   "osmName": "",
+   "dist": 87,
+   "lat": 22.3868,
+   "lon": 113.9671917,
+   "tags": {
+    "fee": "yes",
+    "parking": "surface",
+    "surface": "paved",
+    "access": "permissive"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_the-pacifica-mall",
+   "osm": "node/9671980870",
+   "osmUrl": "https://www.openstreetmap.org/node/9671980870",
+   "osmName": "",
+   "dist": 71,
+   "lat": 22.3339815,
+   "lon": 114.1494874,
+   "tags": {
+    "fee": "yes",
+    "parking": "underground"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_victoria-mall",
+   "osm": "node/8711437483",
+   "osmUrl": "https://www.openstreetmap.org/node/8711437483",
+   "osmName": "",
+   "dist": 39,
+   "lat": 22.3024571,
+   "lon": 114.16887,
+   "tags": {
+    "fee": "yes",
+    "operator": "港景匯",
+    "parking": "underground"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_tsui-lam-square",
+   "osm": "node/1473136075",
+   "osmUrl": "https://www.openstreetmap.org/node/1473136075",
+   "osmName": "Tsui Lam Estate Car Park A",
+   "dist": 55,
+   "lat": 22.3225416,
+   "lon": 114.249499,
+   "tags": {
+    "parking": "multi-storey"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_shouson-place",
+   "osm": "node/7658160729",
+   "osmUrl": "https://www.openstreetmap.org/node/7658160729",
+   "osmName": "",
+   "dist": 16,
+   "lat": 22.248992,
+   "lon": 114.1812276,
+   "tags": {
+    "parking": "underground"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_enterprise-square-3",
+   "osm": "node/1688143469",
+   "osmUrl": "https://www.openstreetmap.org/node/1688143469",
+   "osmName": "",
+   "dist": 36,
+   "lat": 22.3199844,
+   "lon": 114.2095136,
+   "tags": {
+    "parking": "multi-storey"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_fook-it-ho-shun-fook-building",
+   "osm": "way/968633904",
+   "osmUrl": "https://www.openstreetmap.org/way/968633904",
+   "osmName": "",
+   "dist": 48,
+   "lat": 22.4450945,
+   "lon": 114.0215989,
+   "tags": {
+    "parking": "surface"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_fashion-walk",
+   "osm": "node/8223548671",
+   "osmUrl": "https://www.openstreetmap.org/node/8223548671",
+   "osmName": "",
+   "dist": 78,
+   "lat": 22.2809292,
+   "lon": 114.1863035,
+   "tags": {
+    "fee": "yes",
+    "operator": "威信（香港）停車場管理有限公司 Wilson Parking (Hong Kong) Limited",
+    "parking": "multi-storey",
+    "access": "yes"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_h-zentre",
+   "osm": "node/8974710866",
+   "osmUrl": "https://www.openstreetmap.org/node/8974710866",
+   "osmName": "",
+   "dist": 23,
+   "lat": 22.2952545,
+   "lon": 114.1734429,
+   "tags": {
+    "fee": "yes",
+    "parking": "multi-storey"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_isquare",
+   "osm": "relation/17596859",
+   "osmUrl": "https://www.openstreetmap.org/relation/17596859",
+   "osmName": "",
+   "dist": 9,
+   "lat": 22.2969546,
+   "lon": 114.1718555,
+   "tags": {
+    "fee": "yes",
+    "parking": "underground",
+    "access": "yes"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_kwun-tong-plaza",
+   "osm": "node/2327793311",
+   "osmUrl": "https://www.openstreetmap.org/node/2327793311",
+   "osmName": "觀塘廣場停車場 Kwun Tong Plaza Car Park",
+   "dist": 31,
+   "lat": 22.3109535,
+   "lon": 114.2258462,
+   "tags": {
+    "opening_hours": "24/7",
+    "operator": "信和集團 Sino Group",
+    "parking": "multi-storey"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_one-causeway-bay-car-park",
+   "osm": "node/13068558097",
+   "osmUrl": "https://www.openstreetmap.org/node/13068558097",
+   "osmName": "",
+   "dist": 46,
+   "lat": 22.2817786,
+   "lon": 114.184045,
+   "tags": {
+    "fee": "yes",
+    "opening_hours": "24/7",
+    "parking": "underground",
+    "access": "yes"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_man-yee-car-park",
+   "osm": "node/8154961995",
+   "osmUrl": "https://www.openstreetmap.org/node/8154961995",
+   "osmName": "",
+   "dist": 95,
+   "lat": 22.2832748,
+   "lon": 114.15504,
+   "tags": {
+    "fee": "yes",
+    "capacity": "26",
+    "parking": "multi-storey",
+    "access": "yes"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_sheung-shui-spot",
+   "osm": "node/1606824117",
+   "osmUrl": "https://www.openstreetmap.org/node/1606824117",
+   "osmName": "",
+   "dist": 65,
+   "lat": 22.5028659,
+   "lon": 114.1275908,
+   "tags": {
+    "parking": "multi-storey"
+   },
+   "source": "OpenStreetMap",
+   "licence": "ODbL 1.0",
+   "attribution": "© OpenStreetMap contributors",
+   "checkedAt": "2026-12-27"
+  }
+ ]
+}

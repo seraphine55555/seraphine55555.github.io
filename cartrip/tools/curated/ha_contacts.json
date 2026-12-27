@@ -1,0 +1,74 @@
+{
+ "checkedAt": "2026-12-27",
+ "source": "Hong Kong Housing Authority open data (data.housingauthority.gov.hk)",
+ "url": "https://data.housingauthority.gov.hk/psi/rest/export/shopping-centres",
+ "note": "只取 carpark_management 公司名稱及電話；用作查詢聯絡，非收費／優惠。",
+ "entries": [
+  {
+   "id": "index|hkfp_yu-nga-court",
+   "centre": "Yu Nga Shopping Centre",
+   "estate": "Yu Nga Court",
+   "management": "Yue Xiu APT Parking Limited",
+   "phone": "2246 5378",
+   "source": "Hong Kong Housing Authority open data (shopping-centres API)",
+   "url": "https://data.housingauthority.gov.hk/psi/rest/export/shopping-centres",
+   "checkedAt": "2026-12-27",
+   "note": "房委會開放數據只提供停車場管理公司／查詢電話；未提供個別時租／泊車優惠，所以只作聯絡資料，不當收費資料。"
+  },
+  {
+   "id": "index|hkfp_yau-lai-estate",
+   "centre": "Yau Lai Shopping Centre",
+   "estate": "Yau Lai Estate",
+   "management": "Hong Yip Service Co. Ltd.",
+   "phone": "3170 0200",
+   "source": "Hong Kong Housing Authority open data (shopping-centres API)",
+   "url": "https://data.housingauthority.gov.hk/psi/rest/export/shopping-centres",
+   "checkedAt": "2026-12-27",
+   "note": "房委會開放數據只提供停車場管理公司／查詢電話；未提供個別時租／泊車優惠，所以只作聯絡資料，不當收費資料。"
+  },
+  {
+   "id": "index|hkfp_ching-fu-court",
+   "centre": "Ching Fu Shopping Centre",
+   "estate": "Ching Fu Court",
+   "management": "Sunbase International Properties Management Limited",
+   "phone": "2381 0130",
+   "source": "Hong Kong Housing Authority open data (shopping-centres API)",
+   "url": "https://data.housingauthority.gov.hk/psi/rest/export/shopping-centres",
+   "checkedAt": "2026-12-27",
+   "note": "房委會開放數據只提供停車場管理公司／查詢電話；未提供個別時租／泊車優惠，所以只作聯絡資料，不當收費資料。"
+  },
+  {
+   "id": "index|hkfp_ching-tin-estate",
+   "centre": "Ching Tin Shopping Centre",
+   "estate": "Ching Tin Estate",
+   "management": "YUE XIU APT PARKING LIMITED",
+   "phone": "2475 0477",
+   "source": "Hong Kong Housing Authority open data (shopping-centres API)",
+   "url": "https://data.housingauthority.gov.hk/psi/rest/export/shopping-centres",
+   "checkedAt": "2026-12-27",
+   "note": "房委會開放數據只提供停車場管理公司／查詢電話；未提供個別時租／泊車優惠，所以只作聯絡資料，不當收費資料。"
+  },
+  {
+   "id": "index|hkfp_wo-tin-estate",
+   "centre": "Wo Tin Shopping Centre",
+   "estate": "Wo Tin Estate",
+   "management": "YUEXIU APT PARKING LIMITED",
+   "phone": "2466 6837",
+   "source": "Hong Kong Housing Authority open data (shopping-centres API)",
+   "url": "https://data.housingauthority.gov.hk/psi/rest/export/shopping-centres",
+   "checkedAt": "2026-12-27",
+   "note": "房委會開放數據只提供停車場管理公司／查詢電話；未提供個別時租／泊車優惠，所以只作聯絡資料，不當收費資料。"
+  },
+  {
+   "id": "index|hkfp_queens-hill-estate",
+   "centre": "Queens Hill Shopping Centre",
+   "estate": "Queens Hill Estate",
+   "management": "China Overseas Property Services Limited",
+   "phone": "2661 2821",
+   "source": "Hong Kong Housing Authority open data (shopping-centres API)",
+   "url": "https://data.housingauthority.gov.hk/psi/rest/export/shopping-centres",
+   "checkedAt": "2026-12-27",
+   "note": "房委會開放數據只提供停車場管理公司／查詢電話；未提供個別時租／泊車優惠，所以只作聯絡資料，不當收費資料。"
+  }
+ ]
+}

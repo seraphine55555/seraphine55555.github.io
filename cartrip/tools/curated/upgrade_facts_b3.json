@@ -1,0 +1,333 @@
+{
+ "checkedAt": "2026-12-27",
+ "note": "v0.4.7 第三批：民坊（People's Place）14 個官網索引場升級；官方商場頁只有泊車優惠海報，冇時租收費；提供 offers 及海報年份；非即時。",
+ "malls": [
+  {
+   "id": "index|hkfp_hands",
+   "n": "愛定商場 H.A.N.D.S",
+   "mall": "愛定商場 H.A.N.D.S",
+   "alias": "愛定商場 H.A.N.D.S",
+   "kw": "愛定商場 H.A.N.D.S 屯門區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.38697,
+   "ln": 113.975912,
+   "d": "屯門區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "消費滿 HK$100 → 1 小時；滿 HK$200 → 2 小時；滿 HK$300 → 3 小時"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2020-01）；官網未列時租收費；非即時；以現場公布為準。",
+    "每輛車每次最多享 3 小時；只限 H.A.N.D.S 停車場"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/愛定商場",
+   "hkfp": "https://hkfreeparking.com/parking/hands",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_shan-king-shopping-centre",
+   "n": "山景商場",
+   "mall": "山景商場",
+   "alias": "山景商場",
+   "kw": "山景商場 屯門區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.396512,
+   "ln": 113.966082,
+   "d": "屯門區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "消費滿 HK$150 → 1 小時；滿 HK$300 → 2 小時"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2025-03）；官網未列時租收費；非即時；以現場公布為準。",
+    "每輛車每日最多享 2 小時；只限山景商場停車場"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/山景商場",
+   "hkfp": "https://hkfreeparking.com/parking/shan-king-shopping-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_lee-on-shopping-centre",
+   "n": "利安商場",
+   "mall": "利安商場",
+   "alias": "利安商場",
+   "kw": "利安商場 沙田區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.426549,
+   "ln": 114.241022,
+   "d": "沙田區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "於食肆及超市消費滿 HK$150 或以上 → 即時 1 小時免費泊車"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2018-11）；官網未列時租收費；非即時；以現場公布為準。"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/利安商場",
+   "hkfp": "https://hkfreeparking.com/parking/lee-on-shopping-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_lei-cheng-uk-shopping-centre",
+   "n": "李鄭屋商場",
+   "mall": "李鄭屋商場",
+   "alias": "李鄭屋商場",
+   "kw": "李鄭屋商場 深水埗區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.33853,
+   "ln": 114.158471,
+   "d": "深水埗區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "消費滿 HK$150 或以上 → 即時 1 小時免費泊車"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2018-11）；官網未列時租收費；非即時；以現場公布為準。"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/李鄭屋商場",
+   "hkfp": "https://hkfreeparking.com/parking/lei-cheng-uk-shopping-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_shek-lei-shopping-centre",
+   "n": "石籬商場",
+   "mall": "石籬商場",
+   "alias": "石籬商場",
+   "kw": "石籬商場 葵青區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.365663,
+   "ln": 114.139194,
+   "d": "葵青區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "消費滿 HK$150 或以上 → 即時 1 小時免費泊車"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2018-11）；官網未列時租收費；非即時；以現場公布為準。"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/石籬商場",
+   "hkfp": "https://hkfreeparking.com/parking/shek-lei-shopping-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_tai-wo-hau-shopping-centre",
+   "n": "大窩口商場",
+   "mall": "大窩口商場",
+   "alias": "大窩口商場",
+   "kw": "大窩口商場 葵青區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.368403,
+   "ln": 114.123755,
+   "d": "葵青區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "消費滿 HK$150 或以上 → 即時 1 小時免費泊車"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2018-11）；官網未列時租收費；非即時；以現場公布為準。"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/大窩口商場",
+   "hkfp": "https://hkfreeparking.com/parking/tai-wo-hau-shopping-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_cheung-hang-shopping-centre",
+   "n": "長亨商場",
+   "mall": "長亨商場",
+   "alias": "長亨商場",
+   "kw": "長亨商場 葵青區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.354462,
+   "ln": 114.097792,
+   "d": "葵青區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "消費滿 HK$150 或以上 → 即時 1 小時免費泊車"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2018-11）；官網未列時租收費；非即時；以現場公布為準。"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/長亨商場",
+   "hkfp": "https://hkfreeparking.com/parking/cheung-hang-shopping-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_tsing-yi-shopping-centre",
+   "n": "青衣商場",
+   "mall": "青衣商場",
+   "alias": "青衣商場",
+   "kw": "青衣商場 葵青區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.352983,
+   "ln": 114.108784,
+   "d": "葵青區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "消費滿 HK$150 或以上 → 即時 1 小時免費泊車"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2018-11）；官網未列時租收費；非即時；以現場公布為準。"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/青衣商場",
+   "hkfp": "https://hkfreeparking.com/parking/tsing-yi-shopping-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_yung-shing-shopping-centre",
+   "n": "雍盛商場",
+   "mall": "雍盛商場",
+   "alias": "雍盛商場",
+   "kw": "雍盛商場 北區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.482702,
+   "ln": 114.138607,
+   "d": "北區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "消費滿 HK$150 或以上 → 即時 1 小時免費泊車"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2018-11）；官網未列時租收費；非即時；以現場公布為準。"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/雍盛商場",
+   "hkfp": "https://hkfreeparking.com/parking/yung-shing-shopping-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_lei-tung-shopping-centre",
+   "n": "利東商場",
+   "mall": "利東商場",
+   "alias": "利東商場",
+   "kw": "利東商場 南區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.241028,
+   "ln": 114.155908,
+   "d": "南區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "電子貨幣消費滿 HK$150：泊車 1 小時＋額外贈送 2 小時免費泊車；滿 HK$300：泊車 1 小時＋額外贈送 3 小時免費泊車"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2026-06）；官網未列時租收費；非即時；以現場公布為準。",
+    "只限利東商場停車場；受海報條款約束"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/利東商場",
+   "hkfp": "https://hkfreeparking.com/parking/lei-tung-shopping-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_lions-rise-mall",
+   "n": "現崇山商場",
+   "mall": "現崇山商場",
+   "alias": "現崇山商場",
+   "kw": "現崇山商場 黃大仙區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.340799,
+   "ln": 114.197237,
+   "d": "黃大仙區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "電子消費滿 HK$200 或以上 → 即時 1 小時免費泊車"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2018-10）；官網未列時租收費；非即時；以現場公布為準。"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/%E7%8F%BE%E5%B4%87%E5%B1%B1%E5%95%86%E5%A0%B4/",
+   "hkfp": "https://hkfreeparking.com/parking/lions-rise-mall",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_kai-yip-shopping-centre",
+   "n": "啟業商場",
+   "mall": "啟業商場",
+   "alias": "啟業商場",
+   "kw": "啟業商場 觀塘區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.328807,
+   "ln": 114.209444,
+   "d": "觀塘區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "消費滿 HK$100 → 1 小時；滿 HK$200 → 2 小時；滿 HK$300 → 3 小時"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2025-04）；官網未列時租收費；非即時；以現場公布為準。",
+    "每輛車每日最多享 3 小時；只限啟業商場停車場"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/%E5%95%9F%E6%A5%AD%E5%95%86%E5%A0%B4/",
+   "hkfp": "https://hkfreeparking.com/parking/kai-yip-shopping-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_lei-cheng-uk-shopping-centre-carpark-1",
+   "n": "李鄭屋商場 (1號停車場)",
+   "mall": "李鄭屋商場 (1號停車場)",
+   "alias": "李鄭屋商場 (1號停車場)",
+   "kw": "李鄭屋商場 (1號停車場) 深水埗區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.338479,
+   "ln": 114.158408,
+   "d": "深水埗區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "消費滿 HK$150 或以上 → 即時 1 小時免費泊車"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2018-11）；官網未列時租收費；非即時；以現場公布為準。",
+    "官網沿用李鄭屋商場泊車海報"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/%E6%9D%8E%E9%84%AD%E5%B1%8B%E5%95%86%E5%A0%B4/",
+   "hkfp": "https://hkfreeparking.com/parking/lei-cheng-uk-shopping-centre-carpark-1",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  },
+  {
+   "id": "index|hkfp_lai-kok-shopping-centre",
+   "n": "麗閣商場",
+   "mall": "麗閣商場",
+   "alias": "麗閣商場",
+   "kw": "麗閣商場 深水埗區 商場 泊車 停車場 民坊 People's Place",
+   "la": 22.332105,
+   "ln": 114.156877,
+   "d": "深水埗區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "於指定食肆及超市消費滿 HK$150 或以上 → 即時 1 小時免費泊車"
+   ],
+   "notes": [
+    "摘自民坊（People's Place）官方商場頁泊車海報（海報檔名日期 2018-11）；官網未列時租收費；非即時；以現場公布為準。"
+   ],
+   "web": "https://www.peoplesplace.com.hk/information/%E9%BA%97%E9%96%A3%E5%95%86%E5%A0%B4/",
+   "hkfp": "https://hkfreeparking.com/parking/lai-kok-shopping-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official4"
+  }
+ ]
+}

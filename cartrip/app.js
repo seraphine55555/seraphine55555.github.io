@@ -34,6 +34,7 @@
   };
   const FAC_LABEL = { evCharger: '電動車充電', disabilities: '殘疾人士車位', unloading: '上落貨位' };
   const OSM_PK_LABEL = { surface: '露天', 'multi-storey': '多層', underground: '地庫', street_side: '路邊', lane: '巷', carports: '車棚', sheds: '棚' };
+  const COMM_PARKING_LABEL = { 'multi-storey': '多層', underground: '地庫', surface: '露天', street_side: '路邊', roof_top: '天台' };
   const OSM_ACCESS_LABEL = { yes: '公眾', permissive: '容許公眾', customers: '只限顧客', private: '私人／只限住戶或職員', permit: '只限許可證／月租', no: '不開放公眾', delivery: '只限送貨' };
   const PRIVATE_ACCESS = ['private', 'no', 'permit', 'delivery'];
   const PARK_SRC_LABEL = { official: '一站式停車場 API（運輸署＋東九龍）', gpa: '政府產業署', osm: 'OpenStreetMap 社區資料', curated: '商場官網資料（建置時）', index: '官網索引（收費未核實）' };
@@ -565,7 +566,7 @@
       if (f.live && !cpHasLive(cp)) continue;
       const extra = cp.src === 'curated'
         ? [cp.mall, cp.alias, cp.kw, '商場 官網 停車場 泊車']
-        : cp.src === 'index' ? [cp.kw, cp.web, cp.third ? '第三方索引 泊車 停車場' : '官網索引 泊車 停車場']
+        : cp.src === 'index' ? [cp.kw, cp.web, cp.community ? '網上民間資料 OpenStreetMap 社群 泊車 停車場' : cp.third ? '第三方索引 泊車 停車場' : '官網索引 泊車 停車場', ...(cp.ha ? ['房委會 泊車管理 查詢電話', cp.ha.management, cp.ha.phone] : [])]
         : isPrivateCp(cp) ? [OSM_ACCESS_LABEL[cp.acc] || cp.acc, '私人 月租 住戶 職員 停車場 泊車'] : ['停車場 泊車 車場'];
       if (!hitQ([cp.n, cp.ne, cp.a, cp.d, PARK_SRC_LABEL[cp.src], ...extra])) continue;
       out.push({ k: 'carpark', o: cp, la: cp.la, ln: cp.ln });
@@ -594,6 +595,7 @@
     return o.st || '未命名路段';
   }
   function cpTag(cp) {
+    if (cp.src === 'index' && cp.community) return { cls: 'community', text: '網上民間資料', title: 'OpenStreetMap 社群資料（ODbL）＋索引連結；未經官方核實、非即時' };
     if (cp.src === 'index') return cp.third
       ? { cls: 'index', text: '第三方索引', title: '只確認場名同第三方泊車資料頁連結；未找到官方頁，收費／優惠未核實，非即時' }
       : { cls: 'index', text: '官網索引', title: '只確認場名同官方泊車頁連結；收費／優惠未由官網核實，非即時' };
@@ -649,7 +651,7 @@
   }
   function parkMarkerIcon(kind, o) {
     if (kind === 'carpark') {
-      const cls = o.src === 'curated' ? ' curated' : o.src === 'index' ? ' index' : o.src === 'osm' ? (isPrivateCp(o) ? ' private' : ' osm') : ' official';
+      const cls = o.src === 'curated' ? ' curated' : o.src === 'index' ? (o.community ? ' community' : ' index') : o.src === 'osm' ? (isPrivateCp(o) ? ' private' : ' osm') : ' official';
       return L.divIcon({ className: 'pk-wrap', html: `<div class="pkp${cls}">P</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
     }
     if (kind === 'meter') return L.divIcon({ className: 'pk-wrap', html: '<div class="pkm">⏱</div>', iconSize: [20, 20], iconAnchor: [10, 10] });
@@ -676,7 +678,7 @@
     const key = k + '|' + o.id;
     const tag = k === 'carpark' ? cpTag(o) : k === 'meter' ? meterTag(o) : sensorTag(o);
     let sub;
-    if (k === 'carpark') sub = (o.d || '香港') + ' · ' + fmtShort(dist) + (o.src === 'curated' ? ' · 商場官網' : o.src === 'index' ? (o.third ? ' · 第三方索引' : ' · 官網索引') : isPrivateCp(o) ? ' · 私人／月租' : o.src === 'osm' ? ' · 社區資料' : '');
+    if (k === 'carpark') sub = (o.d || '香港') + ' · ' + fmtShort(dist) + (o.src === 'curated' ? ' · 商場官網' : o.src === 'index' ? (o.community ? ' · 網上民間資料' : o.third ? ' · 第三方索引' : ' · 官網索引') : isPrivateCp(o) ? ' · 私人／月租' : o.src === 'osm' ? ' · 社區資料' : '');
     else {
       const bits = [];
       if (o.se && o.se !== o.st) bits.push(o.se);
@@ -685,8 +687,8 @@
       bits.push(fmtShort(dist));
       sub = bits.join(' · ');
     }
-    const ico = k === 'carpark' ? (o.src === 'curated' ? '🏬' : o.src === 'index' ? '🔗' : isPrivateCp(o) ? '🔒' : o.src === 'osm' ? '🅿️' : '🏢') : k === 'meter' ? '⏱️' : '📡';
-    const icoCls = k === 'carpark' ? (o.src === 'curated' ? ' curated' : o.src === 'index' ? ' index' : isPrivateCp(o) ? ' private' : o.src === 'osm' ? ' osm' : '') : '';
+    const ico = k === 'carpark' ? (o.src === 'curated' ? '🏬' : o.src === 'index' ? (o.community ? '🌐' : '🔗') : isPrivateCp(o) ? '🔒' : o.src === 'osm' ? '🅿️' : '🏢') : k === 'meter' ? '⏱️' : '📡';
+    const icoCls = k === 'carpark' ? (o.src === 'curated' ? ' curated' : o.src === 'index' ? (o.community ? ' community' : ' index') : isPrivateCp(o) ? ' private' : o.src === 'osm' ? ' osm' : '') : '';
     const active = state.detailKind === 'park' && state.detailId === key ? ' active' : '';
     return `<button type="button" class="card park-card${active}" data-park="${esc(key)}" role="listitem">
       <span class="card-ico pk-${k}${icoCls}" aria-hidden="true">${ico}</span>
@@ -1182,6 +1184,10 @@
   // ---------- parking mode: detail / switch ----------
   function parkLiveHTML(kind, o) {
     if (kind === 'carpark') {
+      if (o.src === 'index' && o.community) {
+        return `<div class="live-big none">網上民間資料（OpenStreetMap；未經官方核實）</div>` +
+          `<div class="live-note">來自 OpenStreetMap（ODbL 1.0）社群標籤：只作參考，未經官方核實、非即時，亦冇即時空位；收費／開放時間／車位數目以現場為準。${o.third ? '此場未找到官方泊車頁；第三方資料頁連結只作參考。' : '官方泊車頁連結仍保留，請以官方公布為準。'}</div>`;
+      }
       if (o.src === 'index') {
         if (o.third) {
           return `<div class="live-big none">第三方索引（非官方資料）</div>` +
@@ -1256,7 +1262,7 @@
     const name = parkDisplayName(kind, o);
     let badges = '';
     if (kind === 'carpark') {
-      const srcLbl = o.src === 'official' ? '官方停車場' : o.src === 'gpa' ? '政府產業署' : o.src === 'curated' ? '商場官網資料' : o.src === 'index' ? (o.third ? '第三方索引（非官方）' : '官網索引') : '社區資料（OSM）';
+      const srcLbl = o.src === 'official' ? '官方停車場' : o.src === 'gpa' ? '政府產業署' : o.src === 'curated' ? '商場官網資料' : o.src === 'index' ? (o.community ? '網上民間資料（OpenStreetMap）' : o.third ? '第三方索引（非官方）' : '官網索引') : '社區資料（OSM）';
       badges = `<span class="cat-badge pk">🅿️ 停車場</span><span class="grp-badge">${srcLbl}</span>${isPrivateCp(o) ? '<span class="grp-badge priv">🔒 私人／受限</span>' : ''}${o.d ? `<span class="grp-badge">${esc(o.d)}</span>` : ''}`;
     } else if (kind === 'meter') {
       badges = `<span class="cat-badge meter">⏱️ 街邊咪錶區</span><span class="grp-badge">運輸署</span>${o.d ? `<span class="grp-badge">${esc(o.d)}</span>` : ''}`;
@@ -1278,6 +1284,27 @@
         if (o.hkfp) addRow('第三方比較', `<a href="${esc(o.hkfp)}" target="_blank" rel="noopener noreferrer">HK泊車優惠（第三方）↗</a>`);
         addRow('收費／優惠', o.third ? '未核實（官方頁未找到；第三方資料頁只作連結，唔會抄其收費／優惠）' : '未由官網核實（官網頁可能只有海報圖、PDF、需要登入或反爬；唔會由第三方抄數字）');
         addRow('資料日期', o.checkedAt ? esc(o.checkedAt) + '（建置時）' : '');
+        if (o.community) {
+          const cm = o.community, ct = cm.tags || {};
+          addRow('網上民間資料', `<a href="${esc(cm.osmUrl)}" target="_blank" rel="noopener noreferrer">OpenStreetMap ${esc(cm.osm)} ↗</a>（${esc(cm.licence || 'ODbL')}；${esc(cm.attribution || '© OpenStreetMap contributors')}）`);
+          if (ct.fee) addRow('收費標籤', ct.fee === 'yes' ? '需收費（OSM fee=yes；未列金額）' : ct.fee === 'no' ? '免費（OSM fee=no）' : esc(ct.fee));
+          if (ct.charge) addRow('收費（OSM）', esc(ct.charge));
+          if (ct.opening_hours) addRow('開放時間（OSM）', esc(ct.opening_hours === '24/7' ? '24 小時／每日' : ct.opening_hours));
+          if (ct.capacity) addRow('車位數目（OSM）', esc(ct.capacity));
+          if (ct.operator) addRow('營辦商（OSM）', esc(ct.operator));
+          if (ct.parking) addRow('類型（OSM）', esc(COMM_PARKING_LABEL[ct.parking] || ct.parking));
+          if (ct.access) addRow('使用限制（OSM）', esc(OSM_ACCESS_LABEL[ct.access] || ct.access));
+          if (ct.surface) addRow('地面（OSM）', esc(ct.surface === 'paved' ? '鋪面' : ct.surface));
+          if (ct.maxstay) addRow('最長泊車（OSM）', esc(ct.maxstay));
+          if (ct['payment:octopus']) addRow('八達通（OSM）', esc(ct['payment:octopus']));
+          addRow('OSM 資料日期', (cm.checkedAt ? esc(cm.checkedAt) : '') + (cm.dist ? `（OSM 最近停車場距索引座標約 ${cm.dist} 米${cm.osmName ? '；OSM 名：' + esc(cm.osmName) : ''}）` : ''));
+        }
+        if (o.ha) {
+          addRow('泊車管理（房委會）', esc(o.ha.management));
+          if (o.ha.phone) addRow('查詢電話（房委會）', esc(o.ha.phone));
+          if (o.ha.centre) addRow('房委會商場', esc(o.ha.centre));
+          if (o.ha.url) addRow('管理資料來源', `<a href="${esc(o.ha.url)}" target="_blank" rel="noopener noreferrer">房委會開放數據（商場資料）↗</a>`);
+        }
       } else if (o.src === 'curated') {
         if (o.mall) addRow('商場', esc(o.mall));
         if (o.alias) addRow('別名／舊稱', esc(o.alias));
@@ -1359,7 +1386,7 @@
     const src = kind === 'carpark' ? (PARK_SRC_LABEL[o.src] || o.src) : kind === 'meter' ? '運輸署 咪錶泊車位分佈' : '運輸署 無咪錶感應車位';
     const navBtn = `<button type="button" class="btn primary nav-btn" data-nav-lat="${o.la}" data-nav-lng="${o.ln}" data-nav-name="${esc(name)}" data-nav-kind="park">🧭 帶我去</button>`;
     const caveat = kind === 'carpark'
-      ? (o.src === 'index' ? (o.third ? '第三方索引：未找到官方泊車頁；連結為第三方停車場資料頁（非官方），收費／優惠／開放時間未經核實，非即時、冇空位資料；請向停車場或商場查詢並以現場公布為準。' : '官網索引：只確認場名同官方泊車頁連結；收費／優惠／開放時間未由官網核實（可能只有海報／PDF／需登入／反爬），非即時、冇空位資料；請直接睇官方頁或 HK泊車優惠。')
+      ? (o.src === 'index' ? (o.community ? '網上民間資料：OpenStreetMap（ODbL 1.0）社群 tag＋索引連結；未經官方核實、非即時、冇即時空位；OSM 最近停車場未必逐場實地核對，收費／開放時間／車位數目以現場為準。' + (o.third ? '此場未找到官方泊車頁；第三方資料頁連結只作參考。' : '官方泊車頁連結仍保留。') : o.third ? '第三方索引：未找到官方泊車頁；連結為第三方停車場資料頁（非官方），收費／優惠／開放時間未經核實，非即時、冇空位資料；請向停車場或商場查詢並以現場公布為準。' : '官網索引：只確認場名同官方泊車頁連結；收費／優惠／開放時間未由官網核實（可能只有海報／PDF／需登入／反爬），非即時、冇空位資料；請直接睇官方頁或 HK泊車優惠。')
         : o.src === 'curated' ? '商場官網資料（建置時摘錄）：只供參考，收費、優惠同開放安排以商場最新公布為準；冇即時空位。商場停車場通常只限顧客，未必等於公眾泊車位。'
         : o.src === 'osm' ? (isPrivateCp(o) ? '私人／受限停車場（OpenStreetMap）：通常只限住戶／職員／月租用戶，未必對外開放；未必齊全或即時，容量未經核實。' : 'OpenStreetMap 社區資料：未必開放公眾、未必齊全或即時、容量未經核實。')
         : '運輸署／政府產業署資料只供參考；空位數目以現場為準。')

@@ -214,7 +214,7 @@ def main():
     # 第四批（v0.4.5）：將部分官網索引場升級做完整官網資料（時租＋泊車優惠＋地址／電話）
     # v0.4.6：再升級 33 場（cached official text pages）；官網冇列嘅欄位照實留空
     upgraded = []
-    for upgrade_name in ("upgrade_facts.json", "upgrade_facts_b2.json"):
+    for upgrade_name in ("upgrade_facts.json", "upgrade_facts_b2.json", "upgrade_facts_b3.json"):
         upgrade_doc = json.load(open(os.path.join(HERE, "curated", upgrade_name), encoding="utf-8"))
         for f in upgrade_doc.get("malls", []):
             for key in ("id", "n", "mall", "alias", "kw", "d", "fees", "offers", "web", "hkfp", "la", "ln"):
@@ -236,9 +236,37 @@ def main():
     index_ids = {o["id"] for o in index_entries}
     assert {u["id"] for u in upgraded} <= index_ids, "upgrade id not found in hkfp_index_entries"
     index_entries = [o for o in index_entries if o["id"] not in {u["id"] for u in upgraded}]
+    third_index = [o for o in index_entries if o.get("third")]
+    # v0.4.7：為剩餘部分官網索引加入 OpenStreetMap（ODbL）社群 tag；唔升級做官網資料
+    comm_path = os.path.join(HERE, "curated", "community_facts.json")
+    comm_doc = json.load(open(comm_path, encoding="utf-8"))
+    comm_entries = comm_doc.get("entries", [])
+    idx_by_id = {o["id"]: o for o in index_entries}
+    comm_ids = set()
+    for ce in comm_entries:
+        cid = ce.get("id")
+        assert cid in idx_by_id, ("community id not in remaining index", cid)
+        assert cid not in comm_ids, ("duplicate community id", cid)
+        comm_ids.add(cid)
+        assert ce.get("source") == "OpenStreetMap" and ce.get("licence") == "ODbL 1.0", cid
+        assert str(ce.get("osmUrl", "")).startswith("https://www.openstreetmap.org/"), cid
+        assert isinstance(ce.get("tags"), dict) and ce["tags"], cid
+        assert all(isinstance(k, str) and isinstance(v, str) for k, v in ce["tags"].items()), cid
+        o = idx_by_id[cid]
+        o["community"] = {k: ce[k] for k in ("osm", "osmUrl", "osmName", "dist", "tags", "source", "licence", "attribution", "checkedAt") if k in ce}
+    # v0.4.7：房委會開放數據（carpark_management）只補管理公司／電話，不當收費
+    ha_path = os.path.join(HERE, "curated", "ha_contacts.json")
+    ha_doc = json.load(open(ha_path, encoding="utf-8")) if os.path.isfile(ha_path) else {"entries": []}
+    ha_entries = ha_doc.get("entries", [])
+    for he in ha_entries:
+        cid = he.get("id")
+        assert cid in idx_by_id, ("HA contact id not in remaining index", cid)
+        assert he.get("management") and he.get("phone"), cid
+        o = idx_by_id[cid]
+        o["ha"] = {k: he[k] for k in ("centre", "estate", "management", "phone", "source", "url", "checkedAt", "note") if k in he}
     curated = fortune + other + upgraded
     assert len({c["id"] for c in curated}) == len(curated), "duplicate curated ids after upgrades"
-    print(f"  upgraded from index: {len(upgraded)} | remaining index entries: {len(index_entries)} | third-party-only index: {len(third_index)}")
+    print(f"  upgraded from index: {len(upgraded)} | remaining index entries: {len(index_entries)} | community-enriched index: {len(comm_entries)} | third-party-only index: {len(third_index)}")
     print(f"  upgraded: {', '.join(u['n'] for u in upgraded)}")
     cps.extend(upgraded)
     assert len({c["id"] for c in cps + index_entries}) == len(cps) + len(index_entries), "duplicate index ids"
@@ -270,15 +298,16 @@ def main():
         "fortuneCount": len(fortune),
         "otherCount": len(other) + len(upgraded),
         "upgradedFromIndex": len(upgraded),
-        "upgradedFromIndexV045": 10,
-        "upgradedFromIndexV046": len(upgraded) - 10,
-        "source": "Fortune Malls 官方交通頁（11 商場）＋指定商場官方泊車頁（ifc、海港城、又一城、朗豪坊、太古城中心、荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場）＋由官網索引升級嘅 43 場（v0.4.5 10 場；v0.4.6 33 場：MegaBox、太古坊、黃埔天地、皇室堡、新港中心、奧海城 1 期／2 期 3 期、澳南海岸 3 場、the pulse、WTC、新太陽廣場、西九龍中心、8 咪半、南豐紗廠、駿景廣場、粉嶺中心、逸峯廣場、大埔超級城 A-D 區、卓爾廣場、淘大商場、雅蘭中心、家樂坊、荷李活商業中心、The Henderson、將軍澳廣場、瓊林街 83 號、九龍城廣場、西九文化區、三布目，以及海悅豪園、南豐廣場）",
+        "upgradedFromIndexV045": sum(1 for u in upgraded if u.get("mc") == "official2"),
+        "upgradedFromIndexV046": sum(1 for u in upgraded if u.get("mc") == "official3"),
+        "upgradedFromIndexV047": sum(1 for u in upgraded if u.get("mc") == "official4"),
+        "source": "Fortune Malls 官方交通頁（11 商場）＋指定商場官方泊車頁（ifc、海港城、又一城、朗豪坊、太古城中心、荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場）＋由官網索引升級嘅 57 場（v0.4.5 10 場；v0.4.6 33 場；v0.4.7 民坊 14 場官網泊車海報：愛定 H.A.N.D.S、山景、利安、李鄭屋、石籬、大窩口、長亨、青衣、雍盛、利東、現崇山、啟業、李鄭屋 1 號、麗閣）",
         "malls": [{"id": c["id"], "name": c["n"], "mall": c.get("mall") or "", "web": c.get("web") or "",
                    "mc": c.get("mc") or "", "hkfp": c.get("hkfp") or ""} for c in curated],
         "replaced": replaced,
         "notes": [
             "商場官網泊車資料：只係建置時靜態收費、優惠、地址、電話；冇即時空位；官網頁未提供開放時間嘅，唔會自行補上。",
-            "Fortune Malls 11 個商場由官網交通頁解析（包括 +WOO 嘉湖／嘉湖銀座）；另外 11 個大型商場（14 個停車場）由 mall_facts.json 人手整理；v0.4.5 再將 10 個官網索引場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）升級做完整官網資料（時租＋泊車優惠＋地址／電話）；v0.4.6 再升級 33 場（見 upgrade_facts_b2.json）；來源見每筆 web。",
+            "Fortune Malls 11 個商場由官網交通頁解析（包括 +WOO 嘉湖／嘉湖銀座）；另外 11 個大型商場（14 個停車場）由 mall_facts.json 人手整理；v0.4.5 再將 10 個官網索引場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）升級做完整官網資料（時租＋泊車優惠＋地址／電話）；v0.4.6 再升級 33 場（見 upgrade_facts_b2.json）；v0.4.7 再升級民坊 14 場（只摘錄官網泊車海報的優惠，官網海報未列時租收費）；來源見每筆 web。",
             "收費及優惠以商場最新公布為準；官網版權屬各商場／營辦商，呢度只摘錄事實資料。",
             "商場停車場通常只限顧客／消費優惠；私人屋苑月租場通常只限住戶，唔保證對外開放。",
             "HK泊車優惠（hkfreeparking.com）只用作發現商場／官方來源連結同第三方比較連結；冇複製佢嘅文章、描述、試算或整理表格，亦冇大量自動抓取其內容入資料庫。",
@@ -290,35 +319,68 @@ def main():
         "builtAt": built.isoformat(timespec="seconds"),
         "checkedAt": "2026-12-27",
         "count": len(index_entries),
-        "source": "HK泊車優惠（hkfreeparking.com）索引：只取場名、官方泊車頁連結、第三方比較連結；座標由 OSM Nominatim 地理編碼或索引座標",
+        "source": "HK泊車優惠（hkfreeparking.com）索引：只取場名、泊車資料頁連結、第三方比較連結；座標由 OSM Nominatim 地理編碼或索引座標；部分場加 OpenStreetMap（ODbL）社群 tag",
         "registry": {
             "hkfpParkingPages": 318,
             "matchedExistingByName": 172,
             "coveredNearbySameEstateOrMall": covered_nearby,
             "indexAdded": index_added_total,
             "upgradedToCurated": len(upgraded),
-            "upgradedToCuratedV045": 10,
-            "upgradedToCuratedV046": len(upgraded) - 10,
+            "upgradedToCuratedV045": sum(1 for u in upgraded if u.get("mc") == "official2"),
+            "upgradedToCuratedV046": sum(1 for u in upgraded if u.get("mc") == "official3"),
+            "upgradedToCuratedV047": sum(1 for u in upgraded if u.get("mc") == "official4"),
             "remainingIndex": len(index_entries),
+            "communityEnriched": len(comm_entries),
+            "haContacts": len(ha_entries),
             "thirdPartyOnlyIndex": len(third_index),
             "skippedThirdPartyOrCovered": len(index_skipped),
+        },
+        "community": {
+            "builtAt": built.isoformat(timespec="seconds"),
+            "checkedAt": comm_doc.get("checkedAt") or "2026-12-27",
+            "count": len(comm_entries),
+            "source": "OpenStreetMap（ODbL 1.0）",
+            "attribution": "© OpenStreetMap contributors",
+            "snapshot": comm_doc.get("snapshot", ""),
+            "entries": [ce["id"] for ce in comm_entries],
+            "notes": [
+                "只對 16 個官網索引場加 OSM tag（fee／charge／opening_hours／capacity／operator／parking／access／surface 等）；OSM 係社群開放資料，唔係官方。",
+                "OSM 最近停車場未必逐場實地核對；UI 標「網上民間資料（OpenStreetMap）」、寫明未經官方核實／非即時，並保留 OSM 連結及 ODbL 署名。",
+                "冇向 hkfreeparking／parkhaus／parkbin 等第三方複製收費／優惠；OSM 資料以 ODbL 1.0 提供。",
+            ],
+        },
+        "ha": {
+            "checkedAt": ha_doc.get("checkedAt") or "2026-12-27",
+            "count": len(ha_entries),
+            "source": ha_doc.get("source", "Hong Kong Housing Authority open data"),
+            "url": ha_doc.get("url", "https://data.housingauthority.gov.hk/psi/rest/export/shopping-centres"),
+            "entries": [he["id"] for he in ha_entries],
+            "notes": ["只取房委會開放數據的 carpark_management（管理公司及查詢電話），不當作時租／泊車優惠；詳情以房委會及管理公司公布為準。"],
         },
         "skipped": index_skipped,
         "notes": [
             "官網索引只包含場名、官網泊車頁連結、HK泊車優惠比較連結同地圖座標；冇收費、優惠、描述、FAQ 或文章。",
             "收費／優惠未由官網核實：好多官網頁只有海報圖、PDF、登入或反爬（例如領展 linkhk Cloudflare、民坊海報圖、房委會通用 PDF），所以 UI 明示「官網索引（收費未核實）、非即時」，唔會由第三方補數字。",
-            f"318 個 HK泊車優惠索引頁：172 個以名稱／距離配對到現有資料、{covered_nearby} 個同現有場地同名或同邨近距離視為已覆蓋、{index_added_total} 個曾加入做官網索引（v0.4.5 及 v0.4.6 共將其中 {len(upgraded)} 個升級做完整官網資料，{len(index_entries)} 個仍為官網索引）、{len(index_skipped)} 個第三方來源或已覆蓋（海港城已由 curated 4 場覆蓋）未加。",
+            f"318 個 HK泊車優惠索引頁：172 個以名稱／距離配對到現有資料、{covered_nearby} 個同現有場地同名或同邨近距離視為已覆蓋、{index_added_total} 個曾加入做官網索引（v0.4.5／v0.4.6／v0.4.7 共將其中 {len(upgraded)} 個升級做官網資料，{len(index_entries)} 個仍為官網索引）、{len(index_skipped)} 個第三方來源或已覆蓋（海港城已由 curated 4 場覆蓋）未加。",
             f"官網索引之中有 {len(third_index)} 個（parkhaus.hk 12、parkbin.hk 2、weebly 1、wikipedia 1）只找到第三方停車場資料頁，未找到官方頁；UI 標「第三方索引」及「第三方資料頁（非官方）」，唔會當官方資料。",
+            f"另有 {len(comm_entries)} 個官網索引場加咗 OpenStreetMap（ODbL）社群 tag；UI 標「網上民間資料」，顯示 fee／opening_hours／capacity／operator／parking 等原始 tag、OSM 連結及 ODbL 署名；未經官方核實、非即時。",
+            f"{len(ha_entries)} 個官網索引場加咗房委會開放數據嘅停車場管理公司／查詢電話（只作聯絡資料，唔當收費／優惠）。",
             "搜尋 0 結果提供 HK泊車優惠外部連結；每筆官網索引詳情提供泊車資料頁同 HK泊車優惠比較連結（third=true 者標明第三方）。",
         ],
     }
     notes = parking.setdefault("notes", [])
-    index_note = f"官網索引（v0.4.4／v0.4.5／v0.4.6）：HK泊車優惠 318 個索引頁之中，{index_added_total} 個曾加入做「官網索引」；v0.4.5（10 個）及 v0.4.6（33 個）共將 {len(upgraded)} 個升級做官網資料，其餘 {len(index_entries)} 個仍只係場名、泊車資料頁連結、HK泊車優惠比較連結同座標，收費／優惠未經官網核實（其中 {len(third_index)} 個只有第三方資料頁連結，已標 third）。172 個已在現有資料、{covered_nearby} 個同名／同邨近距離視為已覆蓋、{len(index_skipped)} 個第三方來源或已覆蓋未加。"
+    index_note = f"官網索引（v0.4.4／v0.4.5／v0.4.6／v0.4.7）：HK泊車優惠 318 個索引頁之中，{index_added_total} 個曾加入做「官網索引」；v0.4.5（10 個）、v0.4.6（33 個）及 v0.4.7（民坊 14 個）共將 {len(upgraded)} 個升級做官網資料，其餘 {len(index_entries)} 個仍只係場名、泊車資料頁連結、HK泊車優惠比較連結同座標，收費／優惠未經官網核實（其中 {len(third_index)} 個只有第三方資料頁連結，已標 third；{len(comm_entries)} 個加咗 OpenStreetMap 社群 tag）。172 個已在現有資料、{covered_nearby} 個同名／同邨近距離視為已覆蓋、{len(index_skipped)} 個第三方來源或已覆蓋未加。"
     if index_note not in notes:
         notes.append(index_note)
-    upgrade_note = "官網資料升級（v0.4.5／v0.4.6）：v0.4.5 升級 10 場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）；v0.4.6 再升級 33 場（MegaBox、太古坊、黃埔天地、皇室堡、新港中心、奧海城 1 期／2 期 3 期、澳南海岸 3 場、the pulse、WTC、新太陽廣場、西九龍中心、8 咪半、南豐紗廠、駿景廣場、粉嶺中心、逸峯廣場、大埔超級城 A-D 區、卓爾廣場、淘大商場、雅蘭中心、家樂坊、荷李活商業中心、The Henderson、將軍澳廣場、瓊林街 83 號、九龍城廣場、西九文化區、三布目、海悅豪園、南豐廣場）。全部由官方泊車頁／官方活動頁摘錄，標明建置時、非即時；部分官網只列時租或只列泊車優惠，缺欄位照實留空；仍然冇抄 HK泊車優惠內容。"
+    upgrade_note = "官網資料升級（v0.4.5／v0.4.6／v0.4.7）：v0.4.5 升級 10 場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）；v0.4.6 再升級 33 場（MegaBox、太古坊、黃埔天地、皇室堡、新港中心、奧海城 1 期／2 期 3 期、澳南海岸 3 場、the pulse、WTC、新太陽廣場、西九龍中心、8 咪半、南豐紗廠、駿景廣場、粉嶺中心、逸峯廣場、大埔超級城 A-D 區、卓爾廣場、淘大商場、雅蘭中心、家樂坊、荷李活商業中心、The Henderson、將軍澳廣場、瓊林街 83 號、九龍城廣場、西九文化區、三布目、海悅豪園、南豐廣場）；v0.4.7 再升級民坊 14 場（愛定 H.A.N.D.S、山景、利安、李鄭屋、石籬、大窩口、長亨、青衣、雍盛、利東、現崇山、啟業、李鄭屋 1 號、麗閣），只摘錄官網泊車海報的優惠，官網未列時租收費。全部標明建置時、非即時；部分官網只列時租或只列泊車優惠，缺欄位照實留空；仍然冇抄 HK泊車優惠內容。"
     if upgrade_note not in notes:
         notes.append(upgrade_note)
+    community_note = "網上民間資料（v0.4.7）：16 個官網索引場加入 OpenStreetMap（ODbL 1.0）社群 tag（fee／charge／opening_hours／capacity／operator／parking／access／surface 等）；UI 標「網上民間資料」、顯示原始 tag 及 OSM 連結／ODbL 署名；未經官方核實、非即時；OSM 為開放社群資料，非 hkfreeparking／parkhaus／parkbin 等第三方商業資料。"
+    if community_note not in notes:
+        notes.append(community_note)
+    ha_note = "房委會開放數據（v0.4.7）：6 個房委會商場索引場（裕雅苑、油麗邨、青富苑、菁田邨、和田邨、皇后山邨）加入停車場管理公司及查詢電話；只作聯絡資料，唔當時租／泊車優惠（房委會冇逐邨時租喺開放數據入面）。"
+    if ha_note not in notes:
+        notes.append(ha_note)
     third_note = "第三方索引（v0.4.6）：官網索引中 16 個（parkhaus.hk 12、parkbin.hk 2、parkshopguide.weebly.com 1、zh.wikipedia.org 1）只有第三方停車場資料頁，未找到官方頁；UI 標「第三方索引」／「第三方資料頁（非官方）」，冇用佢哋嘅收費／優惠做官網資料。"
     if third_note not in notes:
         notes.append(third_note)
