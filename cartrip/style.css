@@ -348,11 +348,15 @@ a { color: var(--green-2); }
 .pkp { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-weight: 900; font-size: 12px; color: #fff; background: #2a6f9e; border: 2px solid #fffdf7; box-shadow: 0 2px 8px rgba(15, 30, 20, .35); }
 .pkp.official { background: #2a6f9e; }
 .pkp.osm { background: #7b8fa0; }
+.pkp.curated { background: #7a5ca8; }
+.pkp.private { background: #555c63; }
 .pkm { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; line-height: 1; background: #c9822b; border: 1.5px solid #fffdf7; box-shadow: 0 2px 6px rgba(15, 30, 20, .32); color: #fff; }
 .pks { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; line-height: 1; background: #2f8f86; border: 1.5px solid #fffdf7; box-shadow: 0 2px 6px rgba(15, 30, 20, .32); }
 
 .card-ico.pk-carpark { background: #dfeaf3; }
 .card-ico.pk-carpark.osm { background: #e7eaec; }
+.card-ico.pk-carpark.curated { background: #ece2f5; }
+.card-ico.pk-carpark.private { background: #e4e5e2; }
 .card-ico.pk-meter { background: #f8e8cd; }
 .card-ico.pk-sensor { background: #dff0ee; }
 .tag.pos { background: #dcefe2; color: #1e5b3a; }
@@ -360,6 +364,8 @@ a { color: var(--green-2); }
 .tag.closed { background: #e8e4db; color: #6d6659; }
 .tag.none { background: #f0e6cf; color: #7c6a44; }
 .tag.loading { background: #f0e6cf; color: #7c6a44; opacity: .8; }
+.tag.curated { background: #ece2f5; color: #5a3d86; }
+.tag.private { background: #e4e5e2; color: #4c5157; }
 
 .live-card { border-radius: 16px; padding: 12px 13px; background: var(--paper-2); border: 1px solid var(--line); margin-bottom: 10px; }
 .live-big { font-size: 16px; font-weight: 800; line-height: 1.35; }
@@ -433,6 +439,9 @@ a { color: var(--green-2); }
 .search-clear[hidden] { display: none; }
 .search-empty .search-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 4px; }
 .search-empty .search-hint { font-size: 12px; }
+.search-empty .search-ext { margin: 8px 0 2px; }
+.search-empty .search-ext .search-hint { display: block; margin-bottom: 4px; }
+.grp-badge.priv { border-color: #d9b9b9; background: #fbeeee; color: #8a3b3b; }
 .search-empty .search-actions { margin-top: 6px; }
 .mode-btn { font-size: 12.5px; padding: 6px 6px; gap: 3px; white-space: nowrap; }
 

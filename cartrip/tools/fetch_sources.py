@@ -26,6 +26,8 @@ FILES = {
     # 泊車資料（tools/build_parking.py 用）
     "dpo_info_zh.json": "https://api.data.gov.hk/v1/carpark-info-vacancy?data=info&lang=zh_TW",
     "gpa_carparks_tc.json": "https://www.gpa.gov.hk/doc/psi/ds/psi-t-cp_TC.json",
+# Fortune Malls 官方交通頁（商場官網泊車資料；build_curated.py 用）
+**{f"fortune_mall_{pid}.html": f"https://www.fortunemalls.com.hk/tc/transportation/{pid}" for pid in (3, 4, 5, 7, 8, 11, 12, 14, 16, 18, 19)},
     "td_parkingspaces.csv": "https://resource.data.one.gov.hk/td/psiparkingspaces/spaceinfo/parkingspaces.csv",
     "td_nm_parkingspace.csv": "https://data.nmospiot.gov.hk/api/pvds/Download/parkingspace",
     "td_nm_occupancystatus.csv": "https://data.nmospiot.gov.hk/api/pvds/Download/occupancystatus",

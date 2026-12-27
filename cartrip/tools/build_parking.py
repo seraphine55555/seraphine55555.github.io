@@ -322,8 +322,21 @@ def osm_name(e):
     return clean(t.get("name:zh") or t.get("name") or t.get("name:zh-Hant") or "")
 
 
+# 私人／受限場只收「似住宅、商廈、月租停車場」嘅具名項目；以下係巴士廠、車房、卸貨區、
+# 的士／高爾夫球車等候區、政府／警署／職員專用等明顯唔係俾人泊車嘅設施。
+PRIVATE_SKIP_TOKENS = (
+    "車廠", "車房", "巴士", "城巴", "九巴", "龍運", "冠忠", "粵港", "貨櫃", "卸貨",
+    "loading", "depot", "garage", "coach", "taxi", "的士", "高爾夫", "golf",
+    "訓練", "training", "考試", "testing", "警署", "police", "職員", "staff",
+    "物流", "1j1", "候籌", "緩衝", "缓冲", "貨車", "truck", "lorry",
+    "深圳市", "华侨城", "華僑城", "中場", "infield", "轉機", "park & fly", "park&fly",
+    "arena", "體藝", "体艺", "mosque", "清真", "多層停車場",
+)
+
+
 def load_osm_parking(official):
-    stats = {"total": 0, "restricted": 0, "nearOfficial": 0, "selfDup": 0, "unnamedPlain": 0, "outside": 0, "keptNamed": 0, "keptUnnamed": 0}
+    stats = {"total": 0, "restricted": 0, "nearOfficial": 0, "selfDup": 0, "unnamedPlain": 0, "outside": 0,
+             "keptNamed": 0, "keptUnnamed": 0, "privateKept": 0, "privateSkipped": 0}
     off_coords = [(c["la"], c["ln"]) for c in official]
     usable = []
     for e in osm_parking():
@@ -380,6 +393,57 @@ def load_osm_parking(official):
             stats["keptNamed"] += 1
         else:
             stats["keptUnnamed"] += 1
+
+    # 第二輪：具名私人／受限停車場（住戶、職員、月租、送貨等）。另類標示，唔當公眾場。
+    for e in osm_parking():
+        t = e.get("tags", {})
+        if t.get("access") not in ("private", "no", "delivery", "permit"):
+            continue
+        if t.get("motor_vehicle") == "no" or t.get("vehicle") == "no":
+            stats["privateSkipped"] += 1
+            continue
+        if t.get("parking") in ("bicycle", "motorcycle"):
+            stats["privateSkipped"] += 1
+            continue
+        nm = osm_name(e)
+        if not nm:
+            stats["privateSkipped"] += 1
+            continue
+        blob = " ".join([nm, clean(t.get("name:en") or ""), clean(t.get("operator") or "")]).lower()
+        if any(tok in blob for tok in PRIVATE_SKIP_TOKENS):
+            stats["privateSkipped"] += 1
+            continue
+        c = e.get("center") or {"lat": e.get("lat"), "lon": e.get("lon")}
+        la, ln = c.get("lat"), c.get("lon")
+        if la is None or ln is None:
+            continue
+        if any(hav(la, ln, oa, ob) <= 80 for oa, ob in off_coords):
+            stats["privateSkipped"] += 1
+            continue
+        if any(nm == osm_name(o[0]) and hav(la, ln, o[1], o[2]) <= 80 for o in named_kept):
+            stats["privateSkipped"] += 1
+            continue
+        d = norm_district("", la, ln, DISTRICTS)
+        if not d:
+            stats["privateSkipped"] += 1
+            continue
+        cp = {
+            "id": "osm|" + e["type"][0] + str(e["id"]), "src": "osm",
+            "n": nm, "ne": clean(t.get("name:en") or ""), "la": round(la, 6), "ln": round(ln, 6), "d": d,
+            "cp": int(num(t.get("capacity"))) if num(t.get("capacity")) else None,
+            "fee": clean(t.get("fee")), "ch": clean(t.get("charge")),
+            "acc": clean(t.get("access")), "pk": clean(t.get("parking")),
+            "oh": clean(t.get("opening_hours")), "mh": clean(t.get("maxheight")),
+            "op": clean(t.get("operator")), "cov": clean(t.get("covered")),
+            "bld": clean(t.get("building")), "sf": clean(t.get("surface")),
+            "pkname": clean(e.get("tags", {}).get("name") or ""),
+            "priv": 1,
+        }
+        cp = {k: v for k, v in cp.items() if v not in ("", None, [], {})}
+        out.append(cp)
+        kept.append((e, la, ln))
+        named_kept.append((e, la, ln))
+        stats["privateKept"] += 1
     return out, stats
 
 
@@ -520,7 +584,9 @@ def main():
     built_at = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
     counts = {
         "dpoOfficial": n_official_before, "gpaMerged": gpa_merged, "gpaAdded": gpa_added,
-        "osmKept": len(osm), "carparksTotal": len(carparks),
+        "osmKept": len(osm), "osmPrivateKept": sum(1 for c in osm if c.get("priv")),
+        "osmPublicKept": sum(1 for c in osm if not c.get("priv")),
+        "carparksTotal": len(carparks),
         "meterPoles": meter_stats["poles"], "meterSpaces": meter_stats["spaces"],
         "sensorSpaces": sensor_stats["spaces"],
     }
@@ -543,12 +609,12 @@ def main():
         "dropped": [
             {"name": "咪錶測試／即將投入服務車位", "source": "運輸署 咪錶泊車位分佈", "reason": f"PoleId > 90000 屬內部測試或未投入服務：{meter_stats['skippedTestPoles']} 支柱 / {meter_stats['skippedTestSpaces']} 個車位已剔除"},
             {"name": "OSM 無名、無資料停車場", "source": "OpenStreetMap", "reason": f"無名稱亦無車位／收費／類型等標籤，避免地圖充斥無法辨認嘅點：{osm_stats['unnamedPlain']} 個"},
-            {"name": "OSM 私用／受限停車場", "source": "OpenStreetMap", "reason": f"access=private/no/delivery/permit 或 motor_vehicle=no：{osm_stats['restricted']} 個"},
+            {"name": "OSM 私用／受限停車場", "source": "OpenStreetMap", "reason": f"access=private/no/delivery/permit 或 motor_vehicle=no：{osm_stats['restricted']} 個（具名住宅／商廈／月租私人場 {osm_stats['privateKept']} 個已收入並標示「私人／月租」；其餘無名或屬巴士廠／車房／卸貨區／職員專用等非泊車設施 {osm_stats['restricted'] - osm_stats['privateKept']} 個剔除）"},
             {"name": "OSM 與官方重複", "source": "OpenStreetMap", "reason": f"與官方停車場 80 米內：{osm_stats['nearOfficial']} 個；OSM 自身重複：{osm_stats['selfDup']} 個"},
         ] + ([{"name": ", ".join(gpa_unmatched), "source": "政府產業署", "reason": "找不到對應座標，未加入"}] if gpa_unmatched else []),
         "notes": [
             "官方停車場＝運輸署／東九龍一站式 API 591 個（基本資料＋即時空位）＋政府產業署 19 個（18 個配對後加泊位／收費／高度資料，1 個「新界(沙田)法醫學大樓」用 OSM 建築座標加入）。",
-            "社區停車場＝OpenStreetMap amenity=parking，剔除私用／受限、與官方 80 米內重複、無名又無任何標籤者；未必開放公眾、未必即時、容量未核實。",
+            "社區停車場＝OpenStreetMap amenity=parking（公眾／容許公眾／顧客）＋具名私人／月租停車場（access=private/permit/no/delivery，另標「私人／月租」，通常只限住戶、職員或月租用戶，唔一定對外開放）；剔除巴士廠／車房／卸貨區等非泊車設施、與官方 80 米內重複、無名又無任何標籤者；未必開放公眾、未必即時、容量未核實。",
             "街邊咪錶＝運輸署咪錶泊車位分佈（11,246 支柱 / 20,745 個車位）；車位類型 A＝任何車輛（中型及重型貨車、巴士、電單車、單車除外）、G＝貨車、C＝旅遊巴；LPP＝最長一次可買時段；每 15/30 分鐘 $2 或 $4。",
             "咪錶佔用狀態（V 空／O 佔）由運輸署新咪錶提供，runtime 直接讀取官方 CSV；顯示「最後狀態更新」時間，過舊會標示，唔當即時。",
             "感應車位＝運輸署非咪錶路邊感應器試驗計劃（約 250 個），來源唔支援跨網域讀取（冇 CORS），所以只用建置時快照並在 UI 明示。",

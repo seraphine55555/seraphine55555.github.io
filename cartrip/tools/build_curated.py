@@ -1,0 +1,209 @@
+# -*- coding: utf-8 -*-
+"""車遊香港 — 商場官網泊車資料（curated static）build。
+
+跑法（要在 build_parking.py 之後跑，因為會讀寫 data/carparks.json 同更新 data/meta.json）：
+    C:\\Users\\Administrator\\.dsh\\tools\\playwright-venv\\Scripts\\python.exe tools\\build_curated.py
+
+輸入（tools/_raw/）：
+    fortune_mall_{pid}.html   Fortune Malls 官方交通頁（fortunemalls.com.hk/tc/transportation/{pid}）
+輸出：
+    data/carparks.json   加入 src=curated 商場停車場（另會移除同名、350 米內嘅 OSM 重複場）
+    data/meta.json       counts.curatedKept / curated 段 / 來源
+
+設計：
+  - 只列商場官網公開嘅泊車收費、地址、電話，明確標示「官網資料（建置時）」、冇即時空位。
+  - 官網頁面唔提供開放時間，唔會自己作。
+  - 只做 Fortune Malls 官方有泊車資料嘅 11 個商場；其餘商場官網冇泊車頁，未有加入。
+"""
+import html
+import json
+import math
+import os
+import re
+import sys
+from datetime import datetime, timezone, timedelta
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, ".."))
+RAW = os.path.join(HERE, "_raw")
+DATA = os.path.join(ROOT, "data")
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+# pid 對應 Fortune Malls 官方交通頁；n＝app 顯示名；mall＝商場名；alias＝舊名／別名；kw＝搜尋關鍵字
+MALLS = [
+    {"pid": 7, "n": "+WOO 嘉湖停車場", "mall": "+WOO 嘉湖", "d": "元朗區",
+     "alias": "嘉湖銀座／置富嘉湖／+WOO嘉湖（Kingswood Ginza／Fortune Kingswood／+WOO Kingswood）",
+     "kw": "嘉湖銀座 置富嘉湖 +WOO嘉湖 Kingswood Ginza Fortune Kingswood 天水圍", "match": ["+WOO", "嘉湖"]},
+    {"pid": 4, "n": "置富第一城停車場", "mall": "置富第一城", "d": "沙田區",
+     "alias": "置富第一城（Fortune City One）", "kw": "置富第一城 Fortune City One 沙田 第一城", "match": ["置富第一城"]},
+    {"pid": 3, "n": "馬鞍山廣場停車場", "mall": "馬鞍山廣場", "d": "沙田區",
+     "alias": "馬鞍山廣場（Ma On Shan Plaza）", "kw": "馬鞍山廣場 Ma On Shan Plaza 馬鞍山 沙田", "match": ["馬鞍山廣場"]},
+    {"pid": 8, "n": "都會駅停車場", "mall": "都會駅", "d": "西貢區",
+     "alias": "都會駅（Metro Town）", "kw": "都會駅 Metro Town 將軍澳 調景嶺", "match": ["都會駅"]},
+    {"pid": 5, "n": "置富都會停車場", "mall": "置富都會", "d": "九龍城區",
+     "alias": "置富都會（Fortune Metropolis）", "kw": "置富都會 Fortune Metropolis 紅磡", "match": ["置富都會"]},
+    {"pid": 12, "n": "麗港城商場停車場", "mall": "麗港城商場", "d": "觀塘區",
+     "alias": "麗港城商場／麗港城（Laguna City）", "kw": "麗港城商場 麗港城 Laguna City 藍田 觀塘", "match": ["麗港城"]},
+    {"pid": 14, "n": "麗城薈停車場", "mall": "麗城薈", "d": "荃灣區",
+     "alias": "麗城薈／麗城花園（Belvedere Square）", "kw": "麗城薈 麗城花園 Belvedere Square 荃灣", "match": ["麗城薈"]},
+    {"pid": 18, "n": "華都大道停車場", "mall": "華都大道", "d": "屯門區",
+     "alias": "華都大道／華都花園（Waldorf Avenue）", "kw": "華都大道 華都花園 Waldorf Avenue 屯門", "match": ["華都大道"]},
+    {"pid": 19, "n": "映灣薈停車場", "mall": "映灣薈", "d": "離島區",
+     "alias": "映灣薈／映灣園（Caribbean Square）", "kw": "映灣薈 映灣園 Caribbean Square 東涌 離島", "match": ["映灣薈"]},
+    {"pid": 11, "n": "銀禧薈停車場", "mall": "銀禧薈", "d": "沙田區",
+     "alias": "銀禧薈／銀禧花園（Jubilee Square）", "kw": "銀禧薈 銀禧花園 Jubilee Square 火炭 沙田", "match": ["銀禧薈"]},
+    {"pid": 16, "n": "荃薈停車場", "mall": "荃薈", "d": "荃灣區",
+     "alias": "荃薈（Tsuen Wan）", "kw": "荃薈 荃灣", "match": ["荃薈"]},
+]
+
+SKIP_NAMES = {"微信官方帳號"}
+
+
+def read_text(fn):
+    b = open(os.path.join(RAW, fn), "rb").read()
+    for enc in ("utf-8-sig", "utf-8", "big5hkscs", "cp950"):
+        try:
+            return b.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    raise RuntimeError("cannot decode " + fn)
+
+
+def text_lines(h):
+    h = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", h)
+    h = re.sub(r"(?i)<br\s*/?>", "\n", h)
+    h = re.sub(r"(?i)</(p|div|li|tr|h\d)>", "\n", h)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", h))
+    lines = []
+    for x in t.split("\n"):
+        x = re.sub(r"[ \t\u00a0]+", " ", x).replace("\ufeff", "").strip()
+        if x:
+            lines.append(x)
+    return lines
+
+
+def parse_page(pid):
+    h = read_text(f"fortune_mall_{pid}.html")
+    m = re.search(r"!2d(-?\d+\.\d+)!3d(-?\d+\.\d+)", h)
+    if not m:
+        raise AssertionError(f"pid {pid}: 找不到 Google Maps 座標")
+    lon, lat = float(m.group(1)), float(m.group(2))
+    lines = text_lines(h)
+    k = next((i for i, x in enumerate(lines) if "泊車資訊" in x), None)
+    if k is None:
+        raise AssertionError(f"pid {pid}: 找不到泊車資訊")
+    seg = lines[k:k + 40]
+    end = next((i for i, x in enumerate(seg) if x.startswith("微信官方帳號")), len(seg))
+    seg = seg[:end]
+    addr = next((re.sub(r"^地址\s*[：:]\s*", "", x) for x in seg if x.startswith("地址")), "")
+    phone = next((re.sub(r"^電話\s*[：:]\s*", "", x) for x in seg if x.startswith("電話")), "")
+    fees = []
+    for x in seg[1:]:
+        if x.startswith("地址") or x.startswith("電話"):
+            continue
+        if re.match(r"^[-—–]+$", x):
+            continue
+        if x in SKIP_NAMES:
+            continue
+        x = re.sub(r"\s+", " ", x).strip()
+        if x:
+            fees.append(x)
+    if not (addr and phone and fees):
+        raise AssertionError(f"pid {pid}: 泊車資料不完整 addr={addr!r} phone={phone!r} fees={fees!r}")
+    return {"lat": round(lat, 6), "lon": round(lon, 6), "addr": addr, "phone": phone, "fees": fees}
+
+
+def hav(a, b, c, d):
+    R = 6371000.0
+    r = math.pi / 180.0
+    p1, p2 = a * r, c * r
+    dp, dl = (c - a) * r, (d - b) * r
+    x = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * R * math.asin(min(1.0, math.sqrt(x)))
+
+
+def main():
+    cps_path = os.path.join(DATA, "carparks.json")
+    cps = json.load(open(cps_path, encoding="utf-8"))
+    assert not any(c.get("src") == "curated" for c in cps), "carparks.json 已有 curated，請先重跑 build_parking.py"
+    built = datetime.now(timezone(timedelta(hours=8)))
+    today = built.strftime("%Y-%m-%d")
+    curated = []
+    replaced = []
+    for mall in MALLS:
+        parsed = parse_page(mall["pid"])
+        # 取代同名／同商場、350 米內嘅 OSM 重複（例如麗港城商場停車場 OSM 點）
+        rem = []
+        keep = []
+        for c in cps:
+            nm = (c.get("n") or "") + " " + (c.get("ne") or "")
+            close = c.get("la") is not None and hav(parsed["lat"], parsed["lon"], float(c["la"]), float(c["ln"])) <= 350
+            if c.get("src") in ("official", "osm") and close and any(tok.lower() in nm.lower() for tok in mall["match"]):
+                rem.append(c.get("n"))
+                replaced.append({"name": c.get("n") or "", "src": c.get("src"), "id": c.get("id")})
+            else:
+                keep.append(c)
+        cps = keep
+        if rem:
+            print(f"  取代重複：{mall['n']} ← 移除 {rem}")
+        obj = {
+            "id": f"curated|fortune_{mall['pid']}", "src": "curated", "mc": "fortune",
+            "n": mall["n"], "mall": mall["mall"], "alias": mall["alias"], "kw": mall["kw"],
+            "a": parsed["addr"], "la": parsed["lat"], "ln": parsed["lon"], "d": mall["d"],
+            "fees": parsed["fees"], "ph": parsed["phone"],
+            "web": f"https://www.fortunemalls.com.hk/tc/transportation/{mall['pid']}",
+            "checkedAt": today,
+        }
+        curated.append(obj)
+    cps.extend(curated)
+    assert len({c["id"] for c in cps}) == len(cps), "duplicate carpark ids"
+    for c in [x for x in cps if x.get("src") == "curated"]:
+        assert 22.10 <= c["la"] <= 22.60 and 113.75 <= c["ln"] <= 114.50, ("curated out of HK", c.get("n"))
+    with open(cps_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(cps, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"  wrote carparks.json: {os.path.getsize(cps_path):,} bytes ({len(cps)} carparks, {len(curated)} curated)")
+
+    meta_path = os.path.join(DATA, "meta.json")
+    meta = json.load(open(meta_path, encoding="utf-8"))
+    parking = meta.setdefault("parking", {})
+    counts = parking.setdefault("counts", {})
+    counts["curatedKept"] = len(curated)
+    counts["carparksTotal"] = len(cps)
+    counts["osmKept"] = sum(1 for c in cps if c.get("src") == "osm")
+    counts["osmPrivateKept"] = sum(1 for c in cps if c.get("src") == "osm" and c.get("priv"))
+    counts["osmPublicKept"] = sum(1 for c in cps if c.get("src") == "osm" and not c.get("priv"))
+    parking["curated"] = {
+        "builtAt": built.isoformat(timespec="seconds"),
+        "checkedAt": today,
+        "count": len(curated),
+        "source": "Fortune Malls 官方交通頁（fortunemalls.com.hk/tc/transportation）",
+        "malls": [{"id": c["id"], "name": c["n"], "mall": c["mall"], "web": c["web"]} for c in curated],
+        "replaced": replaced,
+        "notes": [
+            "商場官網泊車資料：只係建置時靜態收費、地址、電話；冇即時空位；官網頁未提供開放時間，唔會自行補上。",
+            "只收 Fortune Malls 官方有泊車資料頁嘅 11 個商場；其他商場（包括官網冇泊車頁嘅 Fortune Malls 商場）未有加入。",
+            "收費以商場最新公布為準；商場官網版權屬置富產業信託，呢度只摘錄事實資料。",
+            "商場停車場通常只限顧客／消費優惠；私人屋苑月租場通常只限住戶，唔保證對外開放。",
+        ],
+    }
+    notes = parking.setdefault("notes", [])
+    curated_note = "商場官網泊車資料＝Fortune Malls 官方交通頁 11 個商場（包括 +WOO 嘉湖／嘉湖銀座、置富第一城、馬鞍山廣場、都會駅、置富都會、麗港城商場、麗城薈、華都大道、映灣薈、銀禧薈、荃薈）；只係建置時靜態收費、地址、電話，冇即時空位；收費以商場最新公布為準。"
+    if curated_note not in notes:
+        notes.append(curated_note)
+    have_src = {x["id"] for x in meta.get("sources", [])}
+    src = {
+        "id": "fortune-malls-parking", "name": "Fortune Malls 官方交通頁（商場泊車收費／地址／電話）",
+        "url": "https://www.fortunemalls.com.hk/tc/transportation", "licence": "商場官網公開資料（建置時摘錄事實；版權屬置富產業信託）",
+    }
+    if src["id"] not in have_src:
+        meta.setdefault("sources", []).append(src)
+    with open(meta_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"  wrote meta.json: curated={len(curated)} carparksTotal={len(cps)}")
+    for c in curated:
+        print(f"  - {c['n']} | {c['a']} | {c['ph']} | {len(c['fees'])} fee lines")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

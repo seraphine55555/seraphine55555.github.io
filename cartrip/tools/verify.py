@@ -338,10 +338,16 @@ def parking_data_checks():
     src = {}
     for c in cps:
         src[c["src"]] = src.get(c["src"], 0) + 1
-    ok("carparks total 1386 (official 591 + gpa 1 + osm 794)", len(cps) == 1386 and src == {"official": 591, "gpa": 1, "osm": 794}, str(src))
+    ok("carparks total 1415 (official 591 + gpa 1 + osm 812 [793 public + 19 private] + curated 11 [1 replaced OSM dup])",
+       len(cps) == 1415 and src == {"official": 591, "gpa": 1, "osm": 812, "curated": 11}, str(src))
     official = [c for c in cps if c["src"] == "official"]
     osm = [c for c in cps if c["src"] == "osm"]
-    ok("parking counts match meta", counts.get("carparksTotal") == len(cps) and counts.get("osmKept") == len(osm)
+    osm_private = [c for c in osm if c.get("priv")]
+    osm_public = [c for c in osm if not c.get("priv")]
+    curated = [c for c in cps if c["src"] == "curated"]
+    ok("parking counts match meta", counts.get("carparksTotal") == len(cps) and counts.get("osmKept") == len(osm) == 812
+       and counts.get("osmPrivateKept") == len(osm_private) == 19 and counts.get("osmPublicKept") == len(osm_public) == 793
+       and counts.get("curatedKept") == len(curated) == 11
        and counts.get("meterPoles") == len(meters["poles"]) and counts.get("meterSpaces") == sum(len(p[5]) for p in meters["poles"])
        and counts.get("sensorSpaces") == len(sensors), str(counts))
     ok("carparks ids unique", len({c["id"] for c in cps}) == len(cps))
@@ -351,12 +357,37 @@ def parking_data_checks():
     ok("19 GPA carparks merged (18 matched + 1 added)", sum(1 for c in cps if c.get("gpa")) == 19 and not pk.get("gpaUnmatched"))
     open_n = sum(1 for c in official if c.get("st") == "OPEN")
     ok("no misleading CLOSED on TD parks; >=300 OPEN", all(c.get("st") in ("OPEN", None) for c in official) and open_n >= 300, f"open={open_n}")
-    ok("OSM carparks kept = 794, all osm| ids", len(osm) == 794 and all(c["id"].startswith("osm|") for c in osm))
+    ok("OSM carparks kept = 812 (793 public + 19 private), all osm| ids", len(osm) == 812 and all(c["id"].startswith("osm|") for c in osm))
+    ok("private OSM carparks flagged & restricted access only",
+       len(osm_private) == 19 and all(c.get("acc") in ("private", "no", "permit", "delivery") for c in osm_private)
+       and not any(t in (c.get("n") or "") for c in osm_private for t in ("車廠", "車房", "巴士", "卸貨", "警署", "職員", "高爾夫")),
+       str([c.get("n") for c in osm_private]))
     st = pk.get("osmStats", {})
-    ok("OSM stats reconcile to 3483 raw candidates", sum(st.get(k, 0) for k in ("keptNamed", "keptUnnamed", "restricted", "nearOfficial", "selfDup", "unnamedPlain", "outside")) == 3483
-       and st.get("keptNamed", 0) + st.get("keptUnnamed", 0) == len(osm), str(st))
-    ok("parking sources list DPO/GPA/TD metres/TD sensors", {"dpo-carpark", "gpa-carparks", "td-meters", "td-sensors"} <= {x["id"] for x in meta.get("sources", [])})
-    ok("meta has >=5 honest parking notes + >=4 dropped records", len(pk.get("notes", [])) >= 5 and len(pk.get("dropped", [])) >= 4, f"notes={len(pk.get('notes', []))} dropped={len(pk.get('dropped', []))}")
+    replaced = pk.get("curated", {}).get("replaced", [])
+    ok("OSM stats reconcile to 3483 raw candidates (1 OSM replaced by curated mall entry)",
+       sum(st.get(k, 0) for k in ("keptNamed", "keptUnnamed", "restricted", "nearOfficial", "selfDup", "unnamedPlain", "outside")) == 3483
+       and st.get("keptNamed", 0) + st.get("keptUnnamed", 0) == len(osm_public) + len(replaced)
+       and st.get("privateKept") == len(osm_private) and len(replaced) == 1, str(st))
+    ok("parking sources list DPO/GPA/TD metres/TD sensors/Fortune Malls", {"dpo-carpark", "gpa-carparks", "td-meters", "td-sensors", "fortune-malls-parking"} <= {x["id"] for x in meta.get("sources", [])})
+    ok("meta has >=5 honest parking notes + >=4 dropped records + curated block", len(pk.get("notes", [])) >= 5 and len(pk.get("dropped", [])) >= 4 and pk.get("curated", {}).get("count") == 11, f"notes={len(pk.get('notes', []))} dropped={len(pk.get('dropped', []))}")
+
+    # --- curated mall carparks (Fortune Malls 官網資料) ---
+    woo = next((c for c in curated if "嘉湖" in c["n"]), None)
+    ok("curated +WOO 嘉湖 carpark exists with old-name aliases (嘉湖銀座／置富嘉湖)",
+       bool(woo) and all(k in (woo.get("alias", "") + " " + woo.get("kw", "")) for k in ("嘉湖銀座", "置富嘉湖"))
+       and hav(woo["la"], woo["ln"], 22.4576, 114.0038) <= 120, str(woo and (woo["n"], woo["la"], woo["ln"])))
+    ok("curated +WOO fees/address/phone match official page",
+       bool(woo) and all(k in " ".join(woo["fees"]) for k in ("HK$19", "HK$22", "HK$135", "HK$165"))
+       and "天恩路12-18號" in woo["a"] and woo["ph"] == "6796 1408" and woo["web"].endswith("/transportation/7")
+       and woo.get("checkedAt"), str(woo and (woo["fees"], woo["a"], woo["ph"])))
+    ok("curated 11 malls complete, distinct districts & no leftover duplicate OSM 麗港城",
+       len(curated) == 11 and all(c.get("n") and c.get("a") and c.get("ph") and c.get("fees") and c.get("web") and c.get("alias") for c in curated)
+       and len({c["id"] for c in curated}) == 11
+       and not any(c["src"] == "osm" and "麗港城商場" in (c.get("n") or "") for c in cps)
+       and sorted(c["d"] for c in curated) == sorted(["元朗區", "沙田區", "沙田區", "西貢區", "九龍城區", "觀塘區", "荃灣區", "屯門區", "離島區", "沙田區", "荃灣區"]),
+       str([(c["n"], c["d"]) for c in curated]))
+    ok("curated mall names are public customer car parks with no live-claim",
+       all("即時" not in " ".join(c["fees"]) for c in curated) and any("收費以商場最新公布為準" in n for n in pk.get("notes", [])))
 
     # --- meters ---
     ms = meters
@@ -407,6 +438,18 @@ def parking_data_checks():
         ok("DPO info rows 591 == official carparks (same park_Id set)", len(dpo) == 591 and {str(r["park_Id"]) for r in dpo} == {c["pid"] for c in official})
         gpa = json.loads(open(os.path.join(RAW, "gpa_carparks_tc.json"), encoding="utf-8-sig").read(), strict=False)
         ok(f"GPA raw rows ({len(gpa)}) all accounted for (18 merged + 1 added)", len(gpa) == 19)
+        flat = lambda s: re.sub(r"\s+", "", s)
+        cur_bad = []
+        for c in curated:
+            pid = c["web"].rsplit("/", 1)[-1]
+            p = os.path.join(RAW, f"fortune_mall_{pid}.html")
+            if not os.path.isfile(p):
+                cur_bad.append((c["n"], "raw missing"))
+                continue
+            plain = flat(re.sub(r"<[^>]+>", " ", open(p, encoding="utf-8").read()))
+            if flat(c["a"]) not in plain or c["ph"].replace(" ", "") not in plain or not all(flat(f) in plain for f in c["fees"]):
+                cur_bad.append((c["n"], "raw mismatch"))
+        ok("curated Fortune pages raw: every address/phone/fee line matches saved official HTML", not cur_bad, str(cur_bad))
         hdr, data = read_csv_table("td_parkingspaces.csv", "PoleId")
         C = {n: i for i, n in enumerate(hdr)}
         real = [r for r in data if not (r[C["PoleId"]].strip().isdigit() and int(r[C["PoleId"]]) > 90000)]
@@ -1077,6 +1120,11 @@ def browser_checks(spots, url, headed=False):
 
     # --- parking mode (mobile) ---
     section("4. PARKING MODE — mobile 390x844")
+    pk_cps = load_json("data/carparks.json")
+    exp_cp_total = len(pk_cps)
+    exp_private = sum(1 for c in pk_cps if c.get("priv"))
+    exp_curated = sum(1 for c in pk_cps if c.get("src") == "curated")
+    exp_total = exp_cp_total + 1308 + 145
     exp_live_cp, exp_live_err = carparks_live_positive_expected()
     exp_live_meter, exp_live_meter_err = meter_live_group_expected()
     ctxp = new_ctx(geolocation={"latitude": 22.2975, "longitude": 114.1722, "accuracy": 20}, permissions=["geolocation"])
@@ -1089,12 +1137,12 @@ def browser_checks(spots, url, headed=False):
     wait_park_ready(pp)
     time.sleep(1.0)
     ctp = pp.locator("#countText").inner_text()
-    ok("parking: loads 2,839 map items (1,386 car parks + 1,308 meter zones + 145 sensors); list capped at 60",
-       "2839" in ctp and pp.locator(".card").count() == 60 and pp.locator(".list-note").count() == 1, ctp)
+    ok(f"parking: loads {exp_total:,} map items ({exp_cp_total:,} car parks + 1,308 meter zones + 145 sensors); list capped at 60",
+       str(exp_total) in ctp and pp.locator(".card").count() == 60 and pp.locator(".list-note").count() == 1, ctp)
     ok("parking: mode tab active; park chips show 停車場/街邊咪錶/感應車位 + grouped counts",
        pp.locator(".mode-btn.active").get_attribute("data-mode") == "park"
        and all(x in pp.locator("#catChips").inner_text() for x in ("停車場", "街邊咪錶", "感應車位"))
-       and pp.evaluate("window.__cartrip.park.counts.meter === 1308 && window.__cartrip.park.counts.all === 2839"))
+       and pp.evaluate(f"window.__cartrip.park.counts.meter === 1308 && window.__cartrip.park.counts.all === {exp_total}"))
     ok("parking: 4 mode tabs + 4 park chips fit one row (390px)",
        pp.evaluate("(() => { const m = document.querySelector('.mode-switch'); const c = document.getElementById('catChips'); return c.scrollWidth <= c.clientWidth + 1 && m.scrollWidth <= m.clientWidth + 1; })()"),
        str(pp.evaluate("(() => { const m = document.querySelector('.mode-switch'); const c = document.getElementById('catChips'); return [m.scrollWidth, m.clientWidth, c.scrollWidth, c.clientWidth]; })()")))
@@ -1146,15 +1194,97 @@ def browser_checks(spots, url, headed=False):
        and "87 支樁／168 格" in pp.locator("#detail").inner_text(), pp.locator("#detailTitle").inner_text())
     pp.locator(".detail-close").click()
     pp.locator("#searchClear").click()
-    pp.wait_for_function("document.getElementById('countText').textContent.includes('2839')", timeout=8000)
+    pp.wait_for_function(f"document.getElementById('countText').textContent.includes('{exp_total}')", timeout=8000)
     time.sleep(0.4)
     ok("search clear restores parking mode full list", pp.locator(".card").count() == 60, pp.locator("#countText").inner_text())
+    ok("parking: counts include curated mall carparks + private OSM carparks",
+       pp.evaluate(f"window.__cartrip.park.counts.carpark === {exp_cp_total} && window.__cartrip.park.counts.all === {exp_total}"))
+
+    # curated mall carpark: old mall name search → official-website entry (static, no live)
+    pp.fill("#searchInput", "嘉湖銀座")
+    time.sleep(0.6)
+    ok("search (parking): old mall name 嘉湖銀座 finds curated +WOO 嘉湖停車場",
+       pp.locator(".card").count() == 1 and "+WOO" in pp.locator(".card .card-name").inner_text()
+       and "官網資料" in pp.locator(".card .tag").inner_text(), pp.locator("#spotList").inner_text()[:90].replace("\n", " | "))
+    pp.locator(".card").first.click()
+    pp.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    curd = pp.locator("#detail").inner_text()
+    cur_live = pp.locator("#parkLiveBox").inner_text()
+    ok("parking curated detail: 商場官網資料 badge, old-name alias, official fees/address/phone/web/date",
+       all(k in curd for k in ("+WOO 嘉湖停車場", "商場官網資料", "別名／舊稱", "嘉湖銀座", "泊車收費", "HK$19", "HK$22", "HK$135", "HK$165",
+                               "天恩路12-18號", "6796 1408", "官方泊車資訊", "資料日期"))
+       and pp.locator("#detail .info-v a[href^='tel:']").count() >= 1
+       and pp.locator("#detail .info-v a[href*='fortunemalls.com.hk/tc/transportation/7']").count() == 1,
+       curd[:110].replace("\n", " | "))
+    ok("parking curated detail: honest non-live message (no fake vacancy)",
+       "非即時" in cur_live and "冇實時空位" in cur_live and "網上搵到" not in cur_live, cur_live.replace("\n", " | ")[:110])
+    cur_nav = pp.locator('#detail .nav-btn[data-nav-kind="park"]').first
+    ok("parking curated detail: 帶我去 carries mall coordinates",
+       cur_nav.count() == 1 and abs(float(cur_nav.get_attribute("data-nav-lat")) - 22.457276) < 1e-4
+       and abs(float(cur_nav.get_attribute("data-nav-lng")) - 114.003354) < 1e-4)
+    pp.screenshot(path=os.path.join(SHOTS, "mobile-parking-curated.png"))
+    pp.locator(".detail-close").click()
+    pp.wait_for_selector("#detail", state="hidden")
+    pp.locator("#searchClear").click()
+    pp.wait_for_function(f"document.getElementById('countText').textContent.includes('{exp_total}')", timeout=8000)
+    time.sleep(0.4)
+
+    # private OSM carpark (estate / monthly): present but clearly restricted, never counted live
+    pp.fill("#searchInput", "太古城第六期")
+    time.sleep(0.6)
+    ok("search (parking): private OSM estate carpark 太古城第六期 is findable and marked 私人／月租",
+       pp.locator(".card").count() == 1 and "私人／月租" in pp.locator(".card .tag").inner_text()
+       and "私人／月租" in pp.locator(".card .card-sub").inner_text(), pp.locator("#spotList").inner_text()[:90].replace("\n", " | "))
+    pp.locator(".card").first.click()
+    pp.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    privd = pp.locator("#detail").inner_text()
+    priv_live = pp.locator("#parkLiveBox").inner_text()
+    ok("parking private OSM detail: 私人／受限 badge, access restriction row, honest warning",
+       all(k in privd for k in ("私人／受限", "社區資料（OSM）", "使用限制", "只限住戶或職員", "通常只限住戶")) and "未經 GPS" not in privd,
+       privd[:110].replace("\n", " | "))
+    ok("parking private OSM detail: non-live '私人／受限停車場（未必對外開放）' block",
+       "私人／受限停車場" in priv_live and "未必對外開放" in priv_live and "冇即時空位" in priv_live, priv_live.replace("\n", " | ")[:110])
+    pp.locator(".detail-close").click()
+    pp.wait_for_selector("#detail", state="hidden")
+    pp.locator("#searchClear").click()
+    pp.wait_for_function(f"document.getElementById('countText').textContent.includes('{exp_total}')", timeout=8000)
+    time.sleep(0.4)
+
+    # zero-result parking search → one-tap external map search fallback
+    pp.fill("#searchInput", "zzz不存在停車場")
+    time.sleep(0.5)
+    pp.evaluate("window.__extUrls = []; window.open = function (u) { window.__extUrls.push(u); return { opener: null }; }; 'stubset'")
+    ok("search (parking): zero results offers Google／高德 external search fallback",
+       pp.locator(".search-empty").count() == 1 and pp.locator("[data-ext-search='google']").count() == 1
+       and pp.locator("[data-ext-search='amap']").count() == 1 and "未必收錄" in pp.locator(".search-empty").inner_text(),
+       pp.locator(".search-empty").inner_text()[:120].replace("\n", " | "))
+    pp.locator("[data-ext-search='google']").click()
+    time.sleep(0.3)
+    pp.locator("[data-ext-search='amap']").click()
+    time.sleep(0.3)
+    ext_urls = pp.evaluate("window.__extUrls || []")
+    gurl = next((u for u in ext_urls if "google.com/maps/search" in u), "")
+    aurl = next((u for u in ext_urls if "uri.amap.com/search" in u), "")
+    gq = urllib.parse.parse_qs(urllib.parse.urlsplit(gurl).query).get("query", [""])[0] if gurl else ""
+    aq = urllib.parse.parse_qs(urllib.parse.urlsplit(aurl).query) if aurl else {}
+    ok("search fallback: Google Maps query carries the keyword + 停車場",
+       "zzz不存在停車場" in gq and "停車場" in gq, gurl[:130])
+    ok("search fallback: Amap URI search carries keyword, HK city 810000, view=map, callnative=1, src=cartrip-hk",
+       aq.get("keyword", [""])[0] == "zzz不存在停車場 停車場" and aq.get("city", [""])[0] == "810000"
+       and aq.get("view", [""])[0] == "map" and aq.get("callnative", [""])[0] == "1" and aq.get("src", [""])[0] == "cartrip-hk",
+       aurl[:160])
+    pp.screenshot(path=os.path.join(SHOTS, "mobile-parking-search-ext.png"))
+    pp.locator("#searchClear").click()
+    pp.wait_for_function(f"document.getElementById('countText').textContent.includes('{exp_total}')", timeout=8000)
+    time.sleep(0.4)
 
     # carpark detail (prefer an official DPO car park)
     pp.locator(".chip[data-cat='carpark']").click()
-    pp.wait_for_function("document.getElementById('countText').textContent.includes('1386')", timeout=8000)
+    pp.wait_for_function(f"document.getElementById('countText').textContent.includes('{exp_cp_total}')", timeout=8000)
     time.sleep(0.7)
-    ok("parking: 停車場 chip -> 1,386 car parks", "1386" in pp.locator("#countText").inner_text())
+    ok(f"parking: 停車場 chip -> {exp_cp_total:,} car parks", str(exp_cp_total) in pp.locator("#countText").inner_text())
     offcard = pp.locator(".card[data-park^='carpark|dpo']").first
     official_found = offcard.count() > 0
     if not official_found:
@@ -1195,7 +1325,7 @@ def browser_checks(spots, url, headed=False):
     lc_n = int(m_live.group(1)) if m_live else -1
     tags_pos = pp.evaluate("Array.from(document.querySelectorAll('#spotList .card .tag')).every(t => t.classList.contains('pos'))")
     ok("parking: 即時有位 + 停車場 -> live-vacancy car parks only (all cards green)",
-       0 < lc_n < 1386 and tags_pos, f"count={lc_n} allPos={tags_pos}")
+       0 < lc_n < exp_cp_total and tags_pos, f"count={lc_n} allPos={tags_pos}")
     if exp_live_cp is not None:
         ok("parking: live-vacancy car park count matches DPO API (±15)", abs(lc_n - exp_live_cp) <= 15, f"ui={lc_n} api={exp_live_cp}")
     else:
@@ -1210,7 +1340,7 @@ def browser_checks(spots, url, headed=False):
     la_n = int(m_live.group(1)) if m_live else -1
     exp_live_all = (exp_live_cp or 0) + (exp_live_meter or 0)
     ok("parking: live filter across all types = live car parks + vacant meter zones (~1.3k)",
-       0 < la_n <= 1386 + 826 and (exp_live_cp is None or abs(la_n - exp_live_all) <= 30),
+       0 < la_n <= exp_cp_total + 826 and (exp_live_cp is None or abs(la_n - exp_live_all) <= 30),
        f"count={la_n} expected≈{exp_live_all} (cp={exp_live_cp}, meterZones={exp_live_meter})")
     ok("parking: live-vacant meter zones plausible (600..1100; snapshot was 826)",
        exp_live_meter is None or 600 <= exp_live_meter <= 1100, f"live zones={exp_live_meter}" + (f" err={exp_live_meter_err}" if exp_live_meter is None else ""))
@@ -1622,7 +1752,7 @@ def browser_checks(spots, url, headed=False):
     time.sleep(1.0)
     ctrl = p4.evaluate("!!navigator.serviceWorker.controller")
     ok("service worker registered & controlling", ctrl)
-    cached = p4.evaluate("caches.open('cartrip-v0.4.1-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
+    cached = p4.evaluate("caches.open('cartrip-v0.4.2-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
     ok("core cache precached spots + parking + country park + trails data", cached)
     ctx4.set_offline(True)
     p4.reload(wait_until="domcontentloaded", timeout=30000)
@@ -1646,15 +1776,15 @@ def browser_checks(spots, url, headed=False):
     wait_park_ready(p4)
     time.sleep(0.9)
     oct4 = p4.locator("#countText").inner_text()
-    ok("offline parking: 2,839 grouped items load from cache; live marked unavailable",
-       "2839" in oct4 and "即時攞唔到" in oct4, oct4)
+    ok(f"offline parking: {exp_total:,} grouped items load from cache; live marked unavailable",
+       str(exp_total) in oct4 and "即時攞唔到" in oct4, oct4)
     p4.locator(".chip[data-cat='meter']").click()
     p4.wait_for_function("document.getElementById('countText').textContent.includes('1308')", timeout=8000)
     time.sleep(0.4)
     ok("offline parking: 1,308 meter zones from cache; live honestly unavailable",
        p4.evaluate("window.__cartrip.parkLayer.getLayers().length") == 1308, p4.locator("#countText").inner_text())
     p4.locator(".chip[data-cat='carpark']").click()
-    p4.wait_for_function("document.getElementById('countText').textContent.includes('1386')", timeout=8000)
+    p4.wait_for_function(f"document.getElementById('countText').textContent.includes('{exp_cp_total}')", timeout=8000)
     time.sleep(0.6)
     p4.locator(".card").first.click()
     p4.wait_for_selector("#detail:not([hidden])")
@@ -1754,12 +1884,12 @@ def browser_checks(spots, url, headed=False):
     p5.locator(".mode-btn[data-mode='park']").click()
     wait_park_ready(p5)
     time.sleep(1.0)
-    ok("desktop parking: right panel intact & 2,839 grouped items load",
-       "2839" in p5.locator("#countText").inner_text() and p5.locator("#sheet").bounding_box()["x"] > 840,
+    ok(f"desktop parking: right panel intact & {exp_total:,} grouped items load",
+       str(exp_total) in p5.locator("#countText").inner_text() and p5.locator("#sheet").bounding_box()["x"] > 840,
        p5.locator("#countText").inner_text())
     p5.screenshot(path=os.path.join(SHOTS, "desktop-parking.png"))
     p5.locator(".chip[data-cat='carpark']").click()
-    p5.wait_for_function("document.getElementById('countText').textContent.includes('1386')", timeout=8000)
+    p5.wait_for_function(f"document.getElementById('countText').textContent.includes('{exp_cp_total}')", timeout=8000)
     time.sleep(0.6)
     offd = p5.locator(".card[data-park^='carpark|dpo']").first
     if offd.count() == 0:
