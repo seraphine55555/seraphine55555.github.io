@@ -1,6 +1,6 @@
 {
  "checkedAt": "2026-12-27",
- "note": "v0.4.8 用戶人手收集 4 場（黃金海岸商場／H Zentre／iSQUARE／Fashion Walk）；用戶報稱來源為官網、可公開；獨立來源分類 mc=user，UI 標「人手收集」，唔當官網資料。",
+ "note": "v0.4.8/v0.4.9 用戶人手收集 7 場（黃金海岸／H Zentre／iSQUARE／Fashion Walk／花都廣場／新都廣場（上水）／碧湖商場）；用戶報稱來源官網、可公開；獨立 mc=user，UI 標「人手收集」，唔當官網資料。",
  "malls": [
   {
    "id": "index|hkfp_gold-coast-piazza",
@@ -122,6 +122,90 @@
    "collectedBy": "用戶",
    "collectedAt": "2026-12-27",
    "oh": "24 小時（地下賓客服務台 10:00–22:00；B2 繳費處 07:00–02:00）"
+  },
+  {
+   "id": "index|hkfp_flora-plaza",
+   "n": "花都廣場",
+   "mall": "花都廣場",
+   "alias": "HK泊車優惠索引（收費未經官網核實）",
+   "kw": "花都廣場 北區 商場 泊車 停車場 人手收集 用戶提供",
+   "la": 22.485417,
+   "ln": 114.141454,
+   "d": "北區",
+   "a": "新界粉嶺百和路 88 號",
+   "ph": "",
+   "fees": [
+    "平日：HK$20／小時",
+    "週六、日及公眾假期：HK$22／小時",
+    "日泊（週一至五 08:00–18:00）：HK$90",
+    "夜泊（20:00–08:00，週一至五；公眾假期除外）：HK$75"
+   ],
+   "offers": [],
+   "oh": "",
+   "notes": "人手收集（用戶提供；來源：官網 floraplaza.com.hk 泊車頁）。官網未列出消費免泊條款；日泊／夜泊僅適用星期一至五（公眾假期除外），假日不適用。開放時間官網未列明；非即時，以現場為準。",
+   "web": "https://www.floraplaza.com.hk/html/tc/parking",
+   "hkfp": "https://hkfreeparking.com/parking/flora-plaza",
+   "checkedAt": "2026-12-27",
+   "mc": "user",
+   "userSource": "官網",
+   "collectedBy": "用戶",
+   "collectedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_metropole-plaza",
+   "n": "新都廣場（上水）",
+   "mall": "新都廣場（上水）",
+   "alias": "上水新都廣場 Metropolis Plaza",
+   "kw": "新都廣場（上水） 北區 商場 泊車 停車場 人手收集 用戶提供",
+   "la": 22.5021031,
+   "ln": 114.129223,
+   "d": "北區",
+   "a": "上水龍運街 8 號",
+   "ph": "",
+   "fees": [
+    "週一至五（公眾假期除外）：HK$24／小時",
+    "週六、日及公眾假期：HK$27／小時"
+   ],
+   "offers": [
+    "所有泊車優惠只限 The Point 會員；消費滿指定金額／積分換領免費泊車，每日上限 5 小時（官網）"
+   ],
+   "oh": "",
+   "notes": "人手收集（用戶提供；來源：官網 metropolisplaza.shkp.com）。非會員無法享用消費免泊；優惠細則以 The Point 平台為準。已修正為上水新都廣場（Metropolis Plaza），唔係沙田新都廣場／Metropole Square；官網未列日泊／夜泊及開放時間；非即時，以現場為準。",
+   "web": "https://metropolisplaza.shkp.com/",
+   "hkfp": "https://hkfreeparking.com/parking/metropole-plaza",
+   "checkedAt": "2026-12-27",
+   "mc": "user",
+   "userSource": "官網",
+   "collectedBy": "用戶",
+   "collectedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_avon-mall",
+   "n": "碧湖商場",
+   "mall": "碧湖商場",
+   "alias": "HK泊車優惠索引（收費未經官網核實）",
+   "kw": "碧湖商場 北區 商場 泊車 停車場 人手收集 用戶提供",
+   "la": 22.487761,
+   "ln": 114.142813,
+   "d": "北區",
+   "a": "新界粉嶺一鳴路 15 號",
+   "ph": "",
+   "fees": [
+    "週一至五：HK$18／小時",
+    "週六、日及公眾假期：HK$22／小時"
+   ],
+   "offers": [
+    "消費滿指定金額，可享首 2 小時半價泊車（官網）"
+   ],
+   "oh": "",
+   "notes": "人手收集（用戶提供；來源：官網 avonmall.com.hk）。官網：194 個車位；消費優惠條款較複雜，以商場宣傳物品為準。車高限制 2 米、個別消費門檻及入車時間等第三方線索未經官方核實，未寫入官方欄位；建議現場核實。開放時間官網未列明；非即時，以現場為準。",
+   "web": "https://www.avonmall.com.hk/",
+   "hkfp": "https://hkfreeparking.com/parking/avon-mall",
+   "checkedAt": "2026-12-27",
+   "mc": "user",
+   "userSource": "官網",
+   "collectedBy": "用戶",
+   "collectedAt": "2026-12-27"
   }
  ]
 }

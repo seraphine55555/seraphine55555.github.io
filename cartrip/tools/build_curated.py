@@ -264,6 +264,22 @@ def main():
         assert he.get("management") and he.get("phone"), cid
         o = idx_by_id[cid]
         o["ha"] = {k: he[k] for k in ("centre", "estate", "management", "phone", "source", "url", "checkedAt", "note") if k in he}
+    # v0.4.9：房委會官方區域收費框架（只做參考，唔當個別屋邨實際收費）
+    hf_path = os.path.join(HERE, "curated", "ha_framework.json")
+    hf_doc = json.load(open(hf_path, encoding="utf-8")) if os.path.isfile(hf_path) else {"entries": []}
+    hf_entries = hf_doc.get("entries", [])
+    for hf in hf_entries:
+        cid = hf.get("id")
+        assert cid in idx_by_id, ("HA framework id not in remaining index", cid)
+        fw = hf.get("framework") or {}
+        assert fw.get("region") in ("A", "C"), cid
+        assert fw.get("hourly") and fw.get("day") and fw.get("day24") and hf.get("url"), cid
+        o = idx_by_id[cid]
+        o["haFramework"] = {"n": hf.get("n", ""), "source": hf.get("source", ""), "url": hf.get("url", ""),
+                            "checkedAt": hf.get("checkedAt", ""), "note": hf.get("note", ""),
+                            "framework": fw}
+        if hf.get("promo"):
+            o["haFramework"]["promo"] = hf["promo"]
     curated = fortune + other + upgraded
     assert len({c["id"] for c in curated}) == len(curated), "duplicate curated ids after upgrades"
     print(f"  upgraded from index: {len(upgraded)} | remaining index entries: {len(index_entries)} | community-enriched index: {len(comm_entries)} | third-party-only index: {len(third_index)}")
@@ -302,7 +318,7 @@ def main():
         "upgradedFromIndexV046": sum(1 for u in upgraded if u.get("mc") == "official3"),
         "upgradedFromIndexV047": sum(1 for u in upgraded if u.get("mc") == "official4"),
         "upgradedFromIndexUser": sum(1 for u in upgraded if u.get("mc") == "user"),
-        "source": "Fortune Malls 官方交通頁（11 商場）＋指定商場官方泊車頁（ifc、海港城、又一城、朗豪坊、太古城中心、荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場）＋由官網索引升級嘅 57 場（v0.4.5 10 場；v0.4.6 33 場；v0.4.7 民坊 14 場官網泊車海報：愛定 H.A.N.D.S、山景、利安、李鄭屋、石籬、大窩口、長亨、青衣、雍盛、利東、現崇山、啟業、李鄭屋 1 號、麗閣）＋v0.4.8 用戶人手收集 4 場（黃金海岸商場、H Zentre、iSQUARE 國際廣場、Fashion Walk；標「人手收集」，用戶報稱來源官網）",
+        "source": "Fortune Malls 官方交通頁（11 商場）＋指定商場官方泊車頁（ifc、海港城、又一城、朗豪坊、太古城中心、荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場）＋由官網索引升級嘅 57 場（v0.4.5 10 場；v0.4.6 33 場；v0.4.7 民坊 14 場官網泊車海報）＋v0.4.8／v0.4.9 用戶人手收集 7 場（黃金海岸商場、H Zentre、iSQUARE 國際廣場、Fashion Walk、花都廣場、新都廣場（上水）、碧湖商場；標「人手收集」，用戶報稱來源官網）",
         "malls": [{"id": c["id"], "name": c["n"], "mall": c.get("mall") or "", "web": c.get("web") or "",
                    "mc": c.get("mc") or "", "hkfp": c.get("hkfp") or ""} for c in curated],
         "replaced": replaced,
@@ -334,6 +350,7 @@ def main():
             "remainingIndex": len(index_entries),
             "communityEnriched": len(comm_entries),
             "haContacts": len(ha_entries),
+            "haFramework": len(hf_entries),
             "thirdPartyOnlyIndex": len(third_index),
             "skippedThirdPartyOrCovered": len(index_skipped),
         },
@@ -359,6 +376,14 @@ def main():
             "entries": [he["id"] for he in ha_entries],
             "notes": ["只取房委會開放數據的 carpark_management（管理公司及查詢電話），不當作時租／泊車優惠；詳情以房委會及管理公司公布為準。"],
         },
+        "haFramework": {
+            "checkedAt": hf_doc.get("checkedAt") or "2026-12-27",
+            "count": len(hf_entries),
+            "source": hf_doc.get("source", "房屋委員會轄下停車場收費（2026 年度）"),
+            "url": hf_doc.get("url", ""),
+            "entries": [hf["id"] for hf in hf_entries],
+            "notes": [hf_doc.get("note", "只加官方區域收費框架參考；唔係個別屋邨公布，唔會當作個別場實際收費。")],
+        },
         "skipped": index_skipped,
         "notes": [
             "官網索引只包含場名、官網泊車頁連結、HK泊車優惠比較連結同地圖座標；冇收費、優惠、描述、FAQ 或文章。",
@@ -367,22 +392,26 @@ def main():
             f"官網索引之中有 {len(third_index)} 個（parkhaus.hk 12、parkbin.hk 2、weebly 1、wikipedia 1）只找到第三方停車場資料頁，未找到官方頁；UI 標「第三方索引」及「第三方資料頁（非官方）」，唔會當官方資料。",
             f"另有 {len(comm_entries)} 個官網索引場加咗 OpenStreetMap（ODbL）社群 tag；UI 標「網上民間資料」，顯示 fee／opening_hours／capacity／operator／parking 等原始 tag、OSM 連結及 ODbL 署名；未經官方核實、非即時。",
             f"{len(ha_entries)} 個官網索引場加咗房委會開放數據嘅停車場管理公司／查詢電話（只作聯絡資料，唔當收費／優惠）。",
+            f"{len(hf_entries)} 個房委會場加咗官方 2026 收費框架區域參考（A 區 $21／C 區 $17；只作框架參考，唔係個別屋邨公布；B／D 區及第三方線索未硬套）。",
             "搜尋 0 結果提供 HK泊車優惠外部連結；每筆官網索引詳情提供泊車資料頁同 HK泊車優惠比較連結（third=true 者標明第三方）。",
         ],
     }
     notes = parking.setdefault("notes", [])
-    index_note = f"官網索引（v0.4.4／v0.4.5／v0.4.6／v0.4.7／v0.4.8）：HK泊車優惠 318 個索引頁之中，{index_added_total} 個曾加入做「官網索引」；v0.4.5（10 個）、v0.4.6（33 個）、v0.4.7（民坊 14 個）及 v0.4.8（用戶人手收集 4 個）共將 {len(upgraded)} 個升級做資料，其餘 {len(index_entries)} 個仍只係場名、泊車資料頁連結、HK泊車優惠比較連結同座標，收費／優惠未經官網核實（其中 {len(third_index)} 個只有第三方資料頁連結，已標 third；{len(comm_entries)} 個加咗 OpenStreetMap 社群 tag）。172 個已在現有資料、{covered_nearby} 個同名／同邨近距離視為已覆蓋、{len(index_skipped)} 個第三方來源或已覆蓋未加。"
+    index_note = f"官網索引（v0.4.4／v0.4.5／v0.4.6／v0.4.7／v0.4.8／v0.4.9）：HK泊車優惠 318 個索引頁之中，{index_added_total} 個曾加入做「官網索引」；v0.4.5（10 個）、v0.4.6（33 個）、v0.4.7（民坊 14 個）、v0.4.8／v0.4.9（用戶人手收集 7 個）共將 {len(upgraded)} 個升級做資料，其餘 {len(index_entries)} 個仍只係場名、泊車資料頁連結、HK泊車優惠比較連結同座標，收費／優惠未經官網核實（其中 {len(third_index)} 個只有第三方資料頁連結，已標 third；{len(comm_entries)} 個加咗 OpenStreetMap 社群 tag；{len(ha_entries)} 個有房委會聯絡；{len(hf_entries)} 個有房委會官方收費框架參考）。172 個已在現有資料、{covered_nearby} 個同名／同邨近距離視為已覆蓋、{len(index_skipped)} 個第三方來源或已覆蓋未加。"
     if index_note not in notes:
         notes.append(index_note)
-    upgrade_note = "官網資料升級（v0.4.5／v0.4.6／v0.4.7／v0.4.8）：v0.4.5 升級 10 場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）；v0.4.6 再升級 33 場（MegaBox、太古坊、黃埔天地、皇室堡、新港中心、奧海城 1 期／2 期 3 期、澳南海岸 3 場、the pulse、WTC、新太陽廣場、西九龍中心、8 咪半、南豐紗廠、駿景廣場、粉嶺中心、逸峯廣場、大埔超級城 A-D 區、卓爾廣場、淘大商場、雅蘭中心、家樂坊、荷李活商業中心、The Henderson、將軍澳廣場、瓊林街 83 號、九龍城廣場、西九文化區、三布目、海悅豪園、南豐廣場）；v0.4.7 再升級民坊 14 場（愛定 H.A.N.D.S、山景、利安、李鄭屋、石籬、大窩口、長亨、青衣、雍盛、利東、現崇山、啟業、李鄭屋 1 號、麗閣），只摘錄官網泊車海報的優惠，官網未列時租收費；v0.4.8 用戶人手收集 4 場（黃金海岸商場、H Zentre、iSQUARE、Fashion Walk），標「人手收集」、未經我們獨立核實。全部標明建置時、非即時；部分官網只列時租或只列泊車優惠，缺欄位照實留空；仍然冇抄 HK泊車優惠內容。"
+    upgrade_note = "官網資料升級（v0.4.5／v0.4.6／v0.4.7／v0.4.8）：v0.4.5 升級 10 場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）；v0.4.6 再升級 33 場（MegaBox、太古坊、黃埔天地、皇室堡、新港中心、奧海城 1 期／2 期 3 期、澳南海岸 3 場、the pulse、WTC、新太陽廣場、西九龍中心、8 咪半、南豐紗廠、駿景廣場、粉嶺中心、逸峯廣場、大埔超級城 A-D 區、卓爾廣場、淘大商場、雅蘭中心、家樂坊、荷李活商業中心、The Henderson、將軍澳廣場、瓊林街 83 號、九龍城廣場、西九文化區、三布目、海悅豪園、南豐廣場）；v0.4.7 再升級民坊 14 場（愛定 H.A.N.D.S、山景、利安、李鄭屋、石籬、大窩口、長亨、青衣、雍盛、利東、現崇山、啟業、李鄭屋 1 號、麗閣），只摘錄官網泊車海報的優惠，官網未列時租收費；v0.4.8／v0.4.9 用戶人手收集 7 場（黃金海岸商場、H Zentre、iSQUARE、Fashion Walk、花都廣場、新都廣場（上水）、碧湖商場），標「人手收集」、未經我們獨立核實。全部標明建置時、非即時；部分官網只列時租或只列泊車優惠，缺欄位照實留空；仍然冇抄 HK泊車優惠內容。"
     if upgrade_note not in notes:
         notes.append(upgrade_note)
     community_note = f"網上民間資料（v0.4.7）：{len(comm_entries)} 個官網索引場加入 OpenStreetMap（ODbL 1.0）社群 tag（fee／charge／opening_hours／capacity／operator／parking／access／surface 等）；UI 標「網上民間資料」、顯示原始 tag 及 OSM 連結／ODbL 署名；未經官方核實、非即時；OSM 為開放社群資料，非 hkfreeparking／parkhaus／parkbin 等第三方商業資料。"
     if community_note not in notes:
         notes.append(community_note)
-    user_note = "人手收集（v0.4.8）：4 個原本索引場（黃金海岸商場、H Zentre、iSQUARE 國際廣場、Fashion Walk）由用戶提供時租／泊車優惠／地址／開放時間等；用戶報稱來源為官網、可公開；獨立分類 mc=user，UI 標「人手收集（用戶提供）」、詳情列來源／收集日期／非即時；未經我們獨立核實，唔當官網資料。"
+    user_note = "人手收集（v0.4.8／v0.4.9）：7 個原本索引場（黃金海岸商場、H Zentre、iSQUARE 國際廣場、Fashion Walk、花都廣場、新都廣場（上水）、碧湖商場）由用戶提供時租／泊車優惠／地址／開放時間等；用戶報稱來源為官網、可公開；獨立分類 mc=user，UI 標「人手收集（用戶提供）」、詳情列來源／收集日期／非即時；未經我們獨立核實，唔當官網資料。第三方（inpark／hkfreeparking 等）線索未寫入官方欄位。"
     if user_note not in notes:
         notes.append(user_note)
+    hafw_note = "房委會收費框架（v0.4.9）：7 個房委會索引場加官方 2026 區域收費框架參考（A 區：時租 $21／23:00–07:00 $17／日泊 $110（08:00–20:00）／24 小時泊 $155；C 區：時租 $17／夜間 $14／日泊 $95／24 小時泊 $130）；只係區域框架，唔係個別屋邨公布，區域經理可 ±50%；B／D 區及第三方 $17 等線索未硬套。祥龍圍邨另標房委會「泊泊消費賞+」每車每日每次最多 3 小時官方條款。"
+    if hafw_note not in notes:
+        notes.append(hafw_note)
     ha_note = "房委會開放數據（v0.4.7）：6 個房委會商場索引場（裕雅苑、油麗邨、青富苑、菁田邨、和田邨、皇后山邨）加入停車場管理公司及查詢電話；只作聯絡資料，唔當時租／泊車優惠（房委會冇逐邨時租喺開放數據入面）。"
     if ha_note not in notes:
         notes.append(ha_note)

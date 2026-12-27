@@ -1,0 +1,135 @@
+{
+ "checkedAt": "2026-12-27",
+ "source": "房屋委員會轄下停車場收費（2026 年度）",
+ "url": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Carpark-Charges.pdf",
+ "note": "只加官方區域收費框架參考（A 區／C 區）；唔係個別屋邨公布，唔會當作個別場實際收費。B／D 區及第三方 $17 等線索未硬套。",
+ "entries": [
+  {
+   "id": "index|hkfp_kai-long-court",
+   "n": "啟朗苑",
+   "source": "房委會轄下停車場收費（由 2026-01-01 至 2026-12-31 生效）",
+   "url": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Carpark-Charges.pdf",
+   "checkedAt": "2026-12-27",
+   "note": "官方收費框架按區域列出，唔係個別屋邨公布；區域物業管理總經理／總產業測量師（商業樓宇）可上調或下調時租最多 50%；實際收費以現場為準。",
+   "framework": {
+    "region": "A",
+    "regionLabel": "A 區（香港及九龍）",
+    "hourly": 21,
+    "night": 17,
+    "nightHours": "23:00–07:00",
+    "day": 110,
+    "dayHours": "08:00–20:00",
+    "day24": 155
+   }
+  },
+  {
+   "id": "index|hkfp_kai-yan-court",
+   "n": "啟欣苑",
+   "source": "房委會轄下停車場收費（由 2026-01-01 至 2026-12-31 生效）",
+   "url": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Carpark-Charges.pdf",
+   "checkedAt": "2026-12-27",
+   "note": "官方收費框架按區域列出，唔係個別屋邨公布；區域物業管理總經理／總產業測量師（商業樓宇）可上調或下調時租最多 50%；實際收費以現場為準。",
+   "framework": {
+    "region": "A",
+    "regionLabel": "A 區（香港及九龍）",
+    "hourly": 21,
+    "night": 17,
+    "nightHours": "23:00–07:00",
+    "day": 110,
+    "dayHours": "08:00–20:00",
+    "day24": 155
+   }
+  },
+  {
+   "id": "index|hkfp_tung-wui-estate-phase-2",
+   "n": "東匯邨 (第二期)",
+   "source": "房委會轄下停車場收費（由 2026-01-01 至 2026-12-31 生效）",
+   "url": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Carpark-Charges.pdf",
+   "checkedAt": "2026-12-27",
+   "note": "官方收費框架按區域列出，唔係個別屋邨公布；區域物業管理總經理／總產業測量師（商業樓宇）可上調或下調時租最多 50%；實際收費以現場為準。",
+   "framework": {
+    "region": "A",
+    "regionLabel": "A 區（香港及九龍）",
+    "hourly": 21,
+    "night": 17,
+    "nightHours": "23:00–07:00",
+    "day": 110,
+    "dayHours": "08:00–20:00",
+    "day24": 155
+   }
+  },
+  {
+   "id": "index|hkfp_yau-lai-estate",
+   "n": "油麗邨",
+   "source": "房委會轄下停車場收費（由 2026-01-01 至 2026-12-31 生效）",
+   "url": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Carpark-Charges.pdf",
+   "checkedAt": "2026-12-27",
+   "note": "官方收費框架按區域列出，唔係個別屋邨公布；區域物業管理總經理／總產業測量師（商業樓宇）可上調或下調時租最多 50%；實際收費以現場為準。",
+   "framework": {
+    "region": "A",
+    "regionLabel": "A 區（香港及九龍）",
+    "hourly": 21,
+    "night": 17,
+    "nightHours": "23:00–07:00",
+    "day": 110,
+    "dayHours": "08:00–20:00",
+    "day24": 155
+   }
+  },
+  {
+   "id": "index|hkfp_fai-ming-estate",
+   "n": "暉明邨",
+   "source": "房委會轄下停車場收費（由 2026-01-01 至 2026-12-31 生效）",
+   "url": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Carpark-Charges.pdf",
+   "checkedAt": "2026-12-27",
+   "note": "官方收費框架按區域列出，唔係個別屋邨公布；區域物業管理總經理／總產業測量師（商業樓宇）可上調或下調時租最多 50%；實際收費以現場為準。",
+   "framework": {
+    "region": "C",
+    "regionLabel": "C 區（青衣、大埔、粉嶺、上水）",
+    "hourly": 17,
+    "night": 14,
+    "nightHours": "23:00–07:00",
+    "day": 95,
+    "dayHours": "08:00–20:00",
+    "day24": 130
+   }
+  },
+  {
+   "id": "index|hkfp_cheung-lung-wai-estate",
+   "n": "祥龍圍邨",
+   "source": "房委會轄下停車場收費（由 2026-01-01 至 2026-12-31 生效）",
+   "url": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Carpark-Charges.pdf",
+   "checkedAt": "2026-12-27",
+   "note": "官方收費框架按區域列出，唔係個別屋邨公布；區域物業管理總經理／總產業測量師（商業樓宇）可上調或下調時租最多 50%；實際收費以現場為準。",
+   "framework": {
+    "region": "C",
+    "regionLabel": "C 區（青衣、大埔、粉嶺、上水）",
+    "hourly": 17,
+    "night": 14,
+    "nightHours": "23:00–07:00",
+    "day": 95,
+    "dayHours": "08:00–20:00",
+    "day24": 130
+   },
+   "promo": "房委會「泊泊消費賞+」條款：消費泊車優惠每輛車每日每次最多 3 小時（官方）；具體消費門檻未經官方核實，以現場告示為準。"
+  },
+  {
+   "id": "index|hkfp_queens-hill-estate",
+   "n": "皇后山邨",
+   "source": "房委會轄下停車場收費（由 2026-01-01 至 2026-12-31 生效）",
+   "url": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Carpark-Charges.pdf",
+   "checkedAt": "2026-12-27",
+   "note": "官方收費框架按區域列出，唔係個別屋邨公布；區域物業管理總經理／總產業測量師（商業樓宇）可上調或下調時租最多 50%；實際收費以現場為準。",
+   "framework": {
+    "region": "C",
+    "regionLabel": "C 區（青衣、大埔、粉嶺、上水）",
+    "hourly": 17,
+    "night": 14,
+    "nightHours": "23:00–07:00",
+    "day": 95,
+    "dayHours": "08:00–20:00",
+    "day24": 130
+   }
+  }
+ ]
+}

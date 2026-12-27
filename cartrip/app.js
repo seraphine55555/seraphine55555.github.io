@@ -566,7 +566,7 @@
       if (f.live && !cpHasLive(cp)) continue;
       const extra = cp.src === 'curated'
         ? [cp.mall, cp.alias, cp.kw, cp.mc === 'user' ? '人手收集 用戶提供 商場 停車場 泊車' : '商場 官網 停車場 泊車']
-        : cp.src === 'index' ? [cp.kw, cp.web, cp.community ? '網上民間資料 OpenStreetMap 社群 泊車 停車場' : cp.third ? '第三方索引 泊車 停車場' : '官網索引 泊車 停車場', ...(cp.ha ? ['房委會 泊車管理 查詢電話', cp.ha.management, cp.ha.phone] : [])]
+        : cp.src === 'index' ? [cp.kw, cp.web, cp.community ? '網上民間資料 OpenStreetMap 社群 泊車 停車場' : cp.third ? '第三方索引 泊車 停車場' : '官網索引 泊車 停車場', ...(cp.ha ? ['房委會 泊車管理 查詢電話', cp.ha.management, cp.ha.phone] : []), ...(cp.haFramework ? ['房委會 收費框架 時租 日泊 24小時'] : [])]
         : isPrivateCp(cp) ? [OSM_ACCESS_LABEL[cp.acc] || cp.acc, '私人 月租 住戶 職員 停車場 泊車'] : ['停車場 泊車 車場'];
       if (!hitQ([cp.n, cp.ne, cp.a, cp.d, PARK_SRC_LABEL[cp.src], ...extra])) continue;
       out.push({ k: 'carpark', o: cp, la: cp.la, ln: cp.ln });
@@ -1186,6 +1186,10 @@
   // ---------- parking mode: detail / switch ----------
   function parkLiveHTML(kind, o) {
     if (kind === 'carpark') {
+      if (o.src === 'index' && o.haFramework) {
+        return `<div class="live-big none">官網索引＋房委會收費框架（區域參考）</div>` +
+          `<div class="live-note">只列房委會 2026 官方區域收費框架，唔係個別屋邨公布；區域經理可上調／下調時租最多 50%。個別屋邨收費、泊車優惠、開放時間未經核實，亦冇即時空位；以現場為準。${o.third ? '此場未找到官方泊車頁。' : ''}</div>`;
+      }
       if (o.src === 'index' && o.community) {
         return `<div class="live-big none">網上民間資料（OpenStreetMap；未經官方核實）</div>` +
           `<div class="live-note">來自 OpenStreetMap（ODbL 1.0）社群標籤：只作參考，未經官方核實、非即時，亦冇即時空位；收費／開放時間／車位數目以現場為準。${o.third ? '此場未找到官方泊車頁；第三方資料頁連結只作參考。' : '官方泊車頁連結仍保留，請以官方公布為準。'}</div>`;
@@ -1310,6 +1314,12 @@
           if (o.ha.phone) addRow('查詢電話（房委會）', esc(o.ha.phone));
           if (o.ha.centre) addRow('房委會商場', esc(o.ha.centre));
           if (o.ha.url) addRow('管理資料來源', `<a href="${esc(o.ha.url)}" target="_blank" rel="noopener noreferrer">房委會開放數據（商場資料）↗</a>`);
+        }
+        if (o.haFramework) {
+          const hf = o.haFramework, fw = hf.framework || {};
+          addRow('房委會收費框架（區域參考）', `${esc(fw.regionLabel || '')}：時租 HK$${esc(String(fw.hourly ?? ''))}；優惠時段 HK$${esc(String(fw.night ?? ''))}（${esc(fw.nightHours || '')}）；日泊 HK$${esc(String(fw.day ?? ''))}（${esc(fw.dayHours || '')}）；24 小時泊 HK$${esc(String(fw.day24 ?? ''))}`);
+          if (hf.promo) addRow('房委會泊車優惠條款', esc(hf.promo));
+          addRow('收費框架來源', `<a href="${esc(hf.url)}" target="_blank" rel="noopener noreferrer">房委會 2026 停車場收費 PDF ↗</a>；${esc(hf.note || '')}`);
         }
       } else if (o.src === 'curated') {
         if (o.mall) addRow('商場', esc(o.mall));
