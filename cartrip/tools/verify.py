@@ -339,7 +339,7 @@ def parking_data_checks():
     for c in cps:
         src[c["src"]] = src.get(c["src"], 0) + 1
     ok("carparks total 1530 (official 591 + gpa 1 + osm 807 [788 public + 19 private] + curated 68 [25 + 43 upgrades] + index 63)",
-       len(cps) == 1530 and src == {"official": 591, "gpa": 1, "osm": 807, "curated": 82, "index": 49}, str(src))
+       len(cps) == 1530 and src == {"official": 591, "gpa": 1, "osm": 807, "curated": 86, "index": 45}, str(src))
     official = [c for c in cps if c["src"] == "official"]
     osm = [c for c in cps if c["src"] == "osm"]
     osm_private = [c for c in osm if c.get("priv")]
@@ -350,10 +350,11 @@ def parking_data_checks():
     batch2 = [c for c in curated if c.get("mc") == "official2"]
     batch3 = [c for c in curated if c.get("mc") == "official3"]
     batch4 = [c for c in curated if c.get("mc") == "official4"]
+    batch5 = [c for c in curated if c.get("mc") == "user"]
     index_cps = [c for c in cps if c["src"] == "index"]
     ok("parking counts match meta", counts.get("carparksTotal") == len(cps) and counts.get("osmKept") == len(osm) == 807
        and counts.get("osmPrivateKept") == len(osm_private) == 19 and counts.get("osmPublicKept") == len(osm_public) == 788
-       and counts.get("curatedKept") == len(curated) == 82 and counts.get("indexKept") == len(index_cps) == 49
+       and counts.get("curatedKept") == len(curated) == 86 and counts.get("indexKept") == len(index_cps) == 45
        and counts.get("meterPoles") == len(meters["poles"]) and counts.get("meterSpaces") == sum(len(p[5]) for p in meters["poles"])
        and counts.get("sensorSpaces") == len(sensors), str(counts))
     ok("carparks ids unique", len({c["id"] for c in cps}) == len(cps))
@@ -376,12 +377,12 @@ def parking_data_checks():
        and st.get("privateKept") == len(osm_private) and len(replaced) == 6, str(st))
     ok("parking sources list DPO/GPA/TD metres/TD sensors/Fortune Malls/official mall pages/hkfp index",
        {"dpo-carpark", "gpa-carparks", "td-meters", "td-sensors", "fortune-malls-parking", "official-mall-parking", "hkfp-index"} <= {x["id"] for x in meta.get("sources", [])})
-    ok("meta has >=5 honest parking notes + >=4 dropped records + curated block (82 = 11 Fortune + 71 other [14 v0.4.3 + 10 v0.4.5 + 33 v0.4.6 + 14 v0.4.7])",
-       len(pk.get("notes", [])) >= 5 and len(pk.get("dropped", [])) >= 4 and pk.get("curated", {}).get("count") == 82
-       and pk.get("curated", {}).get("fortuneCount") == 11 and pk.get("curated", {}).get("otherCount") == 71
-       and pk.get("curated", {}).get("upgradedFromIndex") == 57
+    ok("meta has >=5 honest parking notes + >=4 dropped records + curated block (86 = 11 Fortune + 75 other [14 v0.4.3 + 10 v0.4.5 + 33 v0.4.6 + 14 v0.4.7 + 4 user])",
+       len(pk.get("notes", [])) >= 5 and len(pk.get("dropped", [])) >= 4 and pk.get("curated", {}).get("count") == 86
+       and pk.get("curated", {}).get("fortuneCount") == 11 and pk.get("curated", {}).get("otherCount") == 75
+       and pk.get("curated", {}).get("upgradedFromIndex") == 61
        and pk.get("curated", {}).get("upgradedFromIndexV045") == 10 and pk.get("curated", {}).get("upgradedFromIndexV046") == 33
-       and pk.get("curated", {}).get("upgradedFromIndexV047") == 14,
+       and pk.get("curated", {}).get("upgradedFromIndexV047") == 14 and pk.get("curated", {}).get("upgradedFromIndexUser") == 4,
        f"notes={len(pk.get('notes', []))} dropped={len(pk.get('dropped', []))} curated={pk.get('curated', {}).get('count')}")
 
     # --- curated mall carparks (Fortune Malls 官網資料) ---
@@ -463,8 +464,8 @@ def parking_data_checks():
     # --- 官網索引（第三批：HK泊車優惠索引，只場名＋官方連結，冇複製收費／優惠）---
     idx_block = pk.get("index", {})
     reg = idx_block.get("registry", {})
-    ok("index entries: 49 with parking-page link + hkfp link + coords, no fees/offers copied",
-       len(index_cps) == 49 and len({c["id"] for c in index_cps}) == 49
+    ok("index entries: 45 with parking-page link + hkfp link + coords, no fees/offers copied",
+       len(index_cps) == 45 and len({c["id"] for c in index_cps}) == 45
        and all(c["id"].startswith("index|hkfp_") and c.get("n") and c.get("d") and c.get("web") and c.get("hkfp") and c.get("la") and c.get("ln") for c in index_cps)
        and all(not c.get("fees") and not c.get("offers") and not c.get("notes") and not c.get("acc") for c in index_cps)
        and all(22.1 <= c["la"] <= 22.6 and 113.75 <= c["ln"] <= 114.5 for c in index_cps),
@@ -481,17 +482,18 @@ def parking_data_checks():
     ok("index entries: all real 18 districts + geo source is OSM or index coords",
        all(c.get("d") in DISTRICT_ZH and c.get("geo") in ("osm", "hkfp-index") for c in index_cps),
        str(reg))
-    ok("index registry reconciles 318 hkfp pages = 172 matched + 26 nearby-covered + 106 ever-indexed (49 remaining + 57 upgraded) + 14 skipped; 16 third-party-only; 16 community-enriched",
+    ok("index registry reconciles 318 hkfp pages = 172 matched + 26 nearby-covered + 106 ever-indexed (45 remaining + 61 upgraded) + 14 skipped; 16 third-party-only; 13 community-enriched; 6 HA contacts",
        reg.get("hkfpParkingPages") == 318 and reg.get("matchedExistingByName") == 172
        and reg.get("coveredNearbySameEstateOrMall") == 26 and reg.get("indexAdded") == 106
-       and reg.get("upgradedToCurated") == 57 and reg.get("upgradedToCuratedV045") == 10
+       and reg.get("upgradedToCurated") == 61 and reg.get("upgradedToCuratedV045") == 10
        and reg.get("upgradedToCuratedV046") == 33 and reg.get("upgradedToCuratedV047") == 14
-       and reg.get("remainingIndex") == 49 and reg.get("communityEnriched") == 16 and reg.get("haContacts") == 6
+       and reg.get("upgradedToCuratedUser") == 4
+       and reg.get("remainingIndex") == 45 and reg.get("communityEnriched") == 13 and reg.get("haContacts") == 6
        and reg.get("thirdPartyOnlyIndex") == 16 and reg.get("skippedThirdPartyOrCovered") == 14
-       and idx_block.get("count") == 49 and len(idx_block.get("skipped", [])) == 14, str(reg))
-    ok("index sample entries exist (上水匯 distinct from 上水廣場; 黃金海岸商場 official index; third-party index 傲瀧 marked)",
+       and idx_block.get("count") == 45 and len(idx_block.get("skipped", [])) == 14, str(reg))
+    ok("index sample entries exist (上水匯 distinct from 上水廣場; 花都廣場 official index; third-party index 傲瀧 marked)",
        any(c["n"] == "上水匯" and hav(c["la"], c["ln"], 22.503237, 114.128082) <= 150 for c in index_cps)
-       and any(c["n"] == "黃金海岸商場" and not c.get("third") for c in index_cps)
+       and any(c["n"] == "花都廣場" and not c.get("third") for c in index_cps)
        and any(c["n"] == "傲瀧" and c.get("third") for c in index_cps))
     ok("index entries disclosed as fees unverified / non-live in meta notes",
        any("官網索引" in n and "收費／優惠未經官網核實" in n for n in pk.get("notes", []))
@@ -502,25 +504,54 @@ def parking_data_checks():
     comm = [c for c in index_cps if c.get("community")]
     comm_block = idx_block.get("community", {})
     comm_keys = {"fee", "charge", "opening_hours", "capacity", "operator", "parking", "surface", "access", "maxstay"}
-    ok("community: 16 index entries carry OSM tags (ODbL), no fees/offers/notes fields, valid OSM URLs",
-       len(comm) == 16 and len({c["id"] for c in comm}) == 16
-       and comm_block.get("count") == 16 and len(comm_block.get("entries", [])) == 16
+    ok("community: 13 index entries carry OSM tags (ODbL), no fees/offers/notes fields, valid OSM URLs",
+       len(comm) == 13 and len({c["id"] for c in comm}) == 13
+       and comm_block.get("count") == 13 and len(comm_block.get("entries", [])) == 13
        and all(c.get("community", {}).get("source") == "OpenStreetMap" and c["community"].get("licence") == "ODbL 1.0" for c in comm)
        and all(c["community"].get("osmUrl", "").startswith("https://www.openstreetmap.org/") for c in comm)
        and all(c["community"].get("attribution") == "© OpenStreetMap contributors" for c in comm)
        and all(c["community"].get("tags") and set(c["community"]["tags"]) <= comm_keys for c in comm)
        and all(not c.get("fees") and not c.get("offers") and not c.get("notes") for c in comm),
        str([(c["n"], c["community"]["osm"]) for c in comm[:4]]))
-    ok("community: sample tags (觀塘廣場 24/7 + 信和; iSQUARE fee/underground; 萬宜 capacity 26; 港景匯 operator; 上水匯 multi-storey)",
+    ok("community: sample tags (觀塘廣場 24/7 + 信和; 宇晴匯 fee/underground; 萬宜 capacity 26; 港景匯 operator; 上水匯 multi-storey)",
        any(c["n"] == "觀塘廣場" and c["community"]["tags"].get("opening_hours") == "24/7" and "信和" in c["community"]["tags"].get("operator", "") for c in comm)
-       and any(c["n"] == "iSQUARE 國際廣場" and c["community"]["tags"].get("fee") == "yes" and c["community"]["tags"].get("parking") == "underground" for c in comm)
+       and any(c["n"] == "宇晴匯" and c["community"]["tags"].get("fee") == "yes" and c["community"]["tags"].get("parking") == "underground" for c in comm)
        and any(c["n"] == "萬宜大廈停車場" and c["community"]["tags"].get("capacity") == "26" for c in comm)
        and any(c["n"] == "港景匯商場" and c["community"]["tags"].get("operator") == "港景匯" for c in comm)
        and any(c["n"] == "上水匯" and c["community"]["tags"].get("parking") == "multi-storey" for c in comm))
     ok("community: only OpenStreetMap/ODbL (no hkfreeparking/parkhaus/parkbin tags copied) + meta notes",
        all("OpenStreetMap" in str(c["community"]) for c in comm)
        and all("hkfreeparking" not in str(c["community"]) and "parkhaus" not in str(c["community"]) and "parkbin" not in str(c["community"]) for c in comm)
-       and any("OpenStreetMap" in n and "16 個" in n and "ODbL" in n for n in pk.get("notes", [])))
+       and any("OpenStreetMap" in n and "13 個" in n and "ODbL" in n for n in pk.get("notes", [])))
+    # --- v0.4.8 用戶人手收集 4 場 ---
+    ok("upgrade batch5: 4 user-collected malls upgraded to curated (mc=user, source 官網, fees+offers, official web, hkfp link)",
+       len(batch5) == 4 and len({c["id"] for c in batch5}) == 4
+       and all(c["id"].startswith("index|hkfp_") and c.get("mc") == "user" and c.get("n") and c.get("mall") and c.get("fees") and c.get("offers")
+               and c.get("web") and c.get("hkfp") and c.get("checkedAt") and c.get("userSource") == "官網" and c.get("collectedAt") for c in batch5)
+       and all(c.get("d") in DISTRICT_ZH and 22.1 <= c["la"] <= 22.6 and 113.75 <= c["ln"] <= 114.5 for c in batch5)
+       and all(c.get("hkfp", "").startswith("https://hkfreeparking.com/parking/") for c in batch5)
+       and not any(c["id"] in {i["id"] for i in index_cps} for c in batch5), str([c["n"] for c in batch5]))
+    b5 = {c["id"].replace("index|hkfp_", ""): c for c in batch5}
+    ok("upgrade batch5: expected 4 slugs (黃金海岸／H Zentre／iSQUARE／Fashion Walk)",
+       set(b5) == {"gold-coast-piazza", "h-zentre", "isquare", "fashion-walk"}, str(set(b5)))
+    ok("upgrade batch5: fees match user data (gold coast $13/$16 per 30min + night $88; H Zentre $38/41/26 + $41/43/28; iSQUARE $45/55; Fashion Walk $38)",
+       all(k in " ".join(b5["gold-coast-piazza"]["fees"]) for k in ("HK$13", "HK$16", "HK$88", "20:00", "08:00"))
+       and all(k in " ".join(b5["h-zentre"]["fees"]) for k in ("HK$38", "HK$41", "HK$26", "HK$43", "HK$28", "HK$200", "HK$110"))
+       and all(k in " ".join(b5["isquare"]["fees"]) for k in ("HK$45", "HK$55"))
+       and all(k in " ".join(b5["fashion-walk"]["fees"]) for k in ("HK$38",)))
+    ok("upgrade batch5: offers match user data (gold coast $100/200/400 + points 4h/6h; H Zentre $300/600 + second-hour; iSQUARE $400/800/600/1000 + iCLUB; Fashion Walk $400/800 + hello)",
+       all(k in " ".join(b5["gold-coast-piazza"]["offers"]) for k in ("HK$100", "HK$200", "HK$400", "S 點數", "4 小時", "6 小時"))
+       and all(k in " ".join(b5["h-zentre"]["offers"]) for k in ("HK$300", "HK$600", "第二小時", "恒地會"))
+       and all(k in " ".join(b5["isquare"]["offers"]) for k in ("HK$400", "HK$800", "HK$600", "HK$1,000", "iCLUB"))
+       and all(k in " ".join(b5["fashion-walk"]["offers"]) for k in ("hello", "HK$400", "HK$800", "紅寶")))
+    ok("upgrade batch5: user-source honesty (mc=user, source 官網, not claimed official, no live, address/phone as provided)",
+       all(c.get("mc") == "user" and c.get("userSource") == "官網" and "人手收集" in str(c.get("notes", "")) for c in batch5)
+       and all("即時空位" not in " ".join(c["fees"] + c["offers"]) for c in batch5)
+       and b5["gold-coast-piazza"]["a"].startswith("屯門青山公路青山灣段 1 號")
+       and b5["h-zentre"]["a"] == "尖沙咀中間道 15 號"
+       and b5["isquare"]["a"] == "尖沙咀彌敦道 63 號" and b5["isquare"]["ph"] == "3665 3333"
+       and b5["fashion-walk"]["a"].startswith("銅鑼灣記利佐治街 11–19 號")
+       and any("人手收集（v0.4.8）" in n and "用戶" in n and "未經我們獨立核實" in n for n in pk.get("notes", [])))
     # --- v0.4.7 房委會開放數據：只加管理公司／電話 ---
     ha = [c for c in index_cps if c.get("ha")]
     ha_block = idx_block.get("ha", {})
@@ -1771,6 +1802,33 @@ def browser_checks(spots, url, headed=False):
     pp.wait_for_function(f"document.getElementById('countText').textContent.includes('{exp_total}')", timeout=8000)
     time.sleep(0.4)
 
+    # v0.4.8 用戶人手收集：iSQUARE（標人手收集，唔當官網資料）
+    pp.fill("#searchInput", "iSQUARE")
+    time.sleep(0.6)
+    ok("search (parking): iSQUARE now tagged 人手收集 (user-provided, source claimed 官網)",
+       pp.locator(".card").count() == 1 and "iSQUARE" in pp.locator(".card .card-name").inner_text()
+       and "人手收集" in pp.locator(".card .tag").inner_text()
+       and "人手收集" in pp.locator(".card .card-sub").inner_text(), pp.locator("#spotList").inner_text()[:100].replace("\n", " | "))
+    pp.locator(".card").first.click()
+    pp.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    usd = pp.locator("#detail").inner_text()
+    us_live = pp.locator("#parkLiveBox").inner_text()
+    ok("user-collected detail: source/date disclaimer, fees $45/55, offers $400/800/600/1000 + iCLUB, address/phone, official + hkfp links",
+       all(k in usd for k in ("人手收集（用戶提供）", "用戶人手收集（來源：官網；收集日期：2026-12-27）", "未經我們獨立核實",
+                               "HK$45", "HK$55", "HK$400", "HK$800", "HK$600", "HK$1,000", "iCLUB", "尖沙咀彌敦道 63 號", "3665 3333",
+                               "官方泊車頁（用戶報稱來源）", "HK泊車優惠（第三方）"))
+       and pp.locator("#detail .info-v a[href*='isquare.hk']").count() >= 1
+       and pp.locator("#detail .info-v a[href*='hkfreeparking.com/parking/isquare']").count() == 1,
+       usd[:150].replace("\n", " | "))
+    ok("user-collected live box: 人手收集泊車資料（非即時）, 未經我們獨立核實, no fake vacancy",
+       "人手收集泊車資料（非即時）" in us_live and "未經我們獨立核實" in us_live and "冇即時空位" in us_live, us_live[:130].replace("\n", " | "))
+    pp.locator(".detail-close").click()
+    pp.wait_for_selector("#detail", state="hidden")
+    pp.locator("#searchClear").click()
+    pp.wait_for_function(f"document.getElementById('countText').textContent.includes('{exp_total}')", timeout=8000)
+    time.sleep(0.4)
+
     # private OSM carpark (estate / monthly): present but clearly restricted, never counted live
     pp.fill("#searchInput", "太古城第六期")
     time.sleep(0.6)
@@ -2294,7 +2352,7 @@ def browser_checks(spots, url, headed=False):
     time.sleep(1.0)
     ctrl = p4.evaluate("!!navigator.serviceWorker.controller")
     ok("service worker registered & controlling", ctrl)
-    cached = p4.evaluate("caches.open('cartrip-v0.4.7-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
+    cached = p4.evaluate("caches.open('cartrip-v0.4.8-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
     ok("core cache precached spots + parking + country park + trails data", cached)
     ctx4.set_offline(True)
     p4.reload(wait_until="domcontentloaded", timeout=30000)

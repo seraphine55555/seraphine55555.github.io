@@ -214,7 +214,7 @@ def main():
     # 第四批（v0.4.5）：將部分官網索引場升級做完整官網資料（時租＋泊車優惠＋地址／電話）
     # v0.4.6：再升級 33 場（cached official text pages）；官網冇列嘅欄位照實留空
     upgraded = []
-    for upgrade_name in ("upgrade_facts.json", "upgrade_facts_b2.json", "upgrade_facts_b3.json"):
+    for upgrade_name in ("upgrade_facts.json", "upgrade_facts_b2.json", "upgrade_facts_b3.json", "upgrade_facts_user.json"):
         upgrade_doc = json.load(open(os.path.join(HERE, "curated", upgrade_name), encoding="utf-8"))
         for f in upgrade_doc.get("malls", []):
             for key in ("id", "n", "mall", "alias", "kw", "d", "fees", "offers", "web", "hkfp", "la", "ln"):
@@ -301,13 +301,14 @@ def main():
         "upgradedFromIndexV045": sum(1 for u in upgraded if u.get("mc") == "official2"),
         "upgradedFromIndexV046": sum(1 for u in upgraded if u.get("mc") == "official3"),
         "upgradedFromIndexV047": sum(1 for u in upgraded if u.get("mc") == "official4"),
-        "source": "Fortune Malls 官方交通頁（11 商場）＋指定商場官方泊車頁（ifc、海港城、又一城、朗豪坊、太古城中心、荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場）＋由官網索引升級嘅 57 場（v0.4.5 10 場；v0.4.6 33 場；v0.4.7 民坊 14 場官網泊車海報：愛定 H.A.N.D.S、山景、利安、李鄭屋、石籬、大窩口、長亨、青衣、雍盛、利東、現崇山、啟業、李鄭屋 1 號、麗閣）",
+        "upgradedFromIndexUser": sum(1 for u in upgraded if u.get("mc") == "user"),
+        "source": "Fortune Malls 官方交通頁（11 商場）＋指定商場官方泊車頁（ifc、海港城、又一城、朗豪坊、太古城中心、荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場）＋由官網索引升級嘅 57 場（v0.4.5 10 場；v0.4.6 33 場；v0.4.7 民坊 14 場官網泊車海報：愛定 H.A.N.D.S、山景、利安、李鄭屋、石籬、大窩口、長亨、青衣、雍盛、利東、現崇山、啟業、李鄭屋 1 號、麗閣）＋v0.4.8 用戶人手收集 4 場（黃金海岸商場、H Zentre、iSQUARE 國際廣場、Fashion Walk；標「人手收集」，用戶報稱來源官網）",
         "malls": [{"id": c["id"], "name": c["n"], "mall": c.get("mall") or "", "web": c.get("web") or "",
                    "mc": c.get("mc") or "", "hkfp": c.get("hkfp") or ""} for c in curated],
         "replaced": replaced,
         "notes": [
             "商場官網泊車資料：只係建置時靜態收費、優惠、地址、電話；冇即時空位；官網頁未提供開放時間嘅，唔會自行補上。",
-            "Fortune Malls 11 個商場由官網交通頁解析（包括 +WOO 嘉湖／嘉湖銀座）；另外 11 個大型商場（14 個停車場）由 mall_facts.json 人手整理；v0.4.5 再將 10 個官網索引場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）升級做完整官網資料（時租＋泊車優惠＋地址／電話）；v0.4.6 再升級 33 場（見 upgrade_facts_b2.json）；v0.4.7 再升級民坊 14 場（只摘錄官網泊車海報的優惠，官網海報未列時租收費）；來源見每筆 web。",
+            "Fortune Malls 11 個商場由官網交通頁解析（包括 +WOO 嘉湖／嘉湖銀座）；另外 11 個大型商場（14 個停車場）由 mall_facts.json 人手整理；v0.4.5 再將 10 個官網索引場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）升級做完整官網資料（時租＋泊車優惠＋地址／電話）；v0.4.6 再升級 33 場（見 upgrade_facts_b2.json）；v0.4.7 再升級民坊 14 場（只摘錄官網泊車海報的優惠，官網海報未列時租收費）；v0.4.8 用戶人手收集 4 場（標「人手收集」，未經我們獨立核實）；來源見每筆 web／notes。",
             "收費及優惠以商場最新公布為準；官網版權屬各商場／營辦商，呢度只摘錄事實資料。",
             "商場停車場通常只限顧客／消費優惠；私人屋苑月租場通常只限住戶，唔保證對外開放。",
             "HK泊車優惠（hkfreeparking.com）只用作發現商場／官方來源連結同第三方比較連結；冇複製佢嘅文章、描述、試算或整理表格，亦冇大量自動抓取其內容入資料庫。",
@@ -329,6 +330,7 @@ def main():
             "upgradedToCuratedV045": sum(1 for u in upgraded if u.get("mc") == "official2"),
             "upgradedToCuratedV046": sum(1 for u in upgraded if u.get("mc") == "official3"),
             "upgradedToCuratedV047": sum(1 for u in upgraded if u.get("mc") == "official4"),
+            "upgradedToCuratedUser": sum(1 for u in upgraded if u.get("mc") == "user"),
             "remainingIndex": len(index_entries),
             "communityEnriched": len(comm_entries),
             "haContacts": len(ha_entries),
@@ -369,15 +371,18 @@ def main():
         ],
     }
     notes = parking.setdefault("notes", [])
-    index_note = f"官網索引（v0.4.4／v0.4.5／v0.4.6／v0.4.7）：HK泊車優惠 318 個索引頁之中，{index_added_total} 個曾加入做「官網索引」；v0.4.5（10 個）、v0.4.6（33 個）及 v0.4.7（民坊 14 個）共將 {len(upgraded)} 個升級做官網資料，其餘 {len(index_entries)} 個仍只係場名、泊車資料頁連結、HK泊車優惠比較連結同座標，收費／優惠未經官網核實（其中 {len(third_index)} 個只有第三方資料頁連結，已標 third；{len(comm_entries)} 個加咗 OpenStreetMap 社群 tag）。172 個已在現有資料、{covered_nearby} 個同名／同邨近距離視為已覆蓋、{len(index_skipped)} 個第三方來源或已覆蓋未加。"
+    index_note = f"官網索引（v0.4.4／v0.4.5／v0.4.6／v0.4.7／v0.4.8）：HK泊車優惠 318 個索引頁之中，{index_added_total} 個曾加入做「官網索引」；v0.4.5（10 個）、v0.4.6（33 個）、v0.4.7（民坊 14 個）及 v0.4.8（用戶人手收集 4 個）共將 {len(upgraded)} 個升級做資料，其餘 {len(index_entries)} 個仍只係場名、泊車資料頁連結、HK泊車優惠比較連結同座標，收費／優惠未經官網核實（其中 {len(third_index)} 個只有第三方資料頁連結，已標 third；{len(comm_entries)} 個加咗 OpenStreetMap 社群 tag）。172 個已在現有資料、{covered_nearby} 個同名／同邨近距離視為已覆蓋、{len(index_skipped)} 個第三方來源或已覆蓋未加。"
     if index_note not in notes:
         notes.append(index_note)
-    upgrade_note = "官網資料升級（v0.4.5／v0.4.6／v0.4.7）：v0.4.5 升級 10 場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）；v0.4.6 再升級 33 場（MegaBox、太古坊、黃埔天地、皇室堡、新港中心、奧海城 1 期／2 期 3 期、澳南海岸 3 場、the pulse、WTC、新太陽廣場、西九龍中心、8 咪半、南豐紗廠、駿景廣場、粉嶺中心、逸峯廣場、大埔超級城 A-D 區、卓爾廣場、淘大商場、雅蘭中心、家樂坊、荷李活商業中心、The Henderson、將軍澳廣場、瓊林街 83 號、九龍城廣場、西九文化區、三布目、海悅豪園、南豐廣場）；v0.4.7 再升級民坊 14 場（愛定 H.A.N.D.S、山景、利安、李鄭屋、石籬、大窩口、長亨、青衣、雍盛、利東、現崇山、啟業、李鄭屋 1 號、麗閣），只摘錄官網泊車海報的優惠，官網未列時租收費。全部標明建置時、非即時；部分官網只列時租或只列泊車優惠，缺欄位照實留空；仍然冇抄 HK泊車優惠內容。"
+    upgrade_note = "官網資料升級（v0.4.5／v0.4.6／v0.4.7／v0.4.8）：v0.4.5 升級 10 場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）；v0.4.6 再升級 33 場（MegaBox、太古坊、黃埔天地、皇室堡、新港中心、奧海城 1 期／2 期 3 期、澳南海岸 3 場、the pulse、WTC、新太陽廣場、西九龍中心、8 咪半、南豐紗廠、駿景廣場、粉嶺中心、逸峯廣場、大埔超級城 A-D 區、卓爾廣場、淘大商場、雅蘭中心、家樂坊、荷李活商業中心、The Henderson、將軍澳廣場、瓊林街 83 號、九龍城廣場、西九文化區、三布目、海悅豪園、南豐廣場）；v0.4.7 再升級民坊 14 場（愛定 H.A.N.D.S、山景、利安、李鄭屋、石籬、大窩口、長亨、青衣、雍盛、利東、現崇山、啟業、李鄭屋 1 號、麗閣），只摘錄官網泊車海報的優惠，官網未列時租收費；v0.4.8 用戶人手收集 4 場（黃金海岸商場、H Zentre、iSQUARE、Fashion Walk），標「人手收集」、未經我們獨立核實。全部標明建置時、非即時；部分官網只列時租或只列泊車優惠，缺欄位照實留空；仍然冇抄 HK泊車優惠內容。"
     if upgrade_note not in notes:
         notes.append(upgrade_note)
-    community_note = "網上民間資料（v0.4.7）：16 個官網索引場加入 OpenStreetMap（ODbL 1.0）社群 tag（fee／charge／opening_hours／capacity／operator／parking／access／surface 等）；UI 標「網上民間資料」、顯示原始 tag 及 OSM 連結／ODbL 署名；未經官方核實、非即時；OSM 為開放社群資料，非 hkfreeparking／parkhaus／parkbin 等第三方商業資料。"
+    community_note = f"網上民間資料（v0.4.7）：{len(comm_entries)} 個官網索引場加入 OpenStreetMap（ODbL 1.0）社群 tag（fee／charge／opening_hours／capacity／operator／parking／access／surface 等）；UI 標「網上民間資料」、顯示原始 tag 及 OSM 連結／ODbL 署名；未經官方核實、非即時；OSM 為開放社群資料，非 hkfreeparking／parkhaus／parkbin 等第三方商業資料。"
     if community_note not in notes:
         notes.append(community_note)
+    user_note = "人手收集（v0.4.8）：4 個原本索引場（黃金海岸商場、H Zentre、iSQUARE 國際廣場、Fashion Walk）由用戶提供時租／泊車優惠／地址／開放時間等；用戶報稱來源為官網、可公開；獨立分類 mc=user，UI 標「人手收集（用戶提供）」、詳情列來源／收集日期／非即時；未經我們獨立核實，唔當官網資料。"
+    if user_note not in notes:
+        notes.append(user_note)
     ha_note = "房委會開放數據（v0.4.7）：6 個房委會商場索引場（裕雅苑、油麗邨、青富苑、菁田邨、和田邨、皇后山邨）加入停車場管理公司及查詢電話；只作聯絡資料，唔當時租／泊車優惠（房委會冇逐邨時租喺開放數據入面）。"
     if ha_note not in notes:
         notes.append(ha_note)

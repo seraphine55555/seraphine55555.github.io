@@ -157,60 +157,6 @@
    "checkedAt": "2026-12-27"
   },
   {
-   "id": "index|hkfp_fashion-walk",
-   "osm": "node/8223548671",
-   "osmUrl": "https://www.openstreetmap.org/node/8223548671",
-   "osmName": "",
-   "dist": 78,
-   "lat": 22.2809292,
-   "lon": 114.1863035,
-   "tags": {
-    "fee": "yes",
-    "operator": "威信（香港）停車場管理有限公司 Wilson Parking (Hong Kong) Limited",
-    "parking": "multi-storey",
-    "access": "yes"
-   },
-   "source": "OpenStreetMap",
-   "licence": "ODbL 1.0",
-   "attribution": "© OpenStreetMap contributors",
-   "checkedAt": "2026-12-27"
-  },
-  {
-   "id": "index|hkfp_h-zentre",
-   "osm": "node/8974710866",
-   "osmUrl": "https://www.openstreetmap.org/node/8974710866",
-   "osmName": "",
-   "dist": 23,
-   "lat": 22.2952545,
-   "lon": 114.1734429,
-   "tags": {
-    "fee": "yes",
-    "parking": "multi-storey"
-   },
-   "source": "OpenStreetMap",
-   "licence": "ODbL 1.0",
-   "attribution": "© OpenStreetMap contributors",
-   "checkedAt": "2026-12-27"
-  },
-  {
-   "id": "index|hkfp_isquare",
-   "osm": "relation/17596859",
-   "osmUrl": "https://www.openstreetmap.org/relation/17596859",
-   "osmName": "",
-   "dist": 9,
-   "lat": 22.2969546,
-   "lon": 114.1718555,
-   "tags": {
-    "fee": "yes",
-    "parking": "underground",
-    "access": "yes"
-   },
-   "source": "OpenStreetMap",
-   "licence": "ODbL 1.0",
-   "attribution": "© OpenStreetMap contributors",
-   "checkedAt": "2026-12-27"
-  },
-  {
    "id": "index|hkfp_kwun-tong-plaza",
    "osm": "node/2327793311",
    "osmUrl": "https://www.openstreetmap.org/node/2327793311",
