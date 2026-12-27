@@ -54,6 +54,8 @@ FILES = {
     "gtfs_stop_times.txt": "https://static.data.gov.hk/td/pt-headway-tc/stop_times.txt",
     "mtr_lines_and_stations.csv": "https://opendata.mtr.com.hk/data/mtr_lines_and_stations.csv",
     "light_rail_routes_and_stops.csv": "https://opendata.mtr.com.hk/data/light_rail_routes_and_stops.csv",
+    # 運輸署單車資訊—全港單車徑主線（build_cycletracks.py 用）
+    "CYCTRACK.kmz": "https://www.td.gov.hk/datagovhk_tis/cycling-information/CYCTRACK.kmz",
 }
 
 OVERPASS = "https://overpass-api.de/api/interpreter"

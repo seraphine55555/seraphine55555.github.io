@@ -220,6 +220,12 @@
    "name": "康文署—各場地地址／電話／每日開放時間／休息日",
    "url": "https://www.lcsd.gov.hk/clpss/tc/webApp/PhoneAddress.do",
    "licence": "data.gov.hk 開放數據條款"
+  },
+  {
+   "id": "td-cycling-information",
+   "name": "運輸署—單車資訊（單車徑／單車泊位／單車橋隧道斜路）",
+   "url": "https://data.gov.hk/tc-data/dataset/hk-td-tis_20-cycling-information",
+   "licence": "data.gov.hk 開放數據條款"
   }
  ],
  "parking": {
@@ -1451,5 +1457,72 @@
    }
   },
   "coordinateFix": "深水埗體育館（LCSD 原經度 144-14-90 無效；用 OSM 深水埗康樂文化大樓座標）"
+ },
+ "cycleTracks": {
+  "builtAt": "2026-12-28T01:10:24+08:00",
+  "source": "運輸署「單車資訊」— Cycle Tracks",
+  "sourceUrl": "https://www.td.gov.hk/datagovhk_tis/cycling-information/CYCTRACK.kmz",
+  "datasetPage": "https://data.gov.hk/tc-data/dataset/hk-td-tis_20-cycling-information",
+  "sourceLastModified": "Wed, 21 Oct 2026 03:46:05 GMT",
+  "sourceFetchedAt": "2026-12-28T00:50:00+08:00",
+  "counts": {
+   "segments": 1607,
+   "points": 16057,
+   "totalLengthM": 210857.0,
+   "districts": 9
+  },
+  "districtStats": [
+   {
+    "d": "元朗區",
+    "n": 503,
+    "km": 56.25
+   },
+   {
+    "d": "沙田區",
+    "n": 358,
+    "km": 46.33
+   },
+   {
+    "d": "大埔區",
+    "n": 218,
+    "km": 34.52
+   },
+   {
+    "d": "北區",
+    "n": 220,
+    "km": 24.15
+   },
+   {
+    "d": "西貢區",
+    "n": 131,
+    "km": 20.48
+   },
+   {
+    "d": "屯門區",
+    "n": 118,
+    "km": 19.26
+   },
+   {
+    "d": "離島區",
+    "n": 52,
+    "km": 7.03
+   },
+   {
+    "d": "荃灣區",
+    "n": 4,
+    "km": 2.35
+   },
+   {
+    "d": "南區",
+    "n": 3,
+    "km": 0.5
+   }
+  ],
+  "notes": [
+   "1,607 段單車徑主線，幾何取自運輸署 CYCTRACK.kmz（WGS84）；總長度按官方 SHAPE_Length 加總，約 210.9 公里。",
+   "官方圖層冇路線名，只有 OBJECTID／OWNER／SHAPE_Length；App 以「單車徑段 #OBJECTID」顯示，地區按線段中點同 18 區界判定（約數）。",
+   "只包括 Cycle Tracks 主線；單車橋／隧道／斜路（CYCRAMP）同公眾單車泊位（CYCPARKSPACE）係其他圖層，未包含。",
+   "建置時快照，非即時；實際路面、封閉或維修以運輸署／現場為準。"
+  ]
  }
 }

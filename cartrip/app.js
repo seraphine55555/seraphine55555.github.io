@@ -124,6 +124,9 @@
     sport: { loaded: false, loading: null, items: [], byId: new Map(), counts: { pool: 0, sports: 0, cycling: 0, all: 0 }, meta: null },
     sportLayer: null,
     sportCenter: null, sportCenterLabel: '地圖中心',
+    // 全港單車徑網絡（運輸署 Cycle Tracks；運動模式揀「單車徑」chip 時顯示）
+    cyc: { loaded: false, loading: null, items: [], byId: new Map(), doc: null },
+    cycleLayer: null,
     // 導航 App／出行方式選擇（v0.4.1）
     navChoice: null,
   };
@@ -334,7 +337,10 @@
     if (state.mode === 'park') { rebuildParkMarkers(); renderParkList(); }
     else if (state.mode === 'country') { renderCpList(); }
     else if (state.mode === 'trail') { renderTrailLayer(); renderTrailList(); }
-    else if (state.mode === 'sport') { rebuildSportMarkers(); renderSportList(); }
+    else if (state.mode === 'sport') {
+      rebuildSportMarkers(); renderSportList();
+      if (state.sfilter.kind !== 'cycling' && state.cycleLayer && state.map && state.map.hasLayer(state.cycleLayer)) state.map.removeLayer(state.cycleLayer);
+    }
     else { applyFilters({ fit: !!opts.fit }); }
   }
   function extSearchUrl(app, q) {
@@ -1241,11 +1247,22 @@
     const center = state.sportCenter || (state.map ? visibleMapCenter() : { lat: 22.3, lng: 114.17 });
     const withD = all.map(it => Object.assign({}, it, { dist: hav(center.lat, center.lng, it.la, it.ln) }));
     withD.sort((a, b) => (a.dist - b.dist) || a.n.localeCompare(b.n, 'zh-Hant'));
+    let netNote = '';
+    if (state.sfilter.kind === 'cycling') {
+      if (state.cyc.loaded) {
+        const c = (state.cyc.doc && state.cyc.doc.counts) || {};
+        netNote = `<div class="list-note cycle-note">🛣️ 全港單車徑網絡：${esc(cycleCountsText())}（運輸署，${c.districts || '—'} 區）已顯示；撳地圖路線睇詳情。<button type="button" class="link-btn" data-cycle-fit="1">顯示全港</button></div>`;
+      } else if (state.cyc.error) {
+        netNote = '<div class="list-note">全港單車徑網絡暫時載入唔到（下面只係康文署單車徑／場）。</div>';
+      } else {
+        netNote = '<div class="list-note">載入全港單車徑網絡中…</div>';
+      }
+    }
     if (!withD.length) {
-      els.spotList.innerHTML = qNow() ? searchEmptyHTML('sport')
-        : '<div class="list-empty"><b>冇符合篩選嘅運動設施</b><br>試下揀「全部」或者轉個地區。</div>';
+      els.spotList.innerHTML = netNote + (qNow() ? searchEmptyHTML('sport')
+        : '<div class="list-empty"><b>冇符合篩選嘅運動設施</b><br>試下揀「全部」或者轉個地區。</div>');
     } else {
-      els.spotList.innerHTML = withD.map(sportCardHTML).join('');
+      els.spotList.innerHTML = netNote + withD.map(sportCardHTML).join('');
     }
     els.countText.textContent = `共 ${all.length} 個 · ${state.sportCenterLabel || '地圖中心'}`;
     markActiveCard();
@@ -1311,6 +1328,113 @@
       els.randomBtn.disabled = false;
       toast('◎ ' + (err && err.code === 1 ? '你未允許定位權限，未能用你嘅位置排序' : '暫時定位唔到'), 'info', 2800);
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  }
+
+  // ---------- 全港單車徑網絡（運輸署 Cycle Tracks） ----------
+  function loadCycleTracks() {
+    if (state.cyc.loaded) return Promise.resolve(state.cyc);
+    if (state.cyc.loading) return state.cyc.loading;
+    state.cyc.error = null;
+    state.cyc.loading = fetchJSON('./data/cycletracks.json').then(js => {
+      const items = js.items || [];
+      state.cyc.items = items;
+      state.cyc.byId = new Map(items.map(x => [x.id, x]));
+      state.cyc.doc = js;
+      state.cyc.loaded = true;
+      return state.cyc;
+    }).catch(err => {
+      state.cyc.error = err || new Error('load failed');
+      throw err;
+    }).finally(() => { state.cyc.loading = null; });
+    return state.cyc.loading;
+  }
+  function initCycleLayer() {
+    state.cycleLayer = L.featureGroup();
+  }
+  function cycleCountsText() {
+    const c = (state.cyc.doc && state.cyc.doc.counts) || {};
+    return `${c.segments || state.cyc.items.length} 段／${((c.totalLengthM || 0) / 1000).toFixed(1)} 公里`;
+  }
+  function renderCycleLayer() {
+    if (!state.cycleLayer) initCycleLayer();
+    state.cycleLayer.clearLayers();
+    if (state.mode !== 'sport' || state.sfilter.kind !== 'cycling' || !state.cyc.loaded) return;
+    const batch = [];
+    for (const it of state.cyc.items) {
+      const line = L.polyline(it.l, {
+        color: '#2f7d4f', weight: 2.5, opacity: 0.78, lineCap: 'round', lineJoin: 'round', interactive: true,
+      });
+      line.on('click', () => openCycleDetail(it.id));
+      if (state.hover) {
+        line.bindTooltip(`單車徑段 #${it.o} · ${it.d} · ${fmtShort(it.len)}`, { sticky: true, opacity: 1, className: 'pin-tip' });
+      }
+      batch.push(line);
+    }
+    for (const line of batch) state.cycleLayer.addLayer(line);
+  }
+  function fitCycleNetwork() {
+    if (!state.map || !state.cycleLayer) return;
+    const b = state.cycleLayer.getBounds();
+    if (!b.isValid()) return;
+    const pd = cpListPadding();
+    state.suppressCenterUntil = Date.now() + 650;
+    state.map.fitBounds(b, { paddingTopLeft: pd.tl, paddingBottomRight: pd.br, animate: false });
+    state.sportCenter = visibleMapCenter();
+    state.sportCenterLabel = '全港單車徑網絡';
+  }
+  function ensureCycleNetwork(opts) {
+    opts = opts || {};
+    if (state.mode !== 'sport' || state.sfilter.kind !== 'cycling') return Promise.resolve();
+    return loadCycleTracks().then(() => {
+      if (state.mode !== 'sport' || state.sfilter.kind !== 'cycling') return;
+      if (!state.cycleLayer) initCycleLayer();
+      state.cycleLayer.addTo(state.map);
+      renderCycleLayer();
+      if (opts.fit) fitCycleNetwork();
+      renderSportList();
+    }).catch(() => {
+      if (state.mode === 'sport') {
+        renderSportList();
+        toast('全港單車徑網絡暫時載入唔到', 'info', 2600);
+      }
+    });
+  }
+  function cycleDetailHTML(it) {
+    const start = (it.l && it.l[0]) || [0, 0];
+    const lastMod = (state.cyc.doc && state.cyc.doc.sourceLastModified) || '—';
+    const sourceUrl = (state.cyc.doc && state.cyc.doc.datasetPage) || 'https://data.gov.hk/tc-data/dataset/hk-td-tis_20-cycling-information';
+    const name = `單車徑段 #${it.o}`;
+    return `<div class="detail-inner cycle-detail">
+      <div class="detail-head"><div class="detail-badges"><span class="cat-badge sport">🚴 全港單車徑</span><span class="grp-badge">${esc(it.d || '香港')}</span><span class="grp-badge">運輸署</span></div><button class="icon-btn detail-close" type="button" aria-label="閂返詳情">✕</button></div>
+      <h2 id="detailTitle">${esc(name)}</h2>
+      <p class="detail-en">Cycle Track segment · 全港單車徑網絡</p>
+      <div class="detail-scroll">
+        <div class="info-table">
+          <div class="info-row"><span class="info-k">長度</span><span class="info-v">${esc(fmtShort(it.len))}</span></div>
+          <div class="info-row"><span class="info-k">地區</span><span class="info-v">${esc(it.d || '—')}（按線段中點約數）</span></div>
+          <div class="info-row"><span class="info-k">資料來源</span><span class="info-v">運輸署「單車資訊」— Cycle Tracks</span></div>
+          <div class="info-row"><span class="info-k">圖層</span><span class="info-v">單車徑主線（未包括單車橋／隧道／斜路同單車泊位）</span></div>
+        </div>
+        <div class="detail-actions"><button type="button" class="btn primary nav-btn" data-nav-lat="${start[0]}" data-nav-lng="${start[1]}" data-nav-name="${esc(name)}" data-nav-kind="cycle">🧭 帶我去起點</button><a class="btn ghost as-link" href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">運輸署單車資訊 ↗</a></div>
+        <p class="hint">運輸署單車資訊（Cycle Tracks）建置時快照；官方資料檔 Last-Modified：${esc(lastMod)}。只包括單車徑主線，未包括單車橋／隧道／斜路（CYCRAMP）及公眾單車泊位（CYCPARKSPACE）；實際路面、封閉或維修以運輸署／現場為準。</p>
+        <p class="detail-foot">資料：運輸署、data.gov.hk；本程式非官方，只供參考。</p>
+      </div>
+    </div>`;
+  }
+  function openCycleDetail(id) {
+    const it = state.cyc.byId.get(id);
+    if (!it || state.mode !== 'sport') return;
+    state.detailKind = 'cycle';
+    state.detailId = id;
+    els.detail.hidden = false;
+    els.detail.innerHTML = cycleDetailHTML(it);
+    const close = els.detail.querySelector('.detail-close');
+    if (close) close.addEventListener('click', closeDetail);
+    markActiveCard();
+    const start = (it.l && it.l[0]) || [22.3, 114.17];
+    centerOn(start[0], start[1], { minZoom: 15, bottom: window.innerWidth < 960 ? Math.min(window.innerHeight * 0.72, 760) : 0, right: window.innerWidth < 960 ? 0 : 416 });
+    const cb = els.detail.querySelector('.detail-close');
+    if (cb) cb.focus({ preventScroll: true });
   }
 
   // 公共交通資料（由 build_transit.py 寫入 spots／countryparks／trails 嘅 tr 欄位）
@@ -1689,7 +1813,7 @@
     closeDetail();
     clearTimeout(state.centerTimer); // 取消上一個 mode／動畫留低嘅 moveend 重排 timer
     // 清走目前模式嘅圖層（去玩 markers／泊車 markers／郊野公園 polygons／行山線）
-    for (const k of ['markerLayer', 'parkLayer', 'cpLayer', 'trailLayer', 'sportLayer']) {
+    for (const k of ['markerLayer', 'parkLayer', 'cpLayer', 'trailLayer', 'sportLayer', 'cycleLayer']) {
       if (state[k] && state.map && state.map.hasLayer(state[k])) state.map.removeLayer(state[k]);
     }
     if (mode === 'park') {
@@ -1824,6 +1948,7 @@
       state.sportCenterLabel = '地圖中心';
       rebuildSportMarkers();
       renderSportList();
+      if (state.sfilter.kind === 'cycling') ensureCycleNetwork();
       if (opts.focusId) openSportDetail(opts.focusId);
     } else {
       state.mode = 'explore';
@@ -1870,7 +1995,7 @@
     map.on('moveend', () => {
       if (state.mode !== 'park' && state.mode !== 'country' && state.mode !== 'trail' && state.mode !== 'sport') return;
       if (Date.now() < state.suppressCenterUntil) return;
-      const inDetail = (state.mode === 'park' && state.detailKind === 'park') || (state.mode === 'country' && state.detailKind === 'cp') || (state.mode === 'trail' && state.detailKind === 'trail') || (state.mode === 'sport' && state.detailKind === 'sport');
+      const inDetail = (state.mode === 'park' && state.detailKind === 'park') || (state.mode === 'country' && state.detailKind === 'cp') || (state.mode === 'trail' && state.detailKind === 'trail') || (state.mode === 'sport' && (state.detailKind === 'sport' || state.detailKind === 'cycle'));
       if (inDetail) return;
       clearTimeout(state.centerTimer);
       state.centerTimer = setTimeout(() => {
@@ -1893,7 +2018,7 @@
           state.trailCenterLabel = '地圖中心';
           renderTrailList();
         } else if (state.mode === 'sport') {
-          if (state.detailKind === 'sport' || !state.sport.loaded) return;
+          if (state.detailKind === 'sport' || state.detailKind === 'cycle' || !state.sport.loaded) return;
           state.sportCenter = visibleMapCenter();
           state.sportCenterLabel = '地圖中心';
           renderSportList();
@@ -2241,6 +2366,16 @@
       const it = state.sport.byId.get(state.detailId);
       if (!it) return;
       els.detail.innerHTML = sportDetailHTML(it);
+      const close = els.detail.querySelector('.detail-close');
+      if (close) close.addEventListener('click', closeDetail);
+      const sc2 = els.detail.querySelector('.detail-scroll');
+      if (sc2) sc2.scrollTop = top;
+      return;
+    }
+    if (state.detailKind === 'cycle') {
+      const it = state.cyc.byId.get(state.detailId);
+      if (!it) return;
+      els.detail.innerHTML = cycleDetailHTML(it);
       const close = els.detail.querySelector('.detail-close');
       if (close) close.addEventListener('click', closeDetail);
       const sc2 = els.detail.querySelector('.detail-scroll');
@@ -3003,6 +3138,11 @@
         renderChips();
         rebuildSportMarkers();
         renderSportList();
+        if (state.sfilter.kind === 'cycling') {
+          ensureCycleNetwork({ fit: true });
+        } else if (state.cycleLayer && state.map.hasLayer(state.cycleLayer)) {
+          state.map.removeLayer(state.cycleLayer);
+        }
       } else {
         state.filter.cat = b.dataset.cat;
         renderChips();
@@ -3065,6 +3205,8 @@
         }
         return;
       }
+      const cf = e.target.closest('[data-cycle-fit]');
+      if (cf) { fitCycleNetwork(); renderSportList(); return; }
       const sm = e.target.closest('[data-search-mode]');
       if (sm) {
         const keep = state.squery;

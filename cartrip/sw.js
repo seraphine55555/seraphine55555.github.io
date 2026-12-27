@@ -2,7 +2,7 @@
    - app shell + data：cache-first（更新時改 VERSION，舊 core cache 會喺 activate 清走）
    - OSM 地圖磚：只快取用戶睇過嘅磚，上限 450 張，唔會 bulk pre-fetch
    - 天文台 / 運輸署 API：network-only（app 本身有離線 fallback） */
-const VERSION = 'cartrip-v0.5.2';
+const VERSION = 'cartrip-v0.6.0';
 const CORE_CACHE = VERSION + '-core';
 const TILE_CACHE = 'cartrip-tiles-v1';
 const CORE = [
@@ -12,7 +12,7 @@ const CORE = [
   './manifest.webmanifest',
   './data/spots.json', './data/basemap.json', './data/meta.json',
   './data/carparks.json', './data/meters.json', './data/sensors.json',
-  './data/countryparks.json', './data/trails.json', './data/sports.json',
+  './data/countryparks.json', './data/trails.json', './data/sports.json', './data/cycletracks.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png',
 ];
 const MAX_TILES = 450;

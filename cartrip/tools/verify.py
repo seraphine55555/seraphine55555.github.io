@@ -1222,6 +1222,34 @@ def sports_data_checks():
     ok("sw.js precaches sports.json", "./data/sports.json" in sw)
 
 
+def cycle_tracks_data_checks():
+    section("1f. TRANSPORT DEPARTMENT CYCLE TRACKS DATA CHECKS")
+    doc = load_json("data/cycletracks.json")
+    items = doc.get("items", [])
+    meta = load_json("data/meta.json")
+    cnt = doc.get("counts", {})
+    ok("cycletracks.json: 1,607 TD Cycle Tracks segments / 16,057 points / 210.9 km / 9 districts; HK coords; unique ids; all lines ≥2 points",
+       len(items) == 1607 and cnt.get("segments") == 1607 and cnt.get("points") == 16057
+       and abs(cnt.get("totalLengthM", 0) - 210857.0) < 2 and cnt.get("districts") == 9
+       and len({x["id"] for x in items}) == 1607
+       and all(len(x.get("l") or []) >= 2 for x in items)
+       and all(22.1 <= p[0] <= 22.6 and 113.75 <= p[1] <= 114.5 for x in items for p in x["l"])
+       and all(x.get("d") in DISTRICT_ZH for x in items)
+       and sum(x["n"] for x in doc.get("districtStats", [])) == 1607
+       and abs(sum(x["km"] for x in doc.get("districtStats", [])) - 210.86) < 0.1
+       and os.path.getsize(os.path.join(ROOT, "data/cycletracks.json")) < 600000,
+       f"counts={cnt} size={os.path.getsize(os.path.join(ROOT, 'data/cycletracks.json'))}")
+    sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+    ct = meta.get("cycleTracks", {})
+    ok("cycle tracks source/freshness: TD dataset page + CYCTRACK.kmz + Last-Modified recorded; meta cycleTracks; SW precache",
+       "data.gov.hk" in ct.get("datasetPage", "") and "CYCTRACK.kmz" in ct.get("sourceUrl", "")
+       and "21 Oct 2026" in ct.get("sourceLastModified", "") and ct.get("counts", {}).get("segments") == 1607
+       and "td-cycling-information" in {x.get("id") for x in meta.get("sources", [])}
+       and any("CYCRAMP" in n and "CYCPARKSPACE" in n for n in ct.get("notes", []))
+       and "./data/cycletracks.json" in sw,
+       str(ct.get("sourceLastModified")))
+
+
 def start_server():
     root = os.path.normpath(os.path.join(ROOT, ".."))
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=root)
@@ -2559,6 +2587,23 @@ def browser_checks(spots, url, headed=False):
     time.sleep(0.5)
     ok("sports cycling chip: 24 items & 24 markers",
        ps.locator(".sport-card").count() == 24 and ps.evaluate("window.__cartrip.sportLayer.getLayers().length === 24"))
+    ps.wait_for_function("(()=>{const s=window.__cartrip; return s.cyc.loaded && s.cycleLayer && s.cycleLayer.getLayers().length===1607;})()", timeout=15000)
+    time.sleep(0.5)
+    net_note = ps.locator(".cycle-note").inner_text() if ps.locator(".cycle-note").count() else ""
+    ok("cycling network: 1,607 TD segments rendered on map; note shows 1607 段／210.9 公里／9 區; auto-fits; 24 LCSD cards remain",
+       "1607" in net_note and "210.9" in net_note and "9 區" in net_note
+       and ps.evaluate("(()=>{const s=window.__cartrip; return !!(s.cycleLayer && s.map.hasLayer(s.cycleLayer) && s.cycleLayer.getLayers().length===1607 && s.cyc.doc.counts.points===16057 && s.sportCenterLabel==='全港單車徑網絡');})()"),
+       net_note[:180])
+    ps.evaluate("(()=>{window.__cartrip.cycleLayer.getLayers()[0].fire('click'); return true;})()")
+    ps.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    ctd = ps.locator("#detail").inner_text()
+    ok("cycle segment detail: segment id, district, length, TD source + last-modified, caveat (CYCRAMP/CYCPARKSPACE not included), nav",
+       all(k in ctd for k in ("單車徑段 #1", "南區", "121米", "運輸署", "Last-Modified", "CYCRAMP", "CYCPARKSPACE", "帶我去起點"))
+       and ps.locator("#detail a[href*='data.gov.hk']").count() == 1,
+       ctd[:180].replace("\n", " | "))
+    ps.locator(".detail-close").click()
+    ps.wait_for_selector("#detail", state="hidden")
     ps.fill("#searchInput", "屯門公園")
     time.sleep(0.6)
     ps.locator(".sport-card").first.click()
@@ -2598,7 +2643,7 @@ def browser_checks(spots, url, headed=False):
     time.sleep(1.0)
     ctrl = p4.evaluate("!!navigator.serviceWorker.controller")
     ok("service worker registered & controlling", ctrl)
-    cached = p4.evaluate("caches.open('cartrip-v0.5.2-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
+    cached = p4.evaluate("caches.open('cartrip-v0.6.0-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
     ok("core cache precached spots + parking + country park + trails data", cached)
     ctx4.set_offline(True)
     p4.reload(wait_until="domcontentloaded", timeout=30000)
@@ -2812,6 +2857,7 @@ def main():
     countryparks_data_checks()
     trails_transit_data_checks()
     sports_data_checks()
+    cycle_tracks_data_checks()
     srv = None
     url = args.url
     if not url:
