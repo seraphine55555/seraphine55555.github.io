@@ -206,32 +206,39 @@ def main():
         assert 22.10 <= float(o["la"]) <= 22.60 and 113.75 <= float(o["ln"]) <= 114.50, ("index out of HK", o.get("n"))
         assert str(o["hkfp"]).startswith("https://hkfreeparking.com/parking/"), o.get("hkfp")
         assert not o.get("fees") and not o.get("offers"), f"index entry must not carry fees/offers: {o.get('id')}"
+    third_dom = ("parkhaus.hk", "parkbin.hk", "parkshopguide.weebly.com", "zh.wikipedia.org",
+                 "carparkhero.com", "lhkexpress.com", "facebook.com", "instagram.com", "hkfreeparking.com", "google.com")
+    for o in index_entries:
+        is_third = any(dom in o["web"] for dom in third_dom)
+        assert bool(o.get("third")) == is_third, ("index third flag / source mismatch", o.get("id"), o.get("web"), o.get("third"))
     # 第四批（v0.4.5）：將部分官網索引場升級做完整官網資料（時租＋泊車優惠＋地址／電話）
-    upgrade_path = os.path.join(HERE, "curated", "upgrade_facts.json")
-    upgrade_doc = json.load(open(upgrade_path, encoding="utf-8"))
+    # v0.4.6：再升級 33 場（cached official text pages）；官網冇列嘅欄位照實留空
     upgraded = []
-    for f in upgrade_doc.get("malls", []):
-        for key in ("id", "n", "mall", "alias", "kw", "d", "a", "fees", "offers", "web", "hkfp", "la", "ln"):
-            assert f.get(key), f"upgrade_facts 缺 {key}: {f.get('id')}"
-        assert f["id"].startswith("index|hkfp_"), ("upgrade id must keep original index id", f.get("id"))
-        assert f["d"] in DISTRICT_ZH, ("upgrade bad district", f.get("n"), f.get("d"))
-        assert 22.10 <= float(f["la"]) <= 22.60 and 113.75 <= float(f["ln"]) <= 114.50, ("upgrade out of HK", f.get("n"))
-        assert str(f["hkfp"]).startswith("https://hkfreeparking.com/parking/"), f.get("hkfp")
-        assert isinstance(f["fees"], list) and f["fees"], f.get("id")
-        assert isinstance(f["offers"], list) and f["offers"], f.get("id")
-        assert not any(dom in f["web"] for dom in ("carparkhero.com", "lhkexpress.com", "facebook.com", "hkfreeparking.com")), f.get("web")
-        obj = {k: v for k, v in f.items()}
-        obj["src"] = "curated"
-        obj["mc"] = "official2"
-        obj["checkedAt"] = f.get("checkedAt") or upgrade_doc.get("checkedAt") or today
-        upgraded.append(obj)
+    for upgrade_name in ("upgrade_facts.json", "upgrade_facts_b2.json"):
+        upgrade_doc = json.load(open(os.path.join(HERE, "curated", upgrade_name), encoding="utf-8"))
+        for f in upgrade_doc.get("malls", []):
+            for key in ("id", "n", "mall", "alias", "kw", "d", "fees", "offers", "web", "hkfp", "la", "ln"):
+                assert f.get(key) is not None, f"{upgrade_name} 缺 {key}: {f.get('id')}"
+            assert f["id"].startswith("index|hkfp_"), ("upgrade id must keep original index id", f.get("id"))
+            assert f["d"] in DISTRICT_ZH, ("upgrade bad district", f.get("n"), f.get("d"))
+            assert 22.10 <= float(f["la"]) <= 22.60 and 113.75 <= float(f["ln"]) <= 114.50, ("upgrade out of HK", f.get("n"))
+            assert str(f["hkfp"]).startswith("https://hkfreeparking.com/parking/"), f.get("hkfp")
+            assert isinstance(f["fees"], list) and isinstance(f["offers"], list), f.get("id")
+            assert f["fees"] or f["offers"], ("upgrade needs fees or offers", f.get("id"))
+            assert not any(dom in f["web"] for dom in third_dom), f.get("web")
+            obj = {k: v for k, v in f.items()}
+            obj["src"] = "curated"
+            obj["mc"] = f.get("mc") or "official2"
+            obj["checkedAt"] = f.get("checkedAt") or upgrade_doc.get("checkedAt") or today
+            upgraded.append(obj)
+    third_index = [o for o in index_entries if o.get("third")]
     assert len({u["id"] for u in upgraded}) == len(upgraded), "duplicate upgrade ids"
     index_ids = {o["id"] for o in index_entries}
     assert {u["id"] for u in upgraded} <= index_ids, "upgrade id not found in hkfp_index_entries"
     index_entries = [o for o in index_entries if o["id"] not in {u["id"] for u in upgraded}]
     curated = fortune + other + upgraded
     assert len({c["id"] for c in curated}) == len(curated), "duplicate curated ids after upgrades"
-    print(f"  upgraded from index: {len(upgraded)} | remaining index entries: {len(index_entries)}")
+    print(f"  upgraded from index: {len(upgraded)} | remaining index entries: {len(index_entries)} | third-party-only index: {len(third_index)}")
     print(f"  upgraded: {', '.join(u['n'] for u in upgraded)}")
     cps.extend(upgraded)
     assert len({c["id"] for c in cps + index_entries}) == len(cps) + len(index_entries), "duplicate index ids"
@@ -263,13 +270,15 @@ def main():
         "fortuneCount": len(fortune),
         "otherCount": len(other) + len(upgraded),
         "upgradedFromIndex": len(upgraded),
-        "source": "Fortune Malls 官方交通頁（11 商場）＋指定商場官方泊車頁（ifc、海港城、又一城、朗豪坊、太古城中心、荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場）＋由官網索引升級嘅 10 個商場／商場停車場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）",
+        "upgradedFromIndexV045": 10,
+        "upgradedFromIndexV046": len(upgraded) - 10,
+        "source": "Fortune Malls 官方交通頁（11 商場）＋指定商場官方泊車頁（ifc、海港城、又一城、朗豪坊、太古城中心、荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場）＋由官網索引升級嘅 43 場（v0.4.5 10 場；v0.4.6 33 場：MegaBox、太古坊、黃埔天地、皇室堡、新港中心、奧海城 1 期／2 期 3 期、澳南海岸 3 場、the pulse、WTC、新太陽廣場、西九龍中心、8 咪半、南豐紗廠、駿景廣場、粉嶺中心、逸峯廣場、大埔超級城 A-D 區、卓爾廣場、淘大商場、雅蘭中心、家樂坊、荷李活商業中心、The Henderson、將軍澳廣場、瓊林街 83 號、九龍城廣場、西九文化區、三布目，以及海悅豪園、南豐廣場）",
         "malls": [{"id": c["id"], "name": c["n"], "mall": c.get("mall") or "", "web": c.get("web") or "",
                    "mc": c.get("mc") or "", "hkfp": c.get("hkfp") or ""} for c in curated],
         "replaced": replaced,
         "notes": [
             "商場官網泊車資料：只係建置時靜態收費、優惠、地址、電話；冇即時空位；官網頁未提供開放時間嘅，唔會自行補上。",
-            "Fortune Malls 11 個商場由官網交通頁解析（包括 +WOO 嘉湖／嘉湖銀座）；另外 11 個大型商場（14 個停車場）由 mall_facts.json 人手整理；v0.4.5 再將 10 個官網索引場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）升級做完整官網資料（時租＋泊車優惠＋地址／電話），來源見每筆 web。",
+            "Fortune Malls 11 個商場由官網交通頁解析（包括 +WOO 嘉湖／嘉湖銀座）；另外 11 個大型商場（14 個停車場）由 mall_facts.json 人手整理；v0.4.5 再將 10 個官網索引場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）升級做完整官網資料（時租＋泊車優惠＋地址／電話）；v0.4.6 再升級 33 場（見 upgrade_facts_b2.json）；來源見每筆 web。",
             "收費及優惠以商場最新公布為準；官網版權屬各商場／營辦商，呢度只摘錄事實資料。",
             "商場停車場通常只限顧客／消費優惠；私人屋苑月租場通常只限住戶，唔保證對外開放。",
             "HK泊車優惠（hkfreeparking.com）只用作發現商場／官方來源連結同第三方比較連結；冇複製佢嘅文章、描述、試算或整理表格，亦冇大量自動抓取其內容入資料庫。",
@@ -288,24 +297,31 @@ def main():
             "coveredNearbySameEstateOrMall": covered_nearby,
             "indexAdded": index_added_total,
             "upgradedToCurated": len(upgraded),
+            "upgradedToCuratedV045": 10,
+            "upgradedToCuratedV046": len(upgraded) - 10,
             "remainingIndex": len(index_entries),
+            "thirdPartyOnlyIndex": len(third_index),
             "skippedThirdPartyOrCovered": len(index_skipped),
         },
         "skipped": index_skipped,
         "notes": [
             "官網索引只包含場名、官網泊車頁連結、HK泊車優惠比較連結同地圖座標；冇收費、優惠、描述、FAQ 或文章。",
             "收費／優惠未由官網核實：好多官網頁只有海報圖、PDF、登入或反爬（例如領展 linkhk Cloudflare、民坊海報圖、房委會通用 PDF），所以 UI 明示「官網索引（收費未核實）、非即時」，唔會由第三方補數字。",
-            f"318 個 HK泊車優惠索引頁：172 個以名稱／距離配對到現有資料、{covered_nearby} 個同現有場地同名或同邨近距離視為已覆蓋、{index_added_total} 個曾加入做官網索引（v0.4.5 已將其中 {len(upgraded)} 個升級做完整官網資料，{len(index_entries)} 個仍為官網索引）、{len(index_skipped)} 個第三方來源或已覆蓋（海港城已由 curated 4 場覆蓋）未加。",
-            "搜尋 0 結果提供 HK泊車優惠外部連結；每筆官網索引詳情提供官方泊車頁同 HK泊車優惠比較連結。",
+            f"318 個 HK泊車優惠索引頁：172 個以名稱／距離配對到現有資料、{covered_nearby} 個同現有場地同名或同邨近距離視為已覆蓋、{index_added_total} 個曾加入做官網索引（v0.4.5 及 v0.4.6 共將其中 {len(upgraded)} 個升級做完整官網資料，{len(index_entries)} 個仍為官網索引）、{len(index_skipped)} 個第三方來源或已覆蓋（海港城已由 curated 4 場覆蓋）未加。",
+            f"官網索引之中有 {len(third_index)} 個（parkhaus.hk 12、parkbin.hk 2、weebly 1、wikipedia 1）只找到第三方停車場資料頁，未找到官方頁；UI 標「第三方索引」及「第三方資料頁（非官方）」，唔會當官方資料。",
+            "搜尋 0 結果提供 HK泊車優惠外部連結；每筆官網索引詳情提供泊車資料頁同 HK泊車優惠比較連結（third=true 者標明第三方）。",
         ],
     }
     notes = parking.setdefault("notes", [])
-    index_note = f"官網索引（v0.4.4／v0.4.5）：HK泊車優惠 318 個索引頁之中，{index_added_total} 個曾加入做「官網索引」；v0.4.5 已將其中 {len(upgraded)} 個升級做完整官網資料（時租／泊車優惠），其餘 {len(index_entries)} 個仍只係場名、官方泊車頁連結、HK泊車優惠比較連結同座標，收費／優惠未經官網核實。172 個已在現有資料、{covered_nearby} 個同名／同邨近距離視為已覆蓋、{len(index_skipped)} 個第三方來源或已覆蓋未加。"
+    index_note = f"官網索引（v0.4.4／v0.4.5／v0.4.6）：HK泊車優惠 318 個索引頁之中，{index_added_total} 個曾加入做「官網索引」；v0.4.5（10 個）及 v0.4.6（33 個）共將 {len(upgraded)} 個升級做官網資料，其餘 {len(index_entries)} 個仍只係場名、泊車資料頁連結、HK泊車優惠比較連結同座標，收費／優惠未經官網核實（其中 {len(third_index)} 個只有第三方資料頁連結，已標 third）。172 個已在現有資料、{covered_nearby} 個同名／同邨近距離視為已覆蓋、{len(index_skipped)} 個第三方來源或已覆蓋未加。"
     if index_note not in notes:
         notes.append(index_note)
-    upgrade_note = f"官網資料升級（v0.4.5）：{len(upgraded)} 個原本官網索引場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）已由官方泊車頁／官方活動頁補齊時租、泊車優惠、地址／電話；全部標明建置時資料、非即時；仍然冇抄 HK泊車優惠嘅收費／優惠內容。"
+    upgrade_note = "官網資料升級（v0.4.5／v0.4.6）：v0.4.5 升級 10 場（圍方、THE SOUTHSIDE、海趣坊、恒福商場、上水中心、迎海薈、We Go Mall、YOHO PLUS、西沙 GO PARK、新港城中心）；v0.4.6 再升級 33 場（MegaBox、太古坊、黃埔天地、皇室堡、新港中心、奧海城 1 期／2 期 3 期、澳南海岸 3 場、the pulse、WTC、新太陽廣場、西九龍中心、8 咪半、南豐紗廠、駿景廣場、粉嶺中心、逸峯廣場、大埔超級城 A-D 區、卓爾廣場、淘大商場、雅蘭中心、家樂坊、荷李活商業中心、The Henderson、將軍澳廣場、瓊林街 83 號、九龍城廣場、西九文化區、三布目、海悅豪園、南豐廣場）。全部由官方泊車頁／官方活動頁摘錄，標明建置時、非即時；部分官網只列時租或只列泊車優惠，缺欄位照實留空；仍然冇抄 HK泊車優惠內容。"
     if upgrade_note not in notes:
         notes.append(upgrade_note)
+    third_note = "第三方索引（v0.4.6）：官網索引中 16 個（parkhaus.hk 12、parkbin.hk 2、parkshopguide.weebly.com 1、zh.wikipedia.org 1）只有第三方停車場資料頁，未找到官方頁；UI 標「第三方索引」／「第三方資料頁（非官方）」，冇用佢哋嘅收費／優惠做官網資料。"
+    if third_note not in notes:
+        notes.append(third_note)
     curated_note = "商場官網泊車資料＝Fortune Malls 官方交通頁 11 個商場（包括 +WOO 嘉湖／嘉湖銀座、置富第一城、馬鞍山廣場、都會駅、置富都會、麗港城商場、麗城薈、華都大道、映灣薈、銀禧薈、荃薈）；只係建置時靜態收費、地址、電話，冇即時空位；收費以商場最新公布為準。"
     if curated_note not in notes:
         notes.append(curated_note)

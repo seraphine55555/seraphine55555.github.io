@@ -1,0 +1,875 @@
+{
+ "checkedAt": "2026-12-27",
+ "note": "v0.4.6 第二批：官網索引 33 場升級做完整官網資料（時租／泊車優惠；部分只有官方優惠或時租，已照實標示）；官方頁逐項摘錄，非即時。",
+ "malls": [
+  {
+   "id": "index|hkfp_maritime-bay",
+   "n": "海悅豪園",
+   "mall": "海悅豪園",
+   "alias": "海悅豪園 Maritime Bay",
+   "kw": "海悅豪園 西貢區 商場 泊車 停車場",
+   "la": 22.314616,
+   "ln": 114.26564,
+   "d": "西貢區",
+   "a": "新界將軍澳培成路18號",
+   "ph": "2246 3219 / 2706 1647",
+   "fees": [
+    "時租：平日日間（08:00–18:00）HK$21；夜間（18:00–08:00）HK$25；星期六、日及公眾假期日間／夜間均 HK$25",
+    "日泊（平日 08:00–20:00）HK$110；每 24 小時收費 N/A"
+   ],
+   "offers": [
+    "星期一至日 10:00–21:30（以入車時間計算）：憑商場／街市最多 2 張即日機印發票，購物消費滿 HK$200 或以上 → 1 小時免費泊車",
+    "只適用於一般私家車；不可與其他泊車優惠同時使用；須出示電子貨幣付款存根"
+   ],
+   "notes": [
+    "Link 領展官方泊車指南（官網頁）；非即時；以現場公布為準"
+   ],
+   "web": "https://www.linkhk.com/tc/parking/103",
+   "hkfp": "https://hkfreeparking.com/parking/maritime-bay",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_nan-fung-plaza",
+   "n": "南豐廣場",
+   "mall": "南豐廣場",
+   "alias": "南豐廣場 Nan Fung Plaza",
+   "kw": "南豐廣場 西貢區 商場 泊車 停車場",
+   "la": 22.314429,
+   "ln": 114.263839,
+   "d": "西貢區",
+   "a": "新界將軍澳培成路8號",
+   "ph": "",
+   "fees": [
+    "時租：平日 HK$18；星期六、日及公眾假期 HK$22",
+    "每 12／24 小時收費 N/A"
+   ],
+   "offers": [
+    "星期一至日 10:00–21:30（以入車時間計算）：憑商場最多 3 張即日機印發票，購物消費滿 HK$300 或以上 → 2 小時免費泊車",
+    "其中一張消費單據由商場內食肆簽發 → 額外 2 小時免費泊車",
+    "只適用於一般私家車；須出示電子貨幣付款存根"
+   ],
+   "notes": [
+    "Link 領展官方泊車指南（官網頁）；官網電話 N/A；非即時"
+   ],
+   "web": "https://www.linkhk.com/tc/parking/102",
+   "hkfp": "https://hkfreeparking.com/parking/nan-fung-plaza",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_megabox",
+   "n": "MegaBox",
+   "mall": "MegaBox",
+   "alias": "MegaBox",
+   "kw": "MegaBox 觀塘區 商場 泊車 停車場",
+   "la": 22.319788,
+   "ln": 114.208489,
+   "d": "觀塘區",
+   "a": "九龍九龍灣宏照道38號（企業廣場5期）",
+   "ph": "2989 3000",
+   "fees": [
+    "首 30 分鐘 HK$10；次 30 分鐘 HK$25；其後每小時 HK$35",
+    "夜泊優惠（18:00–翌日10:00）HK$80（地庫、L5–L16）",
+    "只接受八達通付款"
+   ],
+   "offers": [
+    "食肆即日單一電子貨幣消費滿 HK$100 或零售滿 HK$200 → 3 小時",
+    "憑即日影藝戲院戲票 2 張或購買 2 張即日 Mega Ice 溜冰券收據 → 2 小時",
+    "優惠 1 及 2 可同時使用，每車每日最多換領一次，合共最多 5 小時",
+    "Mega Point 換領免費泊車（最多 5 小時；不可與其他免費泊車同時使用）；須先登記免觸式泊車"
+   ],
+   "notes": [
+    "摘自 MegaBox 官方泊車頁（建置時）；非即時；以官網為準",
+    "電動車充電站位於地庫及 L15（JOVE／Tesla 查詢電話見官網）"
+   ],
+   "web": "https://www.megabox.com.hk/visit_us.php?lang=tchi&mid=",
+   "hkfp": "https://hkfreeparking.com/parking/megabox",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_taikoo-place",
+   "n": "太古坊",
+   "mall": "太古坊",
+   "alias": "太古坊 Taikoo Place",
+   "kw": "太古坊 東區 商場 泊車 停車場",
+   "la": 22.286704,
+   "ln": 114.210373,
+   "d": "東區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "凡於太古城中心任何商戶*、太古城或 EAST Hong Kong 食肆及太古坊指定商戶憑即日電子消費滿指定金額，即可換領免費泊車優惠；最多 5 小時",
+    "官網表格列有『港幣 300 元或以上 或 2 張同日 MOViE MOViE Cityplaza 戲票票尾』及 3／5 小時等組合；詳情以官網表格為準",
+    "換領處：太古城中心 B2 免費泊車換領處（08:00–23:59）"
+   ],
+   "notes": [
+    "摘自太古坊官方免費泊車頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://www.taikooplace.com/zh-hk/our-community/free-parking-at-taikoo-place",
+   "hkfp": "https://hkfreeparking.com/parking/taikoo-place",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_the-whampoa",
+   "n": "黃埔天地",
+   "mall": "黃埔天地",
+   "alias": "黃埔天地 Whampoa",
+   "kw": "黃埔天地 九龍城區 商場 泊車 停車場",
+   "la": 22.304564,
+   "ln": 114.189053,
+   "d": "九龍城區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "黃埔天地（全日）：星期一至五消費滿 HK$200 → 2 小時；17:00–00:00 入車，額外 1 張指定食肆滿 HK$100 或 2 張即日新光黃埔戲票 → 額外 1 小時",
+    "星期六、日及公眾假期：消費滿 HK$200 → 1 小時；滿 HK$400 → 2 小時；出示 W+ 會籍 → 額外 1 小時",
+    "海濱廣場：星期一至五 18:00–00:00 消費滿 HK$200 → 2 小時；星期六、日及公眾假期消費滿 HK$200 → 1 小時、滿 HK$400 → 2 小時；W+ 會籍額外 1 小時",
+    "須憑即日單一機印發票及對應單一電子貨幣付款存根；只接受指定電子貨幣"
+   ],
+   "notes": [
+    "摘自黃埔天地官方泊車優惠頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://www.thewhampoa.com/list/detail-670.html",
+   "hkfp": "https://hkfreeparking.com/parking/the-whampoa",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_windsor-house",
+   "n": "皇室堡",
+   "mall": "皇室堡",
+   "alias": "皇室堡 Windsor House",
+   "kw": "皇室堡 灣仔區 商場 泊車 停車場",
+   "la": 22.280402,
+   "ln": 114.186458,
+   "d": "灣仔區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "星期一至四（公眾假期除外）：消費滿 HK$200 → 1 小時；滿 HK$400 → 2 小時；滿 HK$500 → 3 小時",
+    "星期五、六、日及公眾假期：消費滿 HK$300 → 1 小時；滿 HK$500 → 2 小時；滿 HK$600 → 3 小時",
+    "午市泊車優惠（星期一至四 11:00–17:00，指定餐飲商戶）：滿 HK$100 → 1 小時；滿 HK$200 → 2 小時；午市餐飲＋任何商戶單據可達 5 小時",
+    "最多 2 張不同商戶即日機印單據；登記時間 10:00–23:59；換領地點：地下顧客服務中心",
+    "受條款約束；詳情：https://www.windsorhouse.hk/promotion/freeparking/"
+   ],
+   "notes": [
+    "摘自皇室堡官方泊車頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://www.windsorhouse.hk/index.php?sec=event&id=178&lang=tc",
+   "hkfp": "https://hkfreeparking.com/parking/windsor-house",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_silvercord",
+   "n": "新港中心",
+   "mall": "新港中心",
+   "alias": "新港中心 Silvercord",
+   "kw": "新港中心 油尖旺區 商場 泊車 停車場",
+   "la": 22.297465,
+   "ln": 114.169013,
+   "d": "油尖旺區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "顧客於新港中心指定商戶消費滿指定金額（最多 2 張不同指定商戶即日機印單據，每張須滿 HK$100），可登記換領免費泊車（官網：高達 3 小時）",
+    "登記地點：新港中心 1 樓顧客服務中心（10:00–21:59）；辦理地點：The ONE UG2 顧客服務中心（10:00–23:59）",
+    "優惠受條款約束；以官網及場內公布為準"
+   ],
+   "notes": [
+    "摘自新港中心官方泊車頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://www.silvercord.hk/zh-hk/promotion-details/11",
+   "hkfp": "https://hkfreeparking.com/parking/silvercord",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_olympian-city-1",
+   "n": "奧海城1期",
+   "mall": "奧海城1期",
+   "alias": "奧海城1期",
+   "kw": "奧海城1期 油尖旺區 商場 泊車 停車場",
+   "la": 22.319143,
+   "ln": 114.158457,
+   "d": "油尖旺區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "S⁺ REWARDS 會員尊享泊車優惠（由 2026-09-14 起只限會員）：於奧海城商戶即日電子消費滿指定金額，透過 S⁺ REWARDS 手機應用程式上載合資格收據，同一交易可憑已批核消費兌換最多 2 小時泊車優惠",
+    "亦可使用 S⁺ REWARDS 點數兌換最多 2 小時免費泊車時數",
+    "星期一至五（公眾假期除外）：消費滿 HK$200／6 點 → 1 小時；滿 HK$400／12 點 → 2 小時（1 期及 2／3 期停車場）；星期六、日及公眾假期條件見官網",
+    "換領登記處：1 期 UG/F 禮賓處 2271 4168；2 期 UG/F 禮賓處 2740 4108；3 期 UG/F 禮賓處 2273 4582"
+   ],
+   "notes": [
+    "摘自奧海城官方泊車資訊頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://www.olympiancity.com.hk/tc/Promotion/400",
+   "hkfp": "https://hkfreeparking.com/parking/olympian-city-1",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_olympian-city-2",
+   "n": "奧海城2期3期",
+   "mall": "奧海城2期3期",
+   "alias": "奧海城2期3期",
+   "kw": "奧海城2期3期 油尖旺區 商場 泊車 停車場",
+   "la": 22.316736,
+   "ln": 114.161593,
+   "d": "油尖旺區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "S⁺ REWARDS 會員尊享泊車優惠（由 2026-09-14 起只限會員）：於奧海城商戶即日電子消費滿指定金額，透過 S⁺ REWARDS 手機應用程式上載合資格收據，同一交易可憑已批核消費兌換最多 2 小時泊車優惠",
+    "亦可使用 S⁺ REWARDS 點數兌換最多 2 小時免費泊車時數",
+    "星期一至五（公眾假期除外）：消費滿 HK$200／6 點 → 1 小時；滿 HK$400／12 點 → 2 小時（1 期及 2／3 期停車場）；星期六、日及公眾假期條件見官網",
+    "換領登記處：1 期 UG/F 禮賓處 2271 4168；2 期 UG/F 禮賓處 2740 4108；3 期 UG/F 禮賓處 2273 4582"
+   ],
+   "notes": [
+    "摘自奧海城官方泊車資訊頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://www.olympiancity.com.hk/tc/Promotion/400",
+   "hkfp": "https://hkfreeparking.com/parking/olympian-city-2",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_osouth-coast-monterey-place",
+   "n": "澳南海岸 Monterey Place",
+   "mall": "澳南海岸 Monterey Place",
+   "alias": "澳南海岸 Monterey Place",
+   "kw": "澳南海岸 Monterey Place 西貢區 商場 泊車 停車場",
+   "la": 22.302485,
+   "ln": 114.261672,
+   "d": "西貢區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "星期一至五：於 Monterey Place／Capri Place／Savannah Place 商場內消費每滿 HK$200 → 即日 2 小時免費泊車（每日最多 2 小時）",
+    "星期六、日及公眾假期：消費每滿 HK$300 → 2 小時免費泊車（每日最多 2 小時）",
+    "每次換領最多 3 張商戶電子收據；每套收據只適用於一部車輛；須出示同日正本收據及八達通"
+   ],
+   "notes": [
+    "摘自澳南海岸官方泊車優惠頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://osouthcoast.com/tc/promotions-events/parking-privilege",
+   "hkfp": "https://hkfreeparking.com/parking/osouth-coast-monterey-place",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_osouth-coast-capri-place",
+   "n": "澳南海岸 Capri Place",
+   "mall": "澳南海岸 Capri Place",
+   "alias": "澳南海岸 Capri Place",
+   "kw": "澳南海岸 Capri Place 西貢區 商場 泊車 停車場",
+   "la": 22.303236,
+   "ln": 114.256817,
+   "d": "西貢區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "星期一至五：於 Monterey Place／Capri Place／Savannah Place 商場內消費每滿 HK$200 → 即日 2 小時免費泊車（每日最多 2 小時）",
+    "星期六、日及公眾假期：消費每滿 HK$300 → 2 小時免費泊車（每日最多 2 小時）",
+    "每次換領最多 3 張商戶電子收據；每套收據只適用於一部車輛；須出示同日正本收據及八達通"
+   ],
+   "notes": [
+    "摘自澳南海岸官方泊車優惠頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://osouthcoast.com/tc/promotions-events/parking-privilege",
+   "hkfp": "https://hkfreeparking.com/parking/osouth-coast-capri-place",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_osouth-coast-savannah-place",
+   "n": "澳南海岸 Savannah Place",
+   "mall": "澳南海岸 Savannah Place",
+   "alias": "澳南海岸 Savannah Place",
+   "kw": "澳南海岸 Savannah Place 西貢區 商場 泊車 停車場",
+   "la": 22.305735,
+   "ln": 114.263872,
+   "d": "西貢區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "星期一至五：於 Monterey Place／Capri Place／Savannah Place 商場內消費每滿 HK$200 → 即日 2 小時免費泊車（每日最多 2 小時）",
+    "星期六、日及公眾假期：消費每滿 HK$300 → 2 小時免費泊車（每日最多 2 小時）",
+    "每次換領最多 3 張商戶電子收據；每套收據只適用於一部車輛；須出示同日正本收據及八達通"
+   ],
+   "notes": [
+    "摘自澳南海岸官方泊車優惠頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://osouthcoast.com/tc/promotions-events/parking-privilege",
+   "hkfp": "https://hkfreeparking.com/parking/osouth-coast-savannah-place",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_the-pulse",
+   "n": "the pulse",
+   "mall": "the pulse",
+   "alias": "The Pulse",
+   "kw": "the pulse 南區 商場 泊車 停車場",
+   "la": 22.235909,
+   "ln": 114.19794,
+   "d": "南區",
+   "a": "淺水灣海灘道28號",
+   "ph": "",
+   "fees": [
+    "時租：星期一至四 HK$28／小時；星期五至日及公眾假期 07:00–22:59 HK$44／小時、23:00–06:59 HK$28／小時"
+   ],
+   "offers": [
+    "星期一至五：以電子貨幣單一消費滿 HK$200 或以上 → 2 小時免費泊車",
+    "星期六、日及公眾假期：以電子貨幣單一消費滿 HK$400 或以上 → 2 小時免費泊車",
+    "須出示同日單一收據及泊車票到 L2 禮賓服務部辦理；約 50 個車位"
+   ],
+   "notes": [
+    "摘自 the pulse 官方泊車服務頁（建置時）；非即時；設 Tesla 超級充電器"
+   ],
+   "web": "https://www.thepulse.com.hk/parking",
+   "hkfp": "https://hkfreeparking.com/parking/the-pulse",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_wtc-mall",
+   "n": "WTC 世貿中心",
+   "mall": "WTC 世貿中心",
+   "alias": "WTC 世貿中心",
+   "kw": "WTC 世貿中心 灣仔區 商場 泊車 停車場",
+   "la": 22.28195,
+   "ln": 114.184173,
+   "d": "灣仔區",
+   "a": "",
+   "ph": "",
+   "fees": [
+    "時租：星期一至四（公眾假期除外）08:00–23:00 HK$40／小時；星期五至日及公眾假期 08:00–23:00 HK$48／小時",
+    "夜泊：星期一至五（公眾假期除外）23:00–08:00 HK$10／小時",
+    "日泊：星期一至四（公眾假期除外）08:00–18:00 HK$220"
+   ],
+   "offers": [
+    "常設免費泊車：The Point 會員於 wwwtc mall 地庫至 L13 商戶即日電子貨幣消費滿指定金額（最多 2 張不同商戶或單一商戶收據，每張須超過 HK$100）",
+    "入車時間 10:00–23:00；每輛私家車每次最多 5 小時免費泊車；The Point 積分最多換 3 小時",
+    "每位顧客每日只可透過即日消費及／或 The Point 積分換領各 1 次；詳情見官網"
+   ],
+   "notes": [
+    "摘自 wwwtc mall 官方泊車頁（建置時）；非即時；收費只供參考"
+   ],
+   "web": "https://www.wwwtc.hk/tc/parking",
+   "hkfp": "https://hkfreeparking.com/parking/wtc-mall",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_the-sun-arcade",
+   "n": "新太陽廣場",
+   "mall": "新太陽廣場",
+   "alias": "新太陽廣場 The Sun Arcade",
+   "kw": "新太陽廣場 油尖旺區 商場 泊車 停車場",
+   "la": 22.296706,
+   "ln": 114.169582,
+   "d": "油尖旺區",
+   "a": "",
+   "ph": "",
+   "fees": [
+    "時租私家車 HK$34／小時（最低泊車收費時數 2 小時；不足 1 小時作 1 小時計算）"
+   ],
+   "offers": [
+    "憑新太陽廣場內威信停車場時租及有效發票，可享免費泊車優惠；入車時間 11:00–21:30；每次最多 3 小時",
+    "須於 1 樓禮賓服務部出示有效發票及時租車票辦理；最多 2 張 DFS 旗下香港 T 廣場廣東道店不同商戶即日機印發票正本",
+    "每位顧客每日最多換領 1 次；已付車費不可退回"
+   ],
+   "notes": [
+    "摘自新太陽廣場官方泊車優惠條款（建置時）；非即時；官網未列免費泊車消費門檻（見官網／海報）"
+   ],
+   "web": "https://www.dfs.com/tc/hong-kong/tcr-parking-terms-and-conditions",
+   "hkfp": "https://hkfreeparking.com/parking/the-sun-arcade",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_dragon-centre",
+   "n": "西九龍中心 (Dragon Centre)",
+   "mall": "西九龍中心 (Dragon Centre)",
+   "alias": "西九龍中心 Dragon Centre",
+   "kw": "西九龍中心 (Dragon Centre) 深水埗區 商場 泊車 停車場",
+   "la": 22.331105,
+   "ln": 114.159795,
+   "d": "深水埗區",
+   "a": "",
+   "ph": "",
+   "fees": [
+    "其後每小時 HK$40／小時；首 1 小時免費只適用於已完成登記租戶（須到 1 樓車場辦事處辦理）",
+    "夜泊優惠時段：首晚 21:00 至翌日 08:00（金額見官網／海報）",
+    "只接受八達通、VISA 卡付款"
+   ],
+   "offers": [
+    "星期一至五電子消費滿 HK$200 或以上 → 最高 2 小時免費泊車",
+    "星期六、日及公眾假期電子消費滿 HK$300 或以上 → 最高 2 小時免費泊車",
+    "最多累積 5 張不同商戶電子消費收據；不同時段劃分及詳情見海報"
+   ],
+   "notes": [
+    "摘自西九龍中心官方泊車頁（建置時）；非即時；車場查詢 2307 9052"
+   ],
+   "web": "https://dragoncentre.com.hk/parking",
+   "hkfp": "https://hkfreeparking.com/parking/dragon-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_cdw-building",
+   "n": "8咪半停車場(中染大廈停車場)",
+   "mall": "8咪半停車場(中染大廈停車場)",
+   "alias": "8咪半／中染大廈",
+   "kw": "8咪半停車場(中染大廈停車場) 荃灣區 商場 泊車 停車場",
+   "la": 22.375525,
+   "ln": 114.110991,
+   "d": "荃灣區",
+   "a": "",
+   "ph": "",
+   "fees": [
+    "首 24 小時後泊車收費每小時 HK$40（官網未列首 24 小時正常時租）"
+   ],
+   "offers": [
+    "顧客凡於 8 咪半消費每滿 HK$100 → 當日 1 小時免費泊車；每張滿 HK$100 單據換 1 小時，最多滿 HK$300 換 3 小時",
+    "每輛私家車每日最多 3 小時；每次只可使用 1 張消費單據；須於取車前到 1 樓禮賓部辦理（09:00–23:00）"
+   ],
+   "notes": [
+    "摘自 8 咪半官方泊車服務頁（建置時）；非即時；只適用私家車"
+   ],
+   "web": "https://www.eightandahalf.com.hk/zh-TW/Getting-There/Parking",
+   "hkfp": "https://hkfreeparking.com/parking/cdw-building",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_the-mills",
+   "n": "南豐紗廠",
+   "mall": "南豐紗廠",
+   "alias": "南豐紗廠 The Mills",
+   "kw": "南豐紗廠 荃灣區 商場 泊車 停車場",
+   "la": 22.37497,
+   "ln": 114.110188,
+   "d": "荃灣區",
+   "a": "荃灣白田壩街45號",
+   "ph": "",
+   "fees": [
+    "時租 HK$25（只適用於私家車）"
+   ],
+   "offers": [
+    "星期一至五（公眾假期除外）消費滿 HK$200 → 1 小時；滿 HK$300 → 2 小時",
+    "星期六、日及公眾假期消費滿 HK$400 → 1 小時；滿 HK$600 → 2 小時",
+    "最多 3 張即日商戶機印電子支付收據；須於 10:00–22:00 到 G/F 紗廠坊顧客服務中心辦理"
+   ],
+   "notes": [
+    "摘自南豐紗廠官方泊車頁（建置時）；非即時"
+   ],
+   "web": "https://www.themills.com.hk/visit-us/parking/",
+   "hkfp": "https://hkfreeparking.com/parking/the-mills",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_plaza-ascot",
+   "n": "駿景廣場",
+   "mall": "駿景廣場",
+   "alias": "駿景廣場 Plaza Ascot",
+   "kw": "駿景廣場 沙田區 商場 泊車 停車場",
+   "la": 22.399019,
+   "ln": 114.201033,
+   "d": "沙田區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "由 2026-12-16 起，所有免費泊車優惠只適用於 MTR Mobile 會員；須出示不多於 1 張即日有效商戶電子消費單據正本及相符電子貨幣付款存根",
+    "星期一至五：即日電子消費滿 HK$150 → 1 小時；滿 HK$200 或以上 → 2 小時",
+    "星期六、日及公眾假期：滿 HK$200 或以上 → 1 小時",
+    "只適用於駿景廣場時租停車場；非會員以每小時泊車費用計算"
+   ],
+   "notes": [
+    "摘自駿景廣場官方泊車頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://www.plazaascot.com/tch/promotions/pa-free-parking-privilege",
+   "hkfp": "https://hkfreeparking.com/parking/plaza-ascot",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_fanling-centre",
+   "n": "粉嶺中心",
+   "mall": "粉嶺中心",
+   "alias": "粉嶺中心 Fanling Centre",
+   "kw": "粉嶺中心 北區 商場 泊車 停車場",
+   "la": 22.490552,
+   "ln": 114.141396,
+   "d": "北區",
+   "a": "",
+   "ph": "",
+   "fees": [
+    "時租：星期一至五（公眾假期除外）私家車 HK$26／小時、貨車 HK$32／小時；星期六、日及公眾假期私家車 HK$30／小時、貨車 HK$32／小時（最少以一小時計算）",
+    "日泊（星期一至五 08:00–18:00）HK$140；夜泊（每日 20:00–08:00）HK$90（貨車亦 HK$90；星期六、日及公眾假期不設日泊）"
+   ],
+   "offers": [
+    "星期一至五（公眾假期除外）：消費滿 HK$200 → 1 小時；滿 HK$300 → 2 小時（至少一張餐飲商戶發票，如單一發票須為餐飲）",
+    "星期六、日及公眾假期：消費滿 HK$300 → 1 小時；滿 HK$500 → 2 小時（同上餐飲要求）",
+    "泊車優惠辦理地點：G/F 禮賓部；時間：每日 07:00–23:59"
+   ],
+   "notes": [
+    "摘自粉嶺中心官方泊車頁（建置時）；非即時"
+   ],
+   "web": "https://www.fanlingcentre.com.hk/html/tc/parking",
+   "hkfp": "https://hkfreeparking.com/parking/fanling-centre",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_green-code-plaza",
+   "n": "逸峯廣場",
+   "mall": "逸峯廣場",
+   "alias": "逸峯廣場 Green Code Plaza",
+   "kw": "逸峯廣場 北區 商場 泊車 停車場",
+   "la": 22.50096,
+   "ln": 114.146067,
+   "d": "北區",
+   "a": "",
+   "ph": "",
+   "fees": [
+    "時租：星期一至五（假期除外）HK$23／小時；星期六、日及公眾假期 HK$28／小時（最少以一小時計算）"
+   ],
+   "offers": [
+    "星期一至五 10:00–22:00：憑即日電子貨幣消費滿 HK$200 或以上 → 首 1 小時免費；滿 HK$300 或以上 → 首 2 小時免費",
+    "星期六、日及公眾假期 08:00–22:00：同上（$200→首 1 小時，$300→首 2 小時）",
+    "辦理地點：逸峯廣場禮賓部；時間：每日 10:00–22:30"
+   ],
+   "notes": [
+    "摘自逸峯廣場官方泊車頁（建置時）；非即時"
+   ],
+   "web": "https://www.greencodeplaza.com.hk/html/tc/parking",
+   "hkfp": "https://hkfreeparking.com/parking/green-code-plaza",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_tai-po-mega-mall-zone-a-d-car-park",
+   "n": "大埔超級城A-D區停車場",
+   "mall": "大埔超級城A-D區停車場",
+   "alias": "大埔超級城 Tai Po Mega Mall",
+   "kw": "大埔超級城A-D區停車場 大埔區 商場 泊車 停車場",
+   "la": 22.452292,
+   "ln": 114.16943,
+   "d": "大埔區",
+   "a": "香港新界大埔安邦路8及10號",
+   "ph": "",
+   "fees": [
+    "多層停車場：星期一至五 HK$16／小時；星期六、日及公眾假期 HK$18／小時",
+    "A 區至 D 區停車場：每小時 HK$17（官網表列）",
+    "標準私家車泊車收費只供參考"
+   ],
+   "offers": [
+    "The Point 會員尊享：星期一至五電子消費滿 HK$200 → 1 小時；滿 HK$300 → 2 小時；滿 HK$400 → 3 小時",
+    "星期六、日及公眾假期：消費滿 HK$400 → 2 小時（官網表列）",
+    "或憑 The Point 積分：星期一至五 1,500／2,500／3,500 分 → 1／2／3 小時；星期六、日及公眾假期 3,000／5,000／7,000 分 → 1／2／3 小時",
+    "最多累計 2 張不同商戶即日機印發票（每張滿 HK$100）；換領時間 10:00–22:00；A 區至 D 區停車場不設免費泊車優惠"
+   ],
+   "notes": [
+    "摘自大埔超級城官方泊車資訊頁（建置時）；非即時"
+   ],
+   "web": "https://taipomegamall.shkp.com/parking/",
+   "hkfp": "https://hkfreeparking.com/parking/tai-po-mega-mall-zone-a-d-car-park",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_chelsea-heights",
+   "n": "卓爾廣場",
+   "mall": "卓爾廣場",
+   "alias": "卓爾廣場 Chelsea Heights",
+   "kw": "卓爾廣場 屯門區 商場 泊車 停車場",
+   "la": 22.400718,
+   "ln": 113.974275,
+   "d": "屯門區",
+   "a": "",
+   "ph": "",
+   "fees": [
+    "泊車收費：每小時 HK$22（星期一至日及公眾假期）",
+    "日泊：星期一至五（公眾假期除外）HK$95（以入車時間起計至同日 23:59）"
+   ],
+   "offers": [
+    "The Point 會員：星期一至日 08:00–22:00 單一即日消費滿 HK$200 → 1 小時；滿 HK$400（最多 2 張不同商戶）→ 2 小時",
+    "09:00–23:00 以 1,000 The Point 積分 → 1 小時",
+    "由 2023-09-01 起所有免費泊車優惠只限 The Point 會員；受條款約束"
+   ],
+   "notes": [
+    "摘自卓爾廣場官方泊車頁（建置時）；非即時；收費只供參考"
+   ],
+   "web": "https://www.chelsea-heights.com.hk/%E6%B3%8A%E8%BB%8A%E5%84%AA%E6%83%A0/",
+   "hkfp": "https://hkfreeparking.com/parking/chelsea-heights",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_amoy-plaza",
+   "n": "淘大商場",
+   "mall": "淘大商場",
+   "alias": "淘大商場 Amoy Plaza",
+   "kw": "淘大商場 觀塘區 商場 泊車 停車場",
+   "la": 22.324079,
+   "ln": 114.216478,
+   "d": "觀塘區",
+   "a": "九龍灣牛頭角道77號（私家車請用彩霞道）",
+   "ph": "",
+   "fees": [
+    "每小時港幣 HK$25",
+    "夜泊：港幣 HK$100（21:00–09:00）",
+    "設有 Cornerstone Technologies 電動車充電站"
+   ],
+   "offers": [],
+   "notes": [
+    "摘自恒隆商場官方泊車頁（建置時）；非即時；官網未列免費泊車換領詳情（見官網「免費泊車換領」）"
+   ],
+   "web": "https://www.hanglungmalls.com/parking?mall=amoy-plaza",
+   "hkfp": "https://hkfreeparking.com/parking/amoy-plaza",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_grand-plaza",
+   "n": "雅蘭中心",
+   "mall": "雅蘭中心",
+   "alias": "雅蘭中心 Grand Plaza",
+   "kw": "雅蘭中心 油尖旺區 商場 泊車 停車場",
+   "la": 22.318364,
+   "ln": 114.169451,
+   "d": "油尖旺區",
+   "a": "旺角登打士街56號",
+   "ph": "",
+   "fees": [
+    "09:00–22:00：首半小時 HK$26；每小時 HK$40",
+    "22:00–09:00：首半小時 HK$15；每小時 HK$30",
+    "夜泊（22:00–08:00）HK$100"
+   ],
+   "offers": [],
+   "notes": [
+    "摘自恒隆商場官方泊車頁（建置時）；非即時；官網未列免費泊車詳情"
+   ],
+   "web": "https://www.hanglungmalls.com/parking?mall=grand-plaza",
+   "hkfp": "https://hkfreeparking.com/parking/grand-plaza",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_gala-place",
+   "n": "家樂坊",
+   "mall": "家樂坊",
+   "alias": "家樂坊 Gala Place",
+   "kw": "家樂坊 油尖旺區 商場 泊車 停車場",
+   "la": 22.315124,
+   "ln": 114.171134,
+   "d": "油尖旺區",
+   "a": "旺角登打士街56號",
+   "ph": "",
+   "fees": [
+    "09:00–22:00：首半小時 HK$26；每小時 HK$40",
+    "22:00–09:00：首半小時 HK$15；每小時 HK$30",
+    "夜泊（22:00–08:00）HK$100"
+   ],
+   "offers": [],
+   "notes": [
+    "摘自恒隆商場官方泊車頁（建置時）；非即時；官網未列免費泊車詳情"
+   ],
+   "web": "https://www.hanglungmalls.com/parking?mall=gala-place",
+   "hkfp": "https://hkfreeparking.com/parking/gala-place",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_hollywood-plaza",
+   "n": "荷李活商業中心 (Hollywood Plaza)",
+   "mall": "荷李活商業中心 (Hollywood Plaza)",
+   "alias": "荷李活商業中心 Hollywood Plaza",
+   "kw": "荷李活商業中心 (Hollywood Plaza) 油尖旺區 商場 泊車 停車場",
+   "la": 22.316881,
+   "ln": 114.17022,
+   "d": "油尖旺區",
+   "a": "旺角登打士街56號",
+   "ph": "",
+   "fees": [
+    "09:00–22:00：首半小時 HK$26；每小時 HK$40",
+    "22:00–09:00：首半小時 HK$15；每小時 HK$30",
+    "夜泊（22:00–08:00）HK$100"
+   ],
+   "offers": [],
+   "notes": [
+    "摘自恒隆商場官方泊車頁（建置時）；非即時；官網未列免費泊車詳情"
+   ],
+   "web": "https://www.hanglungmalls.com/parking?mall=hollywood-plaza",
+   "hkfp": "https://hkfreeparking.com/parking/hollywood-plaza",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_the-henderson",
+   "n": "The Henderson",
+   "mall": "The Henderson",
+   "alias": "The Henderson",
+   "kw": "The Henderson 中西區 商場 泊車 停車場",
+   "la": 22.280159,
+   "ln": 114.16223,
+   "d": "中西區",
+   "a": "香港中環美利道2號",
+   "ph": "",
+   "fees": [
+    "時租：每小時 HK$30",
+    "日泊（07:00–19:00）HK$180；至 24:00 HK$120",
+    "夜泊（19:00–07:00）HK$80"
+   ],
+   "offers": [],
+   "notes": [
+    "摘自 The Henderson 官方泊車頁（建置時）；非即時；官網未列泊車優惠"
+   ],
+   "web": "https://www.thehenderson.com.hk/tc/visit/#parking",
+   "hkfp": "https://hkfreeparking.com/parking/the-henderson",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_tko-plaza",
+   "n": "將軍澳廣場",
+   "mall": "將軍澳廣場",
+   "alias": "將軍澳廣場 TKO Plaza",
+   "kw": "將軍澳廣場 西貢區 商場 泊車 停車場",
+   "la": 22.308929,
+   "ln": 114.262603,
+   "d": "西貢區",
+   "a": "",
+   "ph": "",
+   "fees": [
+    "時租：星期一至五（公眾假期除外）HK$21／小時；星期六、日及公眾假期 HK$24／小時",
+    "夜泊（20:00–翌日08:00）HK$90；全日泊（08:00–翌日08:00）HK$160",
+    "電動車充電收費詳情見 Cornerstone Go 網站（P2、P5–P11 車位）"
+   ],
+   "offers": [
+    "每日 08:00–23:59：消費滿 HK$200 或以上 → 2 小時免費泊車；滿 HK$400 或以上 → 3 小時"
+   ],
+   "notes": [
+    "摘自將軍澳廣場官方泊車頁（建置時）；非即時"
+   ],
+   "web": "https://www.tkoplaza.com.hk/hk/parking",
+   "hkfp": "https://hkfreeparking.com/parking/tko-plaza",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_83-king-lam-street",
+   "n": "瓊林街83號",
+   "mall": "瓊林街83號",
+   "alias": "瓊林街83號 83 King Lam Street",
+   "kw": "瓊林街83號 深水埗區 商場 泊車 停車場",
+   "la": 22.339306,
+   "ln": 114.146492,
+   "d": "深水埗區",
+   "a": "香港九龍長沙灣瓊林街83號",
+   "ph": "6949 1249",
+   "fees": [],
+   "offers": [
+    "星期一至五：購物滿 HK$200 → 1 小時；滿 HK$400 → 2 小時",
+    "星期六及假日：購物滿 HK$100 → 2 小時；滿 HK$200 → 4 小時"
+   ],
+   "notes": [
+    "摘自 83 瓊林街官方頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://www.maniaj.com/pages/contact",
+   "hkfp": "https://hkfreeparking.com/parking/83-king-lam-street",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_kowloon-city-plaza",
+   "n": "九龍城廣場",
+   "mall": "九龍城廣場",
+   "alias": "九龍城廣場 Kowloon City Plaza",
+   "kw": "九龍城廣場 九龍城區 商場 泊車 停車場",
+   "la": 22.330989,
+   "ln": 114.188173,
+   "d": "九龍城區",
+   "a": "",
+   "ph": "2718 6320",
+   "fees": [],
+   "offers": [
+    "星期一至五首 1 小時免費泊車優惠（官網公布，2025-06-18）"
+   ],
+   "notes": [
+    "摘自九龍城廣場官方泊車頁（建置時）；非即時；官網未列時租收費及詳細條款"
+   ],
+   "web": "https://www.kowlooncityplaza.com/carpark-detail?article_id=121",
+   "hkfp": "https://hkfreeparking.com/parking/kowloon-city-plaza",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_west-kowloon-cultural-district",
+   "n": "西九文化區 (WestK)",
+   "mall": "西九文化區 (WestK)",
+   "alias": "西九文化區 WestK",
+   "kw": "西九文化區 (WestK) 油尖旺區 商場 泊車 停車場",
+   "la": 22.303476,
+   "ln": 114.160285,
+   "d": "油尖旺區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "星期一至五：於指定餐廳／輕食店／美食車／概念店／商店消費滿 HK$200 或以上 → 2 小時免費泊車",
+    "星期六、日及公眾假期：消費滿 HK$200 或以上 → 1 小時；滿 HK$400 或以上 → 2 小時",
+    "須 08:00–22:00 入場，同日 23:59 前兌換；最多 2 張同日電子收據正本；適用於藝術公園、香港故宮文化博物館、M+、西閘露天及戲曲中心停車場（不適用旅遊巴）"
+   ],
+   "notes": [
+    "摘自西九文化區官方免費泊車禮遇頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://www.westk.hk/tc/visit/parking/privileges",
+   "hkfp": "https://hkfreeparking.com/parking/west-kowloon-cultural-district",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  },
+  {
+   "id": "index|hkfp_scramble-hill-car-park-the-millennity",
+   "n": "三布目 Scramble Hill停車場",
+   "mall": "三布目 Scramble Hill停車場",
+   "alias": "三布目 Scramble Hill",
+   "kw": "三布目 Scramble Hill停車場 觀塘區 商場 泊車 停車場",
+   "la": 22.312644,
+   "ln": 114.221426,
+   "d": "觀塘區",
+   "a": "",
+   "ph": "",
+   "fees": [],
+   "offers": [
+    "每位顧客每次進出 The ANGLE 停車場只可透過即日電子消費換領免費泊車 1 次，最多 3 小時",
+    "最多出示 2 張不同商戶即日有效機印發票及相符電子貨幣付款存根",
+    "詳情見官網或 L2 顧客服務中心"
+   ],
+   "notes": [
+    "摘自三布目官方泊車頁（建置時）；非即時；官網未列時租收費"
+   ],
+   "web": "https://www.scramble-hill.com/tc/offers/free-parking-privilege",
+   "hkfp": "https://hkfreeparking.com/parking/scramble-hill-car-park-the-millennity",
+   "checkedAt": "2026-12-27",
+   "mc": "official3"
+  }
+ ]
+}
