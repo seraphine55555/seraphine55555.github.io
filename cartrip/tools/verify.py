@@ -1157,36 +1157,43 @@ def sports_data_checks():
     meta = load_json("data/meta.json")
     from collections import Counter
     cnt = Counter(x.get("kind") for x in items)
-    ok("sports.json: 185 LCSD facilities = 45 pools + 116 sports centres + 24 cycling tracks",
-       len(items) == 185 and cnt == {"pool": 45, "sports": 116, "cycling": 24}
-       and doc.get("counts", {}).get("all") == 185
-       and meta.get("sports", {}).get("counts", {}).get("all") == 185,
+    ok("sports.json: 186 facilities = 46 pools (LCSD 45 + 天秀路 2024 supplement) + 116 sports centres + 24 cycling tracks",
+       len(items) == 186 and cnt == {"pool": 46, "sports": 116, "cycling": 24}
+       and doc.get("counts", {}).get("all") == 186
+       and meta.get("sports", {}).get("counts", {}).get("all") == 186,
        str(cnt))
     ok("sports.json: unique ids, valid HK coords, all 18 districts, no HTML tags left in text fields",
-       len({x["id"] for x in items}) == 185
+       len({x["id"] for x in items}) == 186
        and all(22.1 <= x["la"] <= 22.6 and 113.75 <= x["ln"] <= 114.5 for x in items)
        and all(x.get("d") in DISTRICT_ZH for x in items)
        and all(all(k in x for k in ("id", "kind", "n", "ne", "d", "a", "la", "ln", "web", "src")) for x in items)
        and not any(re.search(r"<[a-zA-Z/][^>]*>", str(x.get(k) or "")) for x in items for k in ("n", "ne", "a", "oh", "md", "rem"))
        and not any(re.search(r"<[a-zA-Z/][^>]*>", y) for x in items for y in (x.get("f") or []) + (x.get("af") or [])),
        f"size={os.path.getsize(os.path.join(ROOT, 'data/sports.json'))}")
-    ok("sports.json: official URLs (44 LCSD pool pages + LCSD dataset pages) and map.gov.hk links for GIHS facilities",
-       sum(1 for x in items if x["kind"] == "pool" and ("lcsd.gov.hk" in x["web"])) == 45
+    ok("sports.json: official URLs (46 LCSD pool pages incl. 天秀路 swpId=261 + LCSD dataset pages) and map.gov.hk links for GIHS facilities",
+       sum(1 for x in items if x["kind"] == "pool" and ("lcsd.gov.hk" in x["web"])) == 46
        and all("data.gov.hk" in x["web"] for x in items if x["kind"] in ("sports", "cycling"))
        and sum(1 for x in items if x["kind"] == "sports" and x.get("mapUrl", "").startswith("https://www.map.gov.hk/")) >= 110
        and sum(1 for x in items if x["kind"] == "cycling" and x.get("mapUrl", "").startswith("https://www.map.gov.hk/")) == 24,
        str([x["web"] for x in items[:2]]))
     by = {x["n"]: x for x in items}
-    ok("sports: 維多利亞公園游泳池 (Wan Chai, address, pool page); 屯門公園 cycling 535m; 深水埗體育館 coord fix",
+    ok("sports: 維多利亞公園游泳池 (Wan Chai); 屯門公園 cycling 535m; 深水埗體育館 coord fix; 天秀路游泳池 2024 supplement",
        by["維多利亞公園游泳池"]["d"] == "灣仔區" and "興發街" in by["維多利亞公園游泳池"]["a"]
        and "Swimming.do" in by["維多利亞公園游泳池"]["web"]
        and any("535" in s for s in by["屯門公園"]["f"])
        and abs(by["深水埗體育館"]["la"] - 22.3304282) < 1e-6 and abs(by["深水埗體育館"]["ln"] - 114.1491380) < 1e-6
-       and "144-14-90" in by["深水埗體育館"].get("note", ""),
-       str((by["深水埗體育館"]["la"], by["深水埗體育館"]["ln"], by["深水埗體育館"].get("note"))))
-    ok("sports: LCSD sources registered in meta + honest notes (non-live, facilities/opening may change, coord fix)",
-       {"lcsd-swimming-pools", "lcsd-sports-centres", "lcsd-cycling-tracks"} <= {x.get("id") for x in meta.get("sources", [])}
+       and "144-14-90" in by["深水埗體育館"].get("note", "")
+       and by["天秀路游泳池"]["d"] == "元朗區" and by["天秀路游泳池"]["a"] == "天水圍天秀路20號"
+       and by["天秀路游泳池"]["ph"] == "2381 1433"
+       and "swpId=261" in by["天秀路游泳池"]["web"]
+       and abs(by["天秀路游泳池"]["la"] - 22.4671564) < 1e-6 and abs(by["天秀路游泳池"]["ln"] - 114.0024763) < 1e-6
+       and "2024" in by["天秀路游泳池"].get("note", ""),
+       str((by["深水埗體育館"]["la"], by["深水埗體育館"]["ln"], by["天秀路游泳池"]["la"], by["天秀路游泳池"]["ln"])))
+    ok("sports: LCSD sources + 天秀路 supplement registered in meta; honest notes (non-live, stale 2022 pool dataset, coord fixes)",
+       {"lcsd-swimming-pools", "lcsd-sports-centres", "lcsd-cycling-tracks", "lcsd-swimming-pool-261", "lcsd-tin-sau-press-20240827"} <= {x.get("id") for x in meta.get("sources", [])}
        and any("深水埗體育館" in n and "OSM" in n for n in meta.get("sports", {}).get("notes", []))
+       and any("天秀路游泳池" in n and "2024" in n for n in meta.get("sports", {}).get("notes", []))
+       and meta.get("sports", {}).get("supplement", {}).get("天秀路游泳池", {}).get("reason", "").find("2022-08-31") >= 0
        and os.path.getsize(os.path.join(ROOT, "data/sports.json")) < 260000)
     sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     ok("sw.js precaches sports.json", "./data/sports.json" in sw)
@@ -2468,15 +2475,15 @@ def browser_checks(spots, url, headed=False):
     wait_count(ps)
     ok("sports: 5th mode tab exists", ps.locator(".mode-btn").count() == 5 and ps.locator(".mode-btn[data-mode='sport']").count() == 1)
     ps.locator(".mode-btn[data-mode='sport']").click()
-    ps.wait_for_function("document.getElementById('countText').textContent.includes('共 185 個')", timeout=20000)
+    ps.wait_for_function("document.getElementById('countText').textContent.includes('共 186 個')", timeout=20000)
     time.sleep(0.8)
-    ok("sports mode: 185 items load = 45 pools + 116 sports centres + 24 cycling; all 185 cards & markers",
-       ps.locator(".sport-card").count() == 185 and "共 185 個" in ps.locator("#countText").inner_text()
-       and ps.evaluate("(()=>{const s=window.__cartrip; return s.mode==='sport' && s.sport.loaded && s.sport.counts.pool===45 && s.sport.counts.sports===116 && s.sport.counts.cycling===24 && s.sportLayer && s.sportLayer.getLayers().length===185;})()"),
+    ok("sports mode: 186 items load = 46 pools + 116 sports centres + 24 cycling; all 186 cards & markers",
+       ps.locator(".sport-card").count() == 186 and "共 186 個" in ps.locator("#countText").inner_text()
+       and ps.evaluate("(()=>{const s=window.__cartrip; return s.mode==='sport' && s.sport.loaded && s.sport.counts.pool===46 && s.sport.counts.sports===116 && s.sport.counts.cycling===24 && s.sportLayer && s.sportLayer.getLayers().length===186;})()"),
        ps.locator("#countText").inner_text())
     ok("sports mode: 5 mode tabs + 4 chips fit one row; chips show counts; drive chip hidden",
        ps.evaluate("(() => { const m = document.querySelector('.mode-switch'); const c = document.getElementById('catChips'); return c.scrollWidth <= c.clientWidth + 1 && m.scrollWidth <= m.clientWidth + 1; })()")
-       and all(x in ps.locator("#catChips").inner_text() for x in ("游泳池", "體育館", "單車徑", "185"))
+       and all(x in ps.locator("#catChips").inner_text() for x in ("游泳池", "體育館", "單車徑", "186"))
        and not ps.locator("#driveChip").is_visible())
     ok("sports mobile: no horizontal overflow", ps.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
     ps.screenshot(path=os.path.join(SHOTS, "mobile-sports.png"))
@@ -2507,8 +2514,22 @@ def browser_checks(spots, url, headed=False):
        ssd[:180].replace("\n", " | "))
     ps.locator(".detail-close").click()
     ps.wait_for_selector("#detail", state="hidden")
+    ps.fill("#searchInput", "天秀路游泳池")
+    time.sleep(0.6)
+    ps.locator(".sport-card").first.click()
+    ps.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    tsd = ps.locator("#detail").inner_text()
+    ok("sports 天秀路游泳池 (2024 supplement): Yuen Long address, phone, facilities, GIHS map, source note",
+       all(k in tsd for k in ("天秀路游泳池", "元朗區", "天水圍天秀路20號", "2381 1433", "室內訓練池", "室外主池", "2024年8月28日啟用", "GIHS"))
+       and ps.locator("#detail a[href*='Swimming.do?swpId=261']").count() == 1
+       and ps.locator("#detail a[href*='gmid=7fO5SqIdWP']").count() == 1
+       and ps.locator(".sport-card").count() == 1,
+       tsd[:180].replace("\n", " | "))
+    ps.locator(".detail-close").click()
+    ps.wait_for_selector("#detail", state="hidden")
     ps.locator("#searchClear").click()
-    ps.wait_for_function("document.getElementById('countText').textContent.includes('共 185 個')", timeout=8000)
+    ps.wait_for_function("document.getElementById('countText').textContent.includes('共 186 個')", timeout=8000)
     ps.locator(".chip[data-cat='cycling']").click()
     ps.wait_for_function("document.getElementById('countText').textContent.includes('共 24 個')", timeout=8000)
     time.sleep(0.5)
@@ -2525,9 +2546,9 @@ def browser_checks(spots, url, headed=False):
     ps.locator(".detail-close").click()
     ps.wait_for_selector("#detail", state="hidden")
     ps.locator("#searchClear").click()
-    ps.wait_for_function("document.getElementById('countText').textContent.includes('共 185 個')", timeout=8000)
+    ps.wait_for_function("document.getElementById('countText').textContent.includes('共 186 個')", timeout=8000)
     ps.locator(".chip[data-cat='all']").click()
-    ps.wait_for_function("document.getElementById('countText').textContent.includes('共 185 個')", timeout=8000)
+    ps.wait_for_function("document.getElementById('countText').textContent.includes('共 186 個')", timeout=8000)
     ps.locator("#randomBtn").click()
     ps.wait_for_function("document.getElementById('countText').textContent.includes('你嘅位置')", timeout=15000)
     ok("sports: 我附近 re-sorts by device location", "你嘅位置" in ps.locator("#countText").inner_text())
@@ -2536,7 +2557,7 @@ def browser_checks(spots, url, headed=False):
     ok("search (sports): no hit shows cross-mode shortcuts (4 others) + clear",
        ps.locator(".search-empty").count() == 1 and ps.locator("[data-search-mode]").count() == 4)
     ps.locator("#searchClear").click()
-    ps.wait_for_function("document.getElementById('countText').textContent.includes('共 185 個')", timeout=8000)
+    ps.wait_for_function("document.getElementById('countText').textContent.includes('共 186 個')", timeout=8000)
     ok("sports mobile: no page errors", not pes, "; ".join(pes)[:200])
     ctxs.close()
 
@@ -2553,7 +2574,7 @@ def browser_checks(spots, url, headed=False):
     time.sleep(1.0)
     ctrl = p4.evaluate("!!navigator.serviceWorker.controller")
     ok("service worker registered & controlling", ctrl)
-    cached = p4.evaluate("caches.open('cartrip-v0.5.0-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
+    cached = p4.evaluate("caches.open('cartrip-v0.5.1-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
     ok("core cache precached spots + parking + country park + trails data", cached)
     ctx4.set_offline(True)
     p4.reload(wait_until="domcontentloaded", timeout=30000)

@@ -1255,7 +1255,7 @@
     const rows = [];
     if (it.a) rows.push(`<div class="info-row"><span class="info-k">地址</span><span class="info-v">${esc(it.a)}</span></div>`);
     if (it.oh) rows.push(`<div class="info-row"><span class="info-k">開放時間</span><span class="info-v">${esc(it.oh)}</span></div>`);
-    else if (it.kind === 'pool') rows.push(`<div class="info-row"><span class="info-k">開放時間</span><span class="info-v">康文署泳池名單未提供；請睇官方泳池頁或致電查詢。</span></div>`);
+    else if (it.kind === 'pool') rows.push(`<div class="info-row"><span class="info-k">開放時間</span><span class="info-v">請睇官方泳池頁的開放時間表或致電查詢。</span></div>`);
     if (it.md) rows.push(`<div class="info-row"><span class="info-k">定期保養日</span><span class="info-v">${esc(it.md)}</span></div>`);
     if (it.f && it.f.length) rows.push(`<div class="info-row"><span class="info-k">場地設施</span><span class="info-v"><ul class="sport-fac">${it.f.map(x => `<li>${esc(x)}</li>`).join('')}</ul></span></div>`);
     if (it.af && it.af.length) rows.push(`<div class="info-row"><span class="info-k">其他設施</span><span class="info-v"><ul class="sport-fac">${it.af.map(x => `<li>${esc(x)}</li>`).join('')}</ul></span></div>`);

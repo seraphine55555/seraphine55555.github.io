@@ -31,13 +31,13 @@
 - **碧湖商場**：週一至五 $18／小時、週六日及公眾假期 $22；官網消費滿指定金額首 2 小時半價；官網 194 個車位；車高／個別消費門檻等第三方線索**未寫入官方欄位**（`inpark／hkfreeparking` 等只作線索，唔會公開當官方）。
 - **房委會 2026 收費框架（區域參考）**：7 個房委會索引場加官方 PDF 框架：A 區（香港及九龍）時租 $21／23:00–07:00 $17／日泊 $110（08:00–20:00）／24 小時泊 $155（啟朗苑、啟欣苑、東匯邨第二期、油麗邨）；C 區（青衣、大埔、粉嶺、上水）$17／$14／$95／$130（暉明邨、祥龍圍邨、皇后山邨）。**只作區域框架，非個別屋邨公布，區域經理可 ±50%**；祥龍圍另標房委會「泊泊消費賞+」每車每日每次最多 3 小時官方條款。B／D 區（福來邨、悅麗苑、朗善邨、朗晴邨等）官方 PDF 未清楚列 $21／$17 時租，**未有硬套**；第三方優惠門檻亦未寫入。
 - 官網索引由 45 減至 **42**；商場官網／人手資料 **89**；OSM 社群 tag 13；第三批第三方 16；完全冇任何額外資料嘅純索引 **8 場**；總數仍然 1,530／2,983。
-**v0.5.0 新增**：🏊 **「運動」模式**（第 5 個模式 tab）＋康文署（LCSD）開放數據 **185 個運動設施**：
-- **游泳池 45 個**：康文署 `facility-swimming-pools.json`；名稱、地址、18 區、WGS-84 座標、44 個官方泳池頁連結（東昌街用康文署泳池搜尋頁）。LCSD 泳池名單**冇開放時間／電話**，詳情照實講「未提供，請睇官方頁」，唔會作數。
+**v0.5.0 新增**：🏊 **「運動」模式**（第 5 個模式 tab）＋康文署（LCSD）開放數據 **186 個運動設施**：
+- **游泳池 46 個**：康文署 `facility-swimming-pools.json` 有 45 個（資料只更新至 2022-08-31）；**2024-08-28 啟用的天秀路游泳池**未入開放數據，已按康文署官方泳池頁／2024-08-27 新聞公報補入（`tools/curated/sports_supplement.json`），現共 46 個。名稱、地址、18 區、WGS-84／OSM 座標、官方泳池頁連結 46 個；天秀路另有電話 2381 1433、設施、GIHS 地圖連結及「2022 開放數據未收錄 → 2024 官方頁補入」note。LCSD 泳池名單本身**冇開放時間／電話**，詳情照實講「未提供，請睇官方頁」，唔會作數。
 - **體育館 116 個**：`facility-sc.json`；名稱、地址、18 區、開放時間、定期保養日、場地設施／其他設施（由官方 `Facilities_cn`／`Ancillary_facilities_cn` 清 HTML）、電話、官方體育館資料頁、`map.gov.hk` 地理位置連結。
 - **單車徑／場 24 個**：`facility-ctg.json`；同體育館欄位，另加單車設施／通道長度（例如屯門公園「單車通道，全長535米」）、開放時間、電話、備註。**呢個係康文署場地名單，唔等於運輸署全港單車徑網絡**，UI／README 都照實講。
-- 新模式的 chip（全部／游泳池／體育館／單車徑／場）、18 區 filter、模式內搜尋、地圖 185 個 marker、按可見地圖中心／`📍 我附近` 排序、詳情「🧭 帶我去」＋官方頁；**唔設打卡／徽章**，因為呢批係康文署設施而唔係原本 181 個去玩點，避免改動既有遊戲進度。
+- 新模式的 chip（全部／游泳池／體育館／單車徑／場）、18 區 filter、模式內搜尋、地圖 186 個 marker、按可見地圖中心／`📍 我附近` 排序、詳情「🧭 帶我去」＋官方頁；**唔設打卡／徽章**，因為呢批係康文署設施而唔係原本 181 個去玩點，避免改動既有遊戲進度。
 - **資料修正**：康文署體育館 JSON 的「深水埗體育館」經度 `144-14-90` 無效（分秒亦超出範圍）；改用 OpenStreetMap「深水埗康樂文化大樓」座標 22.3304282, 114.1491380，並在該場詳情同 meta `sports.coordinateFix` 明示。其餘 184 個座標通過香港 bbox 檢查。
-- **誠實限制**：康文署資料係**建置時開放數據快照，非即時**；泳池 45 個中 44 個有官方頁、東昌街用搜尋頁；開放時間／保養日／收費／預約以康文署最新公布為準；冇即時開放或滿額狀態。SW 升 `cartrip-v0.5.0`，precache 加 `sports.json`；verify **414 PASS / 0 FAIL / 0 WARN**（本機）。
+- **誠實限制**：康文署資料係**建置時開放數據快照，非即時**；泳池 46 個全部有官方頁（45 個 Swimming.do＋東昌街用搜尋頁）；開放時間／保養日／收費／預約以康文署最新公布為準；冇即時開放或滿額狀態。SW 升 `cartrip-v0.5.1`，precache 加 `sports.json`；verify **415 PASS / 0 FAIL / 0 WARN**（本機及線上）。
 
 線上：`https://seraphine55555.github.io/cartrip/`
 
@@ -137,12 +137,12 @@
 
 ### 🏊 運動模式（v0.5 新增）
 
-- **185 個康文署設施**：游泳池 45、體育館 116、單車徑／場 24；來自 LCSD 三個官方開放數據 JSON（`facility-swimming-pools.json`、`facility-sc.json`、`facility-ctg.json`），`tools/build_sports.py` 清理後寫入 `data/sports.json`（約 207KB）。
-- **地圖**：185 個運動 marker（泳池藍、體育館紫、單車徑綠），低 zoom 直接用 185 個 marker（唔用 cluster）；撳 marker／清單卡開詳情，自動置中；拖地圖會按可見地圖中心重排清單；`📍 我附近` 用裝置定位重排，直線距離。
-- **篩選／列表**：chip `🏟️ 全部 185／🏊 游泳池 45／🏋️ 體育館 116／🚴 單車徑／場 24`、18 區下拉、模式內搜尋（中英名／地址／地區／設施文字）；列表顯示全部符合項目（185 張卡），按距離排序。
-- **詳情**：類型／地區／康文署 badges、中英文名、地址、開放時間、定期保養日（體育館）、場地設施／其他設施（清理官方 HTML 做 bullet list）、電話、備註、`🧭 帶我去`、官方泳池頁（或康文署體育館／單車徑資料頁）、`🗺️ 官方地理資訊地圖`（GIHS 設施）；泳池冇開放時間／電話時明確顯示「康文署泳池名單未提供；請睇官方泳池頁或致電查詢」。
+- **186 個康文署設施**：游泳池 46（LCSD 開放數據 45＋2024 天秀路游泳池補充）、體育館 116、單車徑／場 24；來自 LCSD 三個官方開放數據 JSON（`facility-swimming-pools.json`、`facility-sc.json`、`facility-ctg.json`），`tools/build_sports.py` 清理後寫入 `data/sports.json`（約 209KB）；`tools/curated/sports_supplement.json` 補入天秀路游泳池。
+- **地圖**：186 個運動 marker（泳池藍、體育館紫、單車徑綠），低 zoom 直接用 186 個 marker（唔用 cluster）；撳 marker／清單卡開詳情，自動置中；拖地圖會按可見地圖中心重排清單；`📍 我附近` 用裝置定位重排，直線距離。
+- **篩選／列表**：chip `🏟️ 全部 186／🏊 游泳池 46／🏋️ 體育館 116／🚴 單車徑／場 24`、18 區下拉、模式內搜尋（中英名／地址／地區／設施文字）；列表顯示全部符合項目（186 張卡），按距離排序。
+- **詳情**：類型／地區／康文署 badges、中英文名、地址、開放時間、定期保養日（體育館）、場地設施／其他設施（清理官方 HTML 做 bullet list）、電話、備註、`🧭 帶我去`、官方泳池頁（或康文署體育館／單車徑資料頁）、`🗺️ 官方地理資訊地圖`（GIHS 設施）；泳池冇開放時間時明確顯示「請睇官方泳池頁的開放時間表或致電查詢」。天秀路游泳池詳情另有 2024 啟用備註、設施、電話、GIHS 地圖及「開放數據未收錄 → 官方頁補入」note。
 - **資料修正**：深水埗體育館 LCSD 原經度 `144-14-90` 無效，改用 OSM「深水埗康樂文化大樓」座標；詳情「資料修正」欄同 meta 都有記錄。
-- **限制**：非即時；設施／開放時間／保養日／收費／預約以康文署最新公布為準；單車徑資料只係康文署 24 個場地，**唔包運輸署全港單車徑網絡**；泳池名單本身冇開放時間／電話；唔設打卡徽章。
+- **限制**：非即時；設施／開放時間／保養日／收費／預約以康文署最新公布為準；單車徑資料只係康文署 24 個場地，**唔包運輸署全港單車徑網絡**；泳池名單本身冇開放時間／電話；唔設打卡徽章。**康文署游泳池開放數據最後更新 2022-08-31（45 個），未收錄 2024 天秀路游泳池；呢個就係之前搵唔到天秀路游泳池嘅原因，已用官方頁補入，之後新泳池亦要留意官方 JSON 可能滯後。**
 
 ![運動模式手機截圖](shots/mobile-sports.png)
 
@@ -212,7 +212,7 @@
 | 公共交通（巴士／小巴／渡輪／電車／山頂纜車） | 運輸署「公共運輸服務班次資料」GTFS（`static.data.gov.hk/td/pt-headway-tc/`） | 建置時快照：2,451 條路線／9,473 個有路線站／1,387,136 行 stop_times；唔包過境巴士 XB、紅色小巴、的士；車站路線最多每營運商 10 條 |
 | 港鐵重鐵／輕鐵站名及線路 | 港鐵開放數據 `mtr_lines_and_stations.csv`、`light_rail_routes_and_stops.csv` | 97 個重鐵站（10 條線）＋ 68 個輕鐵站；線路名照官方 |
 | 鐵路站座標 | OpenStreetMap（`station=subway/train/light_rail`） | 97/97 重鐵站對到座標；64 個輕鐵-only 站；共 161 個鐵路 entries；茘景／茘枝角→荔景／荔枝角 normalize |
-| 康文署游泳池（v0.5） | `lcsd.gov.hk/datagovhk/facility/facility-swimming-pools.json` | 45 個；名稱／地址／18 區／WGS-84 座標／官方泳池頁連結（44 個）；名單冇開放時間／電話；建置時快照、非即時 |
+| 康文署游泳池（v0.5／v0.5.1） | `lcsd.gov.hk/datagovhk/facility/facility-swimming-pools.json` | 開放數據 45 個（最後更新 2022-08-31；名稱／地址／18 區／WGS-84 座標／官方泳池頁連結 44 個；名單冇開放時間／電話）＋**天秀路游泳池**（2024-08-28 啟用；按[康文署官方泳池頁 swpId=261](https://www.lcsd.gov.hk/clpss/tc/webApp/Swimming.do?swpId=261)及[2024-08-27 新聞公報](https://www.info.gov.hk/gia/general/202408/27/P2024082700438.htm)補入，座標用 OSM，電話 2381 1433、設施、GIHS 地圖），共 46 個；建置時快照、非即時 |
 | 康文署體育館（v0.5） | `facility-sc.json` | 116 個；名稱／地址／18 區／DMS 座標／開放時間／保養日／設施（清 HTML）／電話／官方資料頁／map.gov.hk GIHS 連結；深水埗體育館座標修正見下 |
 | 康文署單車徑／場（v0.5） | `facility-ctg.json` | 24 個 LCSD 場地（唔係全港單車徑網絡）；設施／開放時間／電話／備註／DMS 座標；建置時快照、非即時 |
 
@@ -238,7 +238,7 @@
 
 ## 驗證
 
-`tools/verify.py` 最近一次：**414 PASS / 0 FAIL / 0 WARN**（本機及線上 2026-12-27，線上 SW `cartrip-v0.5.0`；包含泊車數據對數、商場官網／人手六批（89 場）／私人 OSM／官網索引 42 場（16 個第三方索引、13 個 OSM 社群、6 個房委會聯絡、7 個房委會收費框架）、郊野公園數據對數、咪錶分區／行山／交通／康文署運動設施數據對數、手機去玩流程、搜尋、外部地圖 fallback＋HK泊車優惠連結、導航 App 選擇、底部清單拖拉手勢、打卡守衛、泊車模式、郊野公園模式、行山模式、運動模式、離線、桌面）。
+`tools/verify.py` 最近一次：**415 PASS / 0 FAIL / 0 WARN**（本機及線上 2026-12-27，線上 SW `cartrip-v0.5.1`；包含泊車數據對數、商場官網／人手六批（89 場）／私人 OSM／官網索引 42 場（16 個第三方索引、13 個 OSM 社群、6 個房委會聯絡、7 個房委會收費框架）、郊野公園數據對數、咪錶分區／行山／交通／康文署運動設施數據對數、手機去玩流程、搜尋、外部地圖 fallback＋HK泊車優惠連結、導航 App 選擇、底部清單拖拉手勢、打卡守衛、泊車模式、郊野公園模式、行山模式、運動模式、離線、桌面）。
 會自動寫截圖到 `shots/`。網絡唔通時天氣／即時車位會降級成 WARN，唔算產品失敗。
 
 覆蓋重點：
@@ -255,7 +255,7 @@
 - **郊野公園數據對數**：25＋22；官方面積 43,997／1,152／845 加返 44,842；11 園內＋11 園外；25 個公園有 OSM 界線、10 個特別地區有界線、12 個只列資料；大帽山 1,440 公頃 23.02.1979、紅花嶺 530 公頃 01.03.2024、西貢東 4,494 公頃（修訂）、船灣（擴建部分）630 公頃；大東山日期由 0980 修正為 1980；東龍洲炮台有界線＋2 個去玩點；香港濕地公園只列資料；設施總數（41 營地／168 廁所／288 涼亭／6 遊客中心／61 觀景台／49 燒烤區／15 越野單車徑）；21 封閉設施＋4 封閉路段；88 個公園＋2 個特別地區去玩點；原始營地 41／燒烤 155（49 區）／廁所 168／涼亭 289（1 不適用）／封閉 21＋4／行山徑 168。
 - **行山數據對數**：`trails.json` 168 features／unique id／<300KB（實際 248,736B 含交通）；類型數同 meta 一致（長途 40／郊遊 37／自然教育 15／家樂 13／其他 63）；168 條屬性（km／起點／終點／難度）同原始 GeoJSON 全對；簡化 236,546 → 5,608 點；起點 = 幾何第一點；153 條歸到公園界線；官方缺起點 10／終點 12／難度 12 照實保留。
 - **交通數據對數**：GTFS 2,451 路線／9,473 有路線站／1,387,136 stop_times（XB 已剔）；鐵路 97/97 重鐵站有座標＋68 個輕鐵站（64 個 LRT-only＋4 個共用）＝161 entries；覆蓋 181/181 去玩點、35/47 公園項目（有座標）、168/168 行山線；所有 entity 用原始 GTFS stop 座標／OSM 站座標重算距離（同名站取最近）誤差 ≤3 米；三椏涌營地 → 渡輪＋專線小巴 20R＋九巴 275R；大帽山公園 → 九巴 51＋荃灣／太和；麥理浩徑第 1 段 → 九巴 94／96R／289R；香港濕地公園（冇座標）冇捏造交通。
-- **運動數據對數（v0.5）**：`sports.json` 185 = 45 泳池＋116 體育館＋24 單車徑／場；unique id、全部香港 bbox、18 區、必要欄位、HTML 已清；45 個泳池有康文署頁（44 個 Swimming.do＋東昌街搜尋頁）；體育館／單車徑全部 data.gov.hk 資料集頁，GIHS 場有 map.gov.hk 連結；維多利亞公園游泳池（灣仔、興發街、Swimming.do）、屯門公園單車通道 535 米、深水埗體育館座標 22.3304282/114.1491380＋原經度 note；meta `sports` 同 3 個 LCSD source；SW precache `sports.json`。
+- **運動數據對數（v0.5／v0.5.1）**：`sports.json` 186 = 46 泳池（LCSD 45＋天秀路 2024 官方頁補充）＋116 體育館＋24 單車徑／場；unique id、全部香港 bbox、18 區、必要欄位、HTML 已清；46 個泳池全部有康文署頁（45 個 Swimming.do＋東昌街搜尋頁）；體育館／單車徑全部 data.gov.hk 資料集頁，GIHS 場有 map.gov.hk 連結；維多利亞公園游泳池（灣仔、興發街、Swimming.do）、屯門公園單車通道 535 米、深水埗體育館座標 22.3304282/114.1491380＋原經度 note、天秀路游泳池（元朗、天秀路20號、2381 1433、swpId=261、GIHS 7fO5SqIdWP、2024 補充 note）；meta `sports` 同 5 個 source（含天秀路官方頁／新聞公報）＋supplement 記錄；SW precache `sports.json`。
 - **導航選擇（v0.4.1）**：去玩詳情 `.nav-btn` 有正確座標；撳「帶我去」開 modal 有 3 種出行方式＋Google／高德／Apple，預設自駕＋Google；揀高德＋公共交通 → URL 係 `uri.amap.com/navigation`、`to=lng,lat,name`（先由 WGS-84 轉 GCJ-02，verify 用 Python 重算公式核對 ≤2e-5）、`mode=bus`、`callnative=1`、`src=cartrip-hk`、有 `from=`、destination name 正確；Google＋自駕 → `www.google.com/maps/dir/?api=1&destination=...&travelmode=driving`；Apple＋步行 → `maps.apple.com/?daddr=...&dirflg=w`；每次「開始導航」後 `localStorage cartrip.nav.v1` 更新，重開 chooser 會預設返上次選擇；郊野公園詳情（新 context）預設自駕＋Google；行山路線詳情（新 context）預設公共交通＋Google；parking 詳情有 `.nav-btn[data-nav-kind=park]`。測試用 `window.open` stub 捕捉 URL（唔會真跳去外部）。
 - **泊車模式（v0.4.9 更新）**：2,983 map item（1,530 停車場＋1,308 咪錶區＋145 感應）；咪錶 chip → 1,308 區、地圖 1,308 個 marker（唔再係 11,246 支）；列表卡顯示「N 支／M 格」；詳情有「街邊咪錶區」徽章、咪錶柱／車位、逐格狀態、咪錶柱同車位清單、收費／最長泊車／營運時段／車輛類型；即時狀態匯總＋逐格狀態；即時 filter 全類型 = 即時停車場（同 DPO API ±15 對過）＋即時有空位咪錶區（同即時 CSV 對，約 600–1,100）。
 - 底部清單：展開／收起高度、**拖把手上拉展開、下拉收細、tap 把手只 toggle 一次**（唔會拖完再 toggle）。
@@ -263,7 +263,7 @@
 - 太遠被拒（唔記錄）；定位被拒 → 手動打卡標明未驗證。
 - **行山模式（手機）**：168 條、列表 cap 60、地圖 168 條 polyline（用 `window.__cartrip.trailLayer.getLayers()` 數）、5 個模式 tab 一屏、長途 chip 40／難度「難行」23（由 data 反推）、搜尋「麥理浩徑」12 條＋12 條線、詳情（長度／起點／終點／難度／途經公園／公共交通）、公園 chip 跳去郊野公園詳情、**用 `latLngToContainerPoint` 模擬撳地圖上一條 polyline → 開到該路線詳情**（canvas hit test）、`我附近` 按起點排到 8 公里內、搵唔到顯示跨模式捷徑。
 - **郊野公園模式（手機）**：47 個項目、5 個模式 tab＋3 個 chip 一屏、搜尋「大帽山」2／「城門風水樹林」1、35 個 OSM 多邊形加入地圖（Leaflet canvas：用 `window.__cartrip.cpLayer.getLayers()` 數）、**用 `latLngToContainerPoint` 模擬撳地圖上大帽山多邊形 → 開到詳情**、大帽山詳情有官方面積＋劃定日期＋設施＋行山路線＋景點＋去玩點＋封閉提示＋官方代表點公共交通（九巴 51＋東鐵綫）、去玩點 → 景點詳情 → 公園徽章跳返公園、無界線特別地區明示冇位置、東龍洲炮台有界線＋去玩點、地區 filter（西貢區 10 個，由 data 反推）、`我附近` 由 TST 定位排到 8 公里內、去玩詳情公園徽章 → 郊野公園模式並開該公園。
-- **運動模式（手機）**：5 個 mode tab、185 個項目與 185 個 marker（`window.__cartrip.sportLayer.getLayers()` 數）、chips 45／116／24、5 tabs＋4 chips 一屏、搜「維多利亞公園」1 個泳池（詳情有灣仔／興發街／官方頁）、搜「深水埗體育館」詳情有座標修正＋設施＋電話＋map.gov.hk、單車 chip 24 個、屯門公園詳情 535 米／24 小時／電話、`我附近` 用定位、0 結果有 4 個跨模式捷徑、無 page error。
+- **運動模式（手機）**：5 個 mode tab、186 個項目與 186 個 marker（`window.__cartrip.sportLayer.getLayers()` 數）、chips 46／116／24、5 tabs＋4 chips 一屏、搜「維多利亞公園」1 個泳池（詳情有灣仔／興發街／官方頁）、搜「深水埗體育館」詳情有座標修正＋設施＋電話＋map.gov.hk、搜「天秀路游泳池」詳情有元朗／天秀路20號／2381 1433／室內外設施／GIHS／2024 補充 note、單車 chip 24 個、屯門公園詳情 535 米／24 小時／電話、`我附近` 用定位、0 結果有 4 個跨模式捷徑、無 page error。
 - Service worker 控制、core cache 有泊車三個 data 檔＋`countryparks.json`＋`trails.json`＋`sports.json`、offline reload、天氣＋車位即時資料誠實降級、離線去玩詳情有交通資料、離線泊車 2,983 項／1,308 咪錶區＋`即時有位` 0 結果＋「即時資料暫時攞唔到」、離線郊野公園 47 項＋大帽山詳情＋交通、離線行山 168 條＋路線詳情＋交通、離線運動 185 項＋詳情、區界 fallback。
 - 桌面 1280×800 右側 panel、收集頁留地圖欄、泊車／郊野公園／行山／運動模式 panel／詳情位置、無橫向 overflow。
 
@@ -274,7 +274,7 @@
 ## 部署
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File hub\scripts\deploy-cartrip.ps1 -Message "車遊香港 v0.5.0：新增運動模式（康文署 185 個游泳池／體育館／單車徑，含深水埗體育館座標修正）"
+powershell -NoProfile -ExecutionPolicy Bypass -File hub\scripts\deploy-cartrip.ps1 -Message "車遊香港 v0.5.1：補入 2024 天秀路游泳池（康文署開放數據滯後）＋運動模式 186 個設施"
 # 等 ~60 秒後
 C:\Users\Administrator\.dsh\tools\playwright-venv\Scripts\python.exe hub\cartrip\tools\verify.py --url https://seraphine55555.github.io/cartrip/index.html
 ```
@@ -307,7 +307,7 @@ C:\Users\Administrator\.dsh\tools\playwright-venv\Scripts\python.exe tools\verif
 > `tools/build_data.py`／`build_parking.py`／`build_countryparks.py` 需要 `pyproj`（playwright-venv 已安裝；本機另一個 python3.11 冇）；`build_transit.py` 只用標準庫，但要用同一個 venv 方便啲。
 > **次序好重要**：`build_countryparks.py` 會重寫 spots.json／countryparks.json／trails.json（清走 tr），所以一定要喺佢之後跑 `build_transit.py`；`build_curated.py` 要喺 `build_parking.py` 之後跑（每次重跑 build_parking 都會清走 curated／index，要再跑 build_curated）；`build_curated.py` 唔可以連續跑兩次（會 assertion 阻擋重複）。官網索引條目只需要更新 `tools/curated/hkfp_index_entries.json`，唔使抓 HK泊車優惠頁面內容。
 > `fetch_sources.py` 嘅 Overpass 查詢有 rate limit，重跑太密會 429；等幾分鐘再試。GTFS `stop_times.txt` 約 51MB。
-> 只改前端時唔需要重建 data；改完前端記住升 `sw.js` 嘅 `VERSION`（例如 `cartrip-v0.5.0`），否則舊用戶會繼續食 cache。`build_sports.py` 只讀 `_raw` 三個 LCSD JSON、寫 `data/sports.json`，會補回 `meta.sports` 同 3 個 LCSD source；可獨立重跑。
+> 只改前端時唔需要重建 data；改完前端記住升 `sw.js` 嘅 `VERSION`（例如 `cartrip-v0.5.1`），否則舊用戶會繼續食 cache。`build_sports.py` 讀 `_raw` 三個 LCSD JSON＋`tools/curated/sports_supplement.json`（天秀路游泳池 2024 官方頁補充）、寫 `data/sports.json`，會補回 `meta.sports`（含 `poolDatasetLastUpdate`、`supplement`）同 5 個 source；可獨立重跑。
 
 ### 已知限制（誠實講）
 
@@ -332,7 +332,7 @@ C:\Users\Administrator\.dsh\tools\playwright-venv\Scripts\python.exe tools\verif
 - **咪錶區唔係官方 zone 名**：「咪錶區」係本 App 按運輸署街道／路段 × 18 區自己合併（1,308 區）；同一區可以好大（最大 87 支／168 格），區層面「即時有位」只代表區內至少一格 V，唔代表你想泊嗰格有位，要展開逐格狀態睇。列表同地圖用區計，所以「即時有位」數目係區數（建置時約 826），唔係支數。
 - **搜索只限目前模式、唔支援模糊／同音／英文拼寫容錯**：中英文名、地址、地區、所屬公園、類別等做子字串配對；搵唔到只會提示去其他模式（唔會自動砌跨模式聯合結果）。第一次輸入會重設該模式嘅類別／地區 filter，可能同你之前揀嘅 filter 唔同。
 - **行山資料**：168 條 features 係漁護署官方清單（包 14 條樹木研習徑）；長途遠足徑按官方分段，所以「168 條」係 features 數唔係 168 條獨立路線。官方冇提供起點 10／終點 12／難度 12 條，UI 照實留空；長度用官方 `MEASURE_LEN`；地圖線條經 22 米簡化只作示意，起點用幾何第一點（未必等於官方文字起點位置）。冇高程剖面、預計時間、實時封路；行山列表只列最近 60 條；路線可以途經多個公園，公園詳情行山列表只列最多 16 條。
-- **運動設施（v0.5）**：康文署三個名單只係建置時快照，**非即時**；泳池名單冇開放時間／電話（44 個有官方泳池頁，東昌街用泳池搜尋頁）；體育館／單車徑資料有開放時間、保養日、設施、電話，但以康文署最新公布為準；冇收費／預約／即時滿額資料。深水埗體育館 LCSD 經度無效，用 OSM 深水埗康樂文化大樓座標修正並明示。**單車徑 24 個係康文署場地，唔等於運輸署全港單車徑網絡**；想睇全港單車徑要另搵運輸署／路政署資料。運動模式唔計入去玩 181 個打卡點／徽章。
+- **運動設施（v0.5／v0.5.1）**：康文署三個名單只係建置時快照，**非即時**；泳池名單本身冇開放時間／電話（46 個全部有官方泳池頁：45 個 Swimming.do，東昌街用泳池搜尋頁；天秀路為 2024 官方頁補充，另有電話）；體育館／單車徑資料有開放時間、保養日、設施、電話，但以康文署最新公布為準；冇收費／預約／即時滿額資料。深水埗體育館 LCSD 經度無效，用 OSM 深水埗康樂文化大樓座標修正並明示。**單車徑 24 個係康文署場地，唔等於運輸署全港單車徑網絡**；想睇全港單車徑要另搵運輸署／路政署資料。運動模式唔計入去玩 181 個打卡點／徽章。
 - **公共交通係快照、唔係實時**：GTFS 路線／站點／路線號碼係建置時下載；冇班次、等候時間、車費、ETA；全部係直線距離、未計步行路線或過海；每個 entity 只列 3 公里內最近 3 個站（3 公里內冇就最近 1 個、≤15 公里）；每站每個營運商最多 10 條路線、最多 5 個營運商，所以繁忙站可能只列部分路線。唔包紅色小巴、的士、過境巴士（XB）；居民巴士（PI／DB）可能只限居民。郊野公園用官方代表點計（唔代表出入口）；鐵路站座標用 OSM、路線名照港鐵；輕鐵只顯示「輕鐵」冇逐條路線號；行山用起點計。
 - 釣點得 5 個（OSM 標記稀疏）；未有 Fish enJoy 魚場／公眾碼頭資料（漁護署 Fish enJoy PDF 連結失效；CSDI 或 data.gov.hk 未見合適魚場清單）。
 - **導航只係交俾外部 App**：本 App 唔會自己計行車／公共交通路線、冇行車時間／轉乘規劃；「帶我去」只開 Google／高德／Apple 地圖嘅 deep link。高德座標係 WGS-84→GCJ-02 近似轉換；`from` 留空喺手機 App 自動用當前位置，但電腦版／部分 App 可能要自己揀起點；`callnative=1` 要裝咗高德 App 先調到（部分內置瀏覽器如微信／QQ 可能失敗）；Google／Apple 亦要對應 App 或會開網頁。出行方式會帶入 App 做預設，但最終路線選項以該 App 為準（例如高德香港公共交通／步行支援有差異）。
@@ -350,7 +350,7 @@ hub/cartrip/
   data/sensors.json  145 個感應車位建置時快照（約 26KB）
   data/countryparks.json 25 個郊野公園＋22 個特別地區＋tr 交通（約 205KB，含 OSM 多邊形）
   data/trails.json   168 條行山路線＋簡化幾何＋tr 交通（約 249KB）
-  data/sports.json   185 個康文署運動設施（45 泳池＋116 體育館＋24 單車徑／場；約 207KB）
+  data/sports.json   186 個康文署運動設施（46 泳池［含 2024 天秀路］＋116 體育館＋24 單車徑／場；約 209KB）
   data/basemap.json  18 區界（35KB，離線 fallback）
   data/meta.json     計數／來源／備註／剔除名單（含 parking、countryParks、transit、sports 段）
   icons/             192/512/maskable/180
@@ -366,6 +366,7 @@ hub/cartrip/
   tools/curated/community_facts.json v0.4.7 13 個索引場嘅 OpenStreetMap（ODbL）社群 tag（原 16，3 個已升級）
   tools/curated/ha_contacts.json v0.4.7 6 個房委會商場嘅管理公司／查詢電話（只作聯絡）
   tools/curated/ha_framework.json v0.4.9 7 個房委會場嘅 2026 官方區域收費框架（A／C 區參考）
+  tools/curated/sports_supplement.json v0.5.1 天秀路游泳池補充（LCSD 游泳池開放數據 2022 年未收錄；按 2024 官方頁／新聞公報）
   tools/curated/hkfp_index.json HK泊車優惠索引對照（318 頁：slug／場名／官方來源 URL；只索引）
   docs/hkfreeparking-assessment.md HK泊車優惠資料評估（條款／合規／方案）
   tools/_raw/        原始下載（本地 only，唔部署；GTFS stop_times.txt 約 51MB）

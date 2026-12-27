@@ -202,6 +202,18 @@
    "name": "康文署—單車徑／場",
    "url": "https://www.lcsd.gov.hk/datagovhk/facility/facility-ctg.json",
    "licence": "data.gov.hk 開放數據條款"
+  },
+  {
+   "id": "lcsd-swimming-pool-261",
+   "name": "康文署—天秀路游泳池（2024-08-28 啟用）",
+   "url": "https://www.lcsd.gov.hk/clpss/tc/webApp/Swimming.do?swpId=261",
+   "licence": "data.gov.hk 開放數據條款"
+  },
+  {
+   "id": "lcsd-tin-sau-press-20240827",
+   "name": "政府新聞公報—天秀路游泳池及天秀路遊樂場明日啓用",
+   "url": "https://www.info.gov.hk/gia/general/202408/27/P2024082700438.htm",
+   "licence": "data.gov.hk 開放數據條款"
   }
  ],
  "parking": {
@@ -1394,20 +1406,31 @@
   ]
  },
  "sports": {
-  "builtAt": "2026-12-27T23:05:52+08:00",
-  "source": "康樂及文化事務署（LCSD）開放數據",
+  "builtAt": "2026-12-27T23:21:14+08:00",
+  "source": "康樂及文化事務署（LCSD）開放數據＋康文署官方泳池頁補入天秀路游泳池",
   "counts": {
-   "pool": 45,
+   "pool": 46,
    "sports": 116,
    "cycling": 24,
-   "all": 185
+   "all": 186
   },
   "notes": [
-   "游泳池 45、體育館 116、單車徑／場 24；位置來自 LCSD 開放數據；泳池 44 個有官方泳池頁連結，其餘用康文署泳池搜尋頁。",
+   "游泳池 46＝LCSD 開放數據 45（最後更新 2022-08-31）＋按康文署官方泳池頁／2024-08-27 新聞公報補入的 2024 年啟用天秀路游泳池；體育館 116、單車徑／場 24。",
+   "LCSD 泳池名單本身冇開放時間／電話；44 個泳池有官方頁連結，東昌街用康文署泳池搜尋頁；天秀路用官方頁（swpId=261）同電話 2381 1433。",
    "體育館／單車徑設施及開放時間由 LCSD Facilities_cn／Opening_hours_cn 清理 HTML；保養日只供參考。",
    "深水埗體育館 LCSD 原經度 144-14-90 無效，用 OSM 深水埗康樂文化大樓座標 22.3304282,114.1491380 修正常。",
+   "天秀路游泳池座標用 OSM（22.4671564, 114.0024763）；康文署官方頁位置連結用 GIHS 7fO5SqIdWP。",
    "非即時；開放時間、維修保養日、收費／預約以康文署最新公布為準。"
   ],
+  "poolDatasetLastUpdate": "2022-08-31",
+  "supplement": {
+   "天秀路游泳池": {
+    "reason": "LCSD 游泳池開放數據（45 個，最後更新 2022-08-31）未收錄 2024-08-28 啟用場地",
+    "sourcePage": "https://www.lcsd.gov.hk/clpss/tc/webApp/Swimming.do?swpId=261",
+    "pressRelease": "https://www.info.gov.hk/gia/general/202408/27/P2024082700438.htm",
+    "coords": "OSM 天秀路游泳池 22.4671564,114.0024763"
+   }
+  },
   "coordinateFix": "深水埗體育館（LCSD 原經度 144-14-90 無效；用 OSM 深水埗康樂文化大樓座標）"
  }
 }
