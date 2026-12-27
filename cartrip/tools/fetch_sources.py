@@ -44,6 +44,14 @@ FILES = {
     "afcd_tree_walks_tc.csv": "https://www.afcd.gov.hk/data/tree_walks_tc.csv",
     "afcd_mountain_bike_trail_tc.csv": "https://www.afcd.gov.hk/data/Mountain_Bike_Trail_TC.csv",
     "AFCD_Distance_Post.csv": "https://www.afcd.gov.hk/data/AFCD_Distance_Post.csv",
+    # 公共交通資料（tools/build_transit.py 用）
+    "gtfs_agency.txt": "https://static.data.gov.hk/td/pt-headway-tc/agency.txt",
+    "gtfs_stops.txt": "https://static.data.gov.hk/td/pt-headway-tc/stops.txt",
+    "gtfs_routes.txt": "https://static.data.gov.hk/td/pt-headway-tc/routes.txt",
+    "gtfs_trips.txt": "https://static.data.gov.hk/td/pt-headway-tc/trips.txt",
+    "gtfs_stop_times.txt": "https://static.data.gov.hk/td/pt-headway-tc/stop_times.txt",
+    "mtr_lines_and_stations.csv": "https://opendata.mtr.com.hk/data/mtr_lines_and_stations.csv",
+    "light_rail_routes_and_stops.csv": "https://opendata.mtr.com.hk/data/light_rail_routes_and_stops.csv",
 }
 
 OVERPASS = "https://overpass-api.de/api/interpreter"
@@ -105,6 +113,22 @@ def main():
         print(f"OK overpass country parks {len(b):,} bytes, {len(j.get('elements', []))} relations")
     except Exception as e:
         print(f"FAIL overpass country parks: {e}")
+    try:
+        # 港鐵／輕鐵站座標（subway + train + light_rail；重鐵站座標用 OSM，路線名照港鐵官方 CSV）
+        q = ('[out:json][timeout:120];area["ISO3166-1"="HK"]->.hk;'
+             'nwr["station"~"subway|train|light_rail"](area.hk);out center tags;')
+        body = urllib.parse.urlencode({"data": q}).encode()
+        req = urllib.request.Request(OVERPASS, data=body, headers={
+            "User-Agent": "cartrip-hk/0.1 (personal project; data build)",
+            "Content-Type": "application/x-www-form-urlencoded",
+        })
+        with urllib.request.urlopen(req, timeout=240) as r:
+            b = r.read()
+        j = json.loads(b)
+        open(os.path.join(RAW, "overpass_mtr_stations.json"), "wb").write(b)
+        print(f"OK overpass rail stations {len(b):,} bytes, {len(j.get('elements', []))} elements")
+    except Exception as e:
+        print(f"FAIL overpass rail stations: {e}")
 
 
 if __name__ == "__main__":

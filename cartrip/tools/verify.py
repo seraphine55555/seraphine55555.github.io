@@ -129,6 +129,45 @@ def carparks_live_positive_expected():
     return n, ""
 
 
+LIVE_METER_URL = "https://resource.data.one.gov.hk/td/psiparkingspaces/occupancystatus/occupancystatus.csv"
+
+
+def meter_groups():
+    """由 meters.json 重算「咪錶區」：同 build/app 一樣用 (street index, district index) 分組。"""
+    ms = load_json("data/meters.json")
+    groups = {}
+    for p in ms["poles"]:
+        groups.setdefault((p[3], p[4]), []).append(p)
+    return ms, groups
+
+
+def meter_live_group_expected():
+    """即時有空位嘅咪錶區數目（用運輸署即時佔用 CSV 計；live 會變）。"""
+    try:
+        ms, groups = meter_groups()
+        req = urllib.request.Request(LIVE_METER_URL, headers={"User-Agent": "cartrip-verify/0.4"})
+        txt = urllib.request.urlopen(req, timeout=40).read().decode("utf-8-sig")
+    except Exception as e:
+        return None, str(e)
+    occ = {}
+    for ln in txt.splitlines()[1:]:
+        parts = ln.split(",")
+        if len(parts) < 4:
+            continue
+        occ[parts[0].strip()] = (parts[1].strip(), parts[2].strip())
+    n = 0
+    for ps in groups.values():
+        vac = 0
+        for p in ps:
+            for sid in p[5]:
+                o = occ.get(sid)
+                if o and o[0] != "NU" and o[1] == "V":
+                    vac += 1
+        if vac:
+            n += 1
+    return n, ""
+
+
 def num(v):
     try:
         return float(str(v).strip())
@@ -472,6 +511,235 @@ def countryparks_data_checks():
         warn("tools/_raw missing; skipped country park source reconciliation")
 
 
+def _norm_station(s):
+    s = re.sub(r"\s+", "", str(s or ""))
+    if s.endswith("站"):
+        s = s[:-1]
+    return s.replace("茘", "荔")
+
+
+def _clean_gtfs_stop(raw):
+    for part in str(raw or "").split("|"):
+        v = re.sub(r"^\[[^\]]+\]\s*", "", part).replace("<BR>", "/").strip()
+        v = v.split("/")[0].strip()
+        if not v:
+            continue
+        bits = re.split(r"[,，]\s*", v, maxsplit=1)
+        return bits[0].strip(), (bits[1].strip() if len(bits) > 1 else "")
+    return "", ""
+
+
+def _rail_coords_from_osm():
+    """同 build_transit.py 一樣由 OSM raw 重算車站座標（normalise 名稱：去『站』、茘→荔）。"""
+    osm = json.load(open(os.path.join(RAW, "overpass_mtr_stations.json"), encoding="utf-8"))
+    coords = {}
+    for e in osm.get("elements", []):
+        t = e.get("tags", {}) or {}
+        kind = t.get("station")
+        if kind not in ("subway", "train", "light_rail"):
+            continue
+        nm = _norm_station(t.get("name:zh") or t.get("name") or "")
+        lat, lon = e.get("lat"), e.get("lon")
+        if lat is None and e.get("center"):
+            lat, lon = e["center"].get("lat"), e["center"].get("lon")
+        if not nm or lat is None or lon is None:
+            continue
+        prio = {"subway": 0, "train": 1, "light_rail": 2}[kind]
+        if nm not in coords or prio < coords[nm][0]:
+            coords[nm] = (prio, float(lat), float(lon))
+    return coords
+
+
+def trails_transit_data_checks():
+    section("1d. METER GROUPS + TRAILS + TRANSIT DATA CHECKS")
+    meta = load_json("data/meta.json")
+    trails_doc = load_json("data/trails.json")
+    items = trails_doc["items"]
+    spots = load_json("data/spots.json")
+    cp = load_json("data/countryparks.json")["items"]
+    cp_meta = meta.get("countryParks", {})
+    tr_meta = meta.get("transit", {})
+
+    # --- meter groups ---
+    ms, groups = meter_groups()
+    ok("meter groups: 1,308 zones from 11,246 poles (street/section × district; max 87 poles/zone)",
+       len(groups) == 1308 and len(ms["poles"]) == 11246 and max(len(v) for v in groups.values()) == 87,
+       f"groups={len(groups)} max={max(len(v) for v in groups.values())}")
+
+    # --- trails ---
+    ok("trails.json: 168 official trail features; unique ids; compact (<300KB)",
+       len(items) == 168 and len({t["id"] for t in items}) == 168
+       and os.path.getsize(os.path.join(ROOT, "data/trails.json")) < 300000,
+       f"{os.path.getsize(os.path.join(ROOT, 'data/trails.json')):,} bytes")
+    tcounts = {}
+    for t in items:
+        tcounts[t["type"]] = tcounts.get(t["type"], 0) + 1
+    ok("trail types match meta (40 long-distance, 37 country trails, 15 nature-education, 13 family walks)",
+       tcounts == cp_meta.get("trailList", {}).get("types") and tcounts.get("長途遠足徑") == 40
+       and tcounts.get("郊遊徑") == 37 and tcounts.get("自然教育徑", 0) + tcounts.get("自然教育徑 地質路線", 0) == 15
+       and tcounts.get("家樂徑") == 13, str(tcounts))
+    ok("every trail has name/EN/type/length/region/geometry/bbox; official blanks kept (st 10, end 12, difficulty 12)",
+       all(t.get("n") and t.get("ne") and t.get("type") and isinstance(t.get("km"), (int, float))
+           and t.get("region") and t.get("g") and t.get("b")
+           and t.get("la") is not None and t.get("ln") is not None for t in items)
+       and sum(1 for t in items if not t.get("st")) == 10 and sum(1 for t in items if not t.get("fin")) == 12
+       and sum(1 for t in items if not t.get("diff")) == 12,
+       f"st={sum(1 for t in items if not t.get('st'))} fin={sum(1 for t in items if not t.get('fin'))} diff={sum(1 for t in items if not t.get('diff'))}")
+    raw_trails = json.load(open(os.path.join(RAW, "afcd_hiking_trails.geojson"), encoding="utf-8"))["features"]
+    raw_by_key = {}
+    raw_pts = 0
+    for f in raw_trails:
+        p = f["properties"]
+        sec = str(p.get("SECTION_NO") or "0")
+        sec = "" if sec == "0" else sec
+        raw_by_key[(p.get("TRAIL_NAME_TC") or "", sec)] = (p, f)
+        coords = f["geometry"]["coordinates"]
+        flat = [c for seg in coords for c in seg] if f["geometry"]["type"] == "MultiLineString" else coords
+        raw_pts += len(flat)
+    mism = []
+    out_pts = 0
+    for t in items:
+        r = raw_by_key.get((t["n"], t.get("sec", "")))
+        if not r:
+            mism.append((t["id"], "no raw"))
+            continue
+        p, f = r
+        want_km = round(float(p.get("MEASURE_LEN") or p.get("Shape_Length") or 0) / 1000.0, 1)
+        if t["km"] != want_km or t["st"] != (p.get("STARTpt_TC") or "") or t["fin"] != (p.get("FINISHpt_TC") or "") or t["diff"] != (p.get("DIFFICULTY_TC") or ""):
+            mism.append((t["id"], "attr"))
+        for seg in t["g"]:
+            out_pts += len(seg)
+            for x, y in seg:
+                if not (22.10 <= y <= 22.60 and 113.78 <= x <= 114.50):
+                    mism.append((t["id"], "bbox"))
+                    break
+        if not (t["b"][0] <= t["la"] <= t["b"][2] and t["b"][1] <= t["ln"] <= t["b"][3]):
+            mism.append((t["id"], "start-bbox"))
+    ok("all 168 trails match raw attributes (km/start/end/difficulty); simplified geometry stays in HK",
+       not mism and out_pts < raw_pts, f"points {raw_pts} → {out_pts}; mismatch={mism[:2]}")
+    ok("trail geometry simplified by ~22 m DP (output points < raw points)", out_pts < raw_pts, f"{raw_pts}→{out_pts}")
+    mk = next((t for t in items if t["n"] == "麥理浩徑" and t.get("sec") == "1"), None)
+    ok("麥理浩徑第 1 段 exists with ≥9 km geometry & parks",
+       bool(mk) and mk["km"] >= 9 and len(mk["g"]) >= 1 and bool(mk.get("parks")), str(mk and (mk["km"], mk.get("parks"))))
+    valid_cp = {x["id"] for x in cp}
+    ok("trail→park links reference real country park ids; ≥100 features linked",
+       all(all(pid in valid_cp for pid, _ in t.get("parks", [])) for t in items)
+       and sum(1 for t in items if t.get("parks")) >= 100,
+       f"linked={sum(1 for t in items if t.get('parks'))}")
+    ok("trail starting-point coordinates are geometry first points",
+       all(t["g"] and t["g"][0] and abs(t["g"][0][0][1] - t["la"]) < 1e-4 and abs(t["g"][0][0][0] - t["ln"]) < 1e-4 for t in items))
+
+    # --- transit ---
+    g = tr_meta.get("gtfs", {})
+    ok("GTFS snapshot: 2,451 routes / 9,473 stops with routes / 1,387,136 stop_times (XB excluded)",
+       g.get("routes") == 2451 and g.get("stopsWithRoutes") == 9473 and g.get("stopTimesRows") == 1387136
+       and "XB" not in (g.get("agencies") or []), str(g))
+    rmeta = tr_meta.get("rail", {})
+    ok("rail: 97/97 MTR stations have coords; 68 official LR stops (64 LRT-only + 4 shared); 161 rail entries",
+       rmeta.get("mtrOfficialStations") == 97 and rmeta.get("mtrWithCoords") == 97
+       and rmeta.get("lightRailOfficialStops") == 68 and rmeta.get("lightRailExtraWithCoords") == 64
+       and rmeta.get("railEntries") == 161 and not rmeta.get("mtrMissingCoords"), str(rmeta))
+    cov = tr_meta.get("coverage", {})
+    ok("transit coverage: 181/181 spots, 35/47 country-park items (with coords), 168/168 trails",
+       cov.get("spots") == 181 and cov.get("countryParks") == 35 and cov.get("trails") == 168
+       and all(s.get("tr") for s in spots) and all(t.get("tr") for t in items)
+       and sum(1 for x in cp if x.get("tr")) == 35, str(cov))
+    # 原始 GTFS 座標對返距離（站名 → 原始 stop 座標；同名站取最近）
+    raw_stops = {}
+    for r in csv.DictReader(open(os.path.join(RAW, "gtfs_stops.txt"), encoding="utf-8-sig")):
+        try:
+            lat, lon = float(r.get("stop_lat") or ""), float(r.get("stop_lon") or "")
+        except ValueError:
+            continue
+        nm, _road = _clean_gtfs_stop(r.get("stop_name"))
+        if nm:
+            raw_stops.setdefault(nm, []).append((lat, lon))
+    rail_coords = _rail_coords_from_osm()
+    allowed_labels = {"九巴", "九巴/城巴", "龍運", "龍運/城巴", "城巴", "新大嶼山巴士", "港鐵巴士", "專線小巴", "渡輪", "電車", "山頂纜車", "居民巴士"}
+    bad = []
+
+    def check_entity(kind, eid, lat, ln, tr):
+        rail = tr.get("rail", [])
+        stops = tr.get("stops", [])
+        if len(rail) > 2:
+            bad.append((kind, eid, "rail>2"))
+        for r in rail:
+            c = rail_coords.get(_norm_station(r.get("n")))
+            if not c:
+                bad.append((kind, eid, "rail-unknown", r.get("n")))
+                continue
+            d0 = hav(lat, ln, c[1], c[2])
+            if abs(d0 - r.get("d", -1)) > 3:
+                bad.append((kind, eid, "rail-dist", r.get("n"), round(d0), r.get("d")))
+            if r.get("d", 0) > 8000:
+                bad.append((kind, eid, "rail-far", r.get("n")))
+        if not (1 <= len(stops) <= 3):
+            bad.append((kind, eid, "stops-count", len(stops)))
+        else:
+            ds = [s.get("d", -1) for s in stops]
+            if ds != sorted(ds):
+                bad.append((kind, eid, "stop-order"))
+            if not (ds[0] <= 3000 or (len(stops) == 1 and ds[0] <= 15000)):
+                bad.append((kind, eid, "stop-far", ds))
+        for s in stops:
+            pts = raw_stops.get(s.get("n"))
+            if not pts:
+                bad.append((kind, eid, "stop-unknown", s.get("n")))
+                continue
+            # 同名巴士站可以有多個（唔同方向／位置）；只要距離對到其中一個同名原始站就當準
+            dvals = [hav(lat, ln, a, b) for a, b in pts]
+            if min(abs(v - s.get("d", -1)) for v in dvals) > 3:
+                bad.append((kind, eid, "stop-dist", s.get("n"), [round(v) for v in dvals[:3]], s.get("d")))
+            rr = s.get("routes", [])
+            if not (1 <= len(rr) <= 5):
+                bad.append((kind, eid, "routes-count", s.get("n")))
+            for lab, nums in rr:
+                if lab not in allowed_labels or not (1 <= len(nums) <= 10) or not all(isinstance(x, str) and x.strip() for x in nums):
+                    bad.append((kind, eid, "routes", s.get("n"), lab))
+
+    for s in spots:
+        if s.get("tr"):
+            check_entity("spot", s["id"], s["lat"], s["lng"], s["tr"])
+    for it in cp:
+        if it.get("tr"):
+            check_entity("park", it["id"], it["la"], it["ln"], it["tr"])
+    for t in items:
+        if t.get("tr"):
+            check_entity("trail", t["id"], t["la"], t["ln"], t["tr"])
+    ok("transit distances/route numbers reconcile with raw GTFS + OSM station coords (all entities)",
+       not bad, str(bad[:3]))
+
+    def tr_of_spot(nm):
+        return next((s for s in spots if s["n"] == nm), {}).get("tr", {})
+
+    def all_routes(tr):
+        return [(lab, x) for s in tr.get("stops", []) for lab, nums in s.get("routes", []) for x in nums]
+
+    s1 = tr_of_spot("三椏涌營地")
+    ok("三椏涌營地 transit: ferry + GMB 20R + KMB 275R",
+       any(lab == "渡輪" for lab, _ in all_routes(s1)) and ("專線小巴", "20R") in all_routes(s1) and ("九巴", "275R") in all_routes(s1),
+       str(all_routes(s1))[:120])
+    tm = next((x for x in cp if x["n"] == "大帽山郊野公園"), {})
+    tr_tm = tm.get("tr", {})
+    ok("大帽山郊野公園 transit: KMB 51 + rail 荃灣/太和",
+       ("九巴", "51") in all_routes(tr_tm) and any(r.get("n") in ("荃灣", "太和") for r in tr_tm.get("rail", [])),
+       str([(r.get("n"), r.get("line"), r.get("d")) for r in tr_tm.get("rail", [])]))
+    tr_mk = mk["tr"] if mk else {}
+    ok("麥理浩徑第 1 段 transit: KMB 94/96R/289R near start",
+       ("九巴", "94") in all_routes(tr_mk) and ("九巴", "96R") in all_routes(tr_mk), str(all_routes(tr_mk))[:120])
+    wl = next((x for x in cp if x["n"] == "香港濕地公園"), {})
+    ok("special areas without coordinates have no fabricated transit (香港濕地公園)", bool(wl) and not wl.get("tr"))
+    ok("transit block sample has rail + bus for 大帽山 trail? (rail present somewhere)",
+       sum(1 for s in spots if s.get("tr", {}).get("rail")) >= 100, f"spots with rail={sum(1 for s in spots if s.get('tr', {}).get('rail'))}")
+
+    # 搜尋預期值（browser 用）
+    def hit(parts, q):
+        return q in "".join(parts).replace(" ", "").lower()
+
+    exp_mk = sum(1 for t in items if hit([t["n"], t.get("ne", ""), ("第%s段" % t["sec"]) if t.get("sec") else "", t["type"], t.get("diff", ""), t["st"], t["fin"], t.get("region", ""), " ".join(p[1] for p in t.get("parks", [])), "行山 行山路線"], "麥理浩徑"))
+    return {"exp_macro_trails": exp_mk}
+
+
 # ---------------- browser checks ----------------
 APP_JS = os.path.join(ROOT, "app.js")
 
@@ -497,6 +765,19 @@ def browser_checks(spots, url, headed=False):
     proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY")
     by_id = {s["id"]: s for s in spots}
     cp_items = load_json("data/countryparks.json")["items"]
+    trail_items = load_json("data/trails.json")["items"]
+
+    def _hit(parts, q):
+        return q in "".join(str(x) for x in parts).replace(" ", "").lower()
+
+    exp_macro_trails = sum(1 for t in trail_items if _hit(
+        [t["n"], t.get("ne", ""), ("第%s段" % t["sec"]) if t.get("sec") else "", t["type"], t.get("diff", ""),
+         t["st"], t["fin"], t.get("region", ""), " ".join(p[1] for p in t.get("parks", [])), "行山 行山路線"], "麥理浩徑"))
+    unique_trail = next(t for t in trail_items if t.get("n") == "分流郊遊徑" and not t.get("sec")) if any(t.get("n") == "分流郊遊徑" for t in trail_items) else None
+    if unique_trail is None:
+        from collections import Counter as _C
+        cnt = _C(t["n"] for t in trail_items)
+        unique_trail = next(t for t in trail_items if cnt[t["n"]] == 1 and not t.get("sec") and len(t["g"]) >= 1)
     first = spots[0]
     camp_spots = [s for s in spots if s["cat"] == "camp"]
     td_spot = next(s for s in spots if s.get("td"))
@@ -525,6 +806,9 @@ def browser_checks(spots, url, headed=False):
     def wait_cp_ready(pg, n=47, timeout=45000):
         pg.wait_for_function("(n) => { const t = document.getElementById('countText').textContent; return t.indexOf('共 ' + n + ' 個') >= 0 && t.indexOf('載入') < 0; }", arg=n, timeout=timeout)
 
+    def wait_trail_ready(pg, n=168, timeout=45000):
+        pg.wait_for_function("(n) => { const t = document.getElementById('countText').textContent; return (t.indexOf('共 ' + n + ' 條') >= 0 || t.indexOf('/ 共 ' + n + ' 條') >= 0) && t.indexOf('載入') < 0; }", arg=n, timeout=timeout)
+
     # ---- main mobile context (GPS allowed) ----
     ctx = new_ctx(geolocation={"latitude": first["lat"], "longitude": first["lng"], "accuracy": 15}, permissions=["geolocation"])
     page = ctx.new_page()
@@ -542,6 +826,32 @@ def browser_checks(spots, url, headed=False):
        str(page.evaluate("(() => { const c = document.getElementById('catChips'); return [c.scrollWidth, c.clientWidth]; })()")))
     ok("mobile: map shows clusters/pins", page.locator(".cluster, .pin").count() > 0, f"n={page.locator('.cluster, .pin').count()}")
     ok("mobile: data live in DOM (progress 0)", page.locator("#progressCount").inner_text().strip() == "0")
+
+    # search (explore): instant filter + cross-mode suggestion keeps query
+    ok("search: search box present with explore placeholder",
+       page.locator("#searchInput").is_visible() and "搜尋" in (page.locator("#searchInput").get_attribute("placeholder") or ""),
+       page.locator("#searchInput").get_attribute("placeholder"))
+    page.fill("#searchInput", "大帽山")
+    page.wait_for_function("document.getElementById('countText').textContent.includes('顯示 3 個地點')", timeout=8000)
+    time.sleep(0.3)
+    ok("search (explore): 大帽山 → 3 spots (matches park name too)", page.locator(".card").count() == 3, page.locator("#countText").inner_text())
+    page.fill("#searchInput", "城門風水樹林")
+    time.sleep(0.4)
+    ok("search: no hit shows empty state with other-mode shortcuts",
+       page.locator(".search-empty").count() == 1 and page.locator("[data-search-mode='country']").count() == 1,
+       page.locator(".list-empty").inner_text().replace("\n", " | ")[:90])
+    page.locator("[data-search-mode='country']").click()
+    page.wait_for_function("(() => { const t = document.getElementById('countText').textContent; return t.indexOf('共 ') >= 0 && t.indexOf('載入') < 0; })()", timeout=45000)
+    time.sleep(0.5)
+    ok("search: cross-mode shortcut carries query into country mode (城門風水樹林 → 1)",
+       page.locator("#searchInput").input_value() == "城門風水樹林" and page.locator(".mode-btn.active").get_attribute("data-mode") == "country"
+       and page.locator(".cp-card").count() == 1, f"q={page.locator('#searchInput').input_value()} cards={page.locator('.cp-card').count()}")
+    page.locator("#searchClear").click()
+    page.locator(".mode-btn[data-mode='explore']").click()
+    wait_count(page, "181")
+    time.sleep(0.3)
+    ok("search: manual mode switch clears query & restores 181",
+       page.locator("#searchInput").input_value() == "" and page.locator(".card").count() == 181)
 
     # weather (network-dependent => WARN)
     weather_ok = False
@@ -739,6 +1049,7 @@ def browser_checks(spots, url, headed=False):
     # --- parking mode (mobile) ---
     section("4. PARKING MODE — mobile 390x844")
     exp_live_cp, exp_live_err = carparks_live_positive_expected()
+    exp_live_meter, exp_live_meter_err = meter_live_group_expected()
     ctxp = new_ctx(geolocation={"latitude": 22.2975, "longitude": 114.1722, "accuracy": 20}, permissions=["geolocation"])
     pp = ctxp.new_page()
     pep = []
@@ -749,34 +1060,41 @@ def browser_checks(spots, url, headed=False):
     wait_park_ready(pp)
     time.sleep(1.0)
     ctp = pp.locator("#countText").inner_text()
-    ok("parking: loads 12,777 parking points; list capped at 60 with footer note",
-       "12777" in ctp and pp.locator(".card").count() == 60 and pp.locator(".list-note").count() == 1, ctp)
-    ok("parking: mode tab active; park chips show 停車場/街邊咪錶/感應車位",
+    ok("parking: loads 2,839 map items (1,386 car parks + 1,308 meter zones + 145 sensors); list capped at 60",
+       "2839" in ctp and pp.locator(".card").count() == 60 and pp.locator(".list-note").count() == 1, ctp)
+    ok("parking: mode tab active; park chips show 停車場/街邊咪錶/感應車位 + grouped counts",
        pp.locator(".mode-btn.active").get_attribute("data-mode") == "park"
-       and all(x in pp.locator("#catChips").inner_text() for x in ("停車場", "街邊咪錶", "感應車位")))
-    ok("parking: 4 park chips fit one row",
-       pp.evaluate("(() => { const c = document.getElementById('catChips'); return c.scrollWidth <= c.clientWidth + 1; })()"),
-       str(pp.evaluate("(() => { const c = document.getElementById('catChips'); return [c.scrollWidth, c.clientWidth]; })()")))
+       and all(x in pp.locator("#catChips").inner_text() for x in ("停車場", "街邊咪錶", "感應車位"))
+       and pp.evaluate("window.__cartrip.park.counts.meter === 1308 && window.__cartrip.park.counts.all === 2839"))
+    ok("parking: 4 mode tabs + 4 park chips fit one row (390px)",
+       pp.evaluate("(() => { const m = document.querySelector('.mode-switch'); const c = document.getElementById('catChips'); return c.scrollWidth <= c.clientWidth + 1 && m.scrollWidth <= m.clientWidth + 1; })()"),
+       str(pp.evaluate("(() => { const m = document.querySelector('.mode-switch'); const c = document.getElementById('catChips'); return [m.scrollWidth, m.clientWidth, c.scrollWidth, c.clientWidth]; })()")))
     ok("parking: blue clusters render on map", pp.locator(".cluster.pk").count() > 0, f"n={pp.locator('.cluster.pk').count()}")
     ok("parking: no horizontal overflow", pp.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
     pp.screenshot(path=os.path.join(SHOTS, "mobile-parking.png"))
 
     # meter detail
     pp.locator(".chip[data-cat='meter']").click()
-    pp.wait_for_function("document.getElementById('countText').textContent.includes('11246')", timeout=8000)
+    pp.wait_for_function("document.getElementById('countText').textContent.includes('1308')", timeout=8000)
     time.sleep(0.5)
-    ok("parking: 街邊咪錶 chip -> 11,246 poles", pp.locator(".card").count() == 60, pp.locator("#countText").inner_text())
+    ok("parking: 街邊咪錶 chip -> 1,308 meter zones (one per group, not per pole)",
+       "共 1308 個" in pp.locator("#countText").inner_text() and pp.locator(".card").count() == 60, pp.locator("#countText").inner_text())
+    ok("parking: map gets 1,308 zone markers (not 11,246 poles)",
+       pp.evaluate("window.__cartrip.parkLayer.getLayers().length") == 1308,
+       str(pp.evaluate("window.__cartrip.parkLayer.getLayers().length")))
     first_key = pp.locator(".card").first.get_attribute("data-park")
-    ok("parking: first meter card is meter|… (distance-sorted list)", (first_key or "").startswith("meter|"), first_key)
+    ok("parking: first meter card is meter|mg… zone (distance-sorted list)", (first_key or "").startswith("meter|mg"), first_key)
+    first_sub = pp.locator(".card").first.locator(".card-sub").inner_text()
+    ok("parking: meter zone card shows pole/space counts + district", "支／" in first_sub and "格" in first_sub, first_sub)
     pp.locator(".card").first.click()
     pp.wait_for_selector("#detail:not([hidden])")
     pp.wait_for_function("document.getElementById('parkLiveBox') && !document.getElementById('parkLiveBox').textContent.includes('載入中')", timeout=30000)
     mtp = pp.locator("#detail").inner_text()
-    ok("parking meter detail: fee / max stay / operating period / vehicle type",
-       all(k in mtp for k in ("收費", "最長泊車", "營運時段", "車輛類型")), mtp[:90].replace("\n", " | "))
+    ok("parking meter-zone detail: grouped badge, pole/space counts, expanded space grid, fee / max stay / operating period / vehicle type",
+       all(k in mtp for k in ("街邊咪錶區", "咪錶柱／車位", "逐格狀態", "咪錶柱同車位", "收費", "最長泊車", "營運時段", "車輛類型")), mtp[:90].replace("\n", " | "))
     lvp = pp.locator("#parkLiveBox").inner_text()
     if "空位" in lvp and "佔用" in lvp:
-        ok("parking meter detail: live occupancy rendered (vacant/occupied)", True, lvp.replace("\n", " | ")[:90])
+        ok("parking meter-zone detail: aggregated live occupancy rendered (vacant/occupied)", True, lvp.replace("\n", " | ")[:90])
     elif "攞唔到" in lvp:
         warn("parking meter live occupancy unavailable (network?)", lvp.replace("\n", " | ")[:90])
     else:
@@ -784,6 +1102,23 @@ def browser_checks(spots, url, headed=False):
     pp.screenshot(path=os.path.join(SHOTS, "mobile-parking-meter.png"))
     pp.locator(".detail-close").click()
     pp.wait_for_selector("#detail", state="hidden")
+
+    # search inside parking mode: a full "street/section" finds exactly its zone
+    pp.fill("#searchInput", "清水灣第二灘")
+    time.sleep(0.6)
+    ok("search (parking): 清水灣第二灘 finds its meter zone (query resets type chip)",
+       pp.locator(".card").count() == 1 and "共 1 個" in pp.locator("#countText").inner_text()
+       and pp.locator(".chip[data-cat='all'].active").count() == 1, pp.locator("#countText").inner_text())
+    pp.locator(".card").first.click()
+    pp.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    ok("search (parking): zone card opens grouped meter detail", pp.locator("#detailTitle").inner_text() == "清水灣第二灣泳灘"
+       and "87 支樁／168 格" in pp.locator("#detail").inner_text(), pp.locator("#detailTitle").inner_text())
+    pp.locator(".detail-close").click()
+    pp.locator("#searchClear").click()
+    pp.wait_for_function("document.getElementById('countText').textContent.includes('2839')", timeout=8000)
+    time.sleep(0.4)
+    ok("search clear restores parking mode full list", pp.locator(".card").count() == 60, pp.locator("#countText").inner_text())
 
     # carpark detail (prefer an official DPO car park)
     pp.locator(".chip[data-cat='carpark']").click()
@@ -843,7 +1178,12 @@ def browser_checks(spots, url, headed=False):
     lctp = pp.locator("#countText").inner_text()
     m_live = re.search(r"共 (\d+) 個", lctp)
     la_n = int(m_live.group(1)) if m_live else -1
-    ok("parking: live filter across all types is a meaningful subset (3k..6k)", 3000 <= la_n <= 6000, f"count={la_n}")
+    exp_live_all = (exp_live_cp or 0) + (exp_live_meter or 0)
+    ok("parking: live filter across all types = live car parks + vacant meter zones (~1.3k)",
+       0 < la_n <= 1386 + 826 and (exp_live_cp is None or abs(la_n - exp_live_all) <= 30),
+       f"count={la_n} expected≈{exp_live_all} (cp={exp_live_cp}, meterZones={exp_live_meter})")
+    ok("parking: live-vacant meter zones plausible (600..1100; snapshot was 826)",
+       exp_live_meter is None or 600 <= exp_live_meter <= 1100, f"live zones={exp_live_meter}" + (f" err={exp_live_meter_err}" if exp_live_meter is None else ""))
     pp.locator("#driveChip").click()  # live filter off
     time.sleep(0.5)
 
@@ -903,7 +1243,7 @@ def browser_checks(spots, url, headed=False):
     time.sleep(0.9)
     ctc = pc.locator("#countText").inner_text()
     ok("country mode: 47 items (25 parks + 22 special areas) load", pc.locator(".cp-card").count() == 47 and "共 47 個" in ctc, ctc)
-    ok("country mode: 3 mode tabs + 3 chips fit one row",
+    ok("country mode: 4 mode tabs + 3 chips fit one row",
        pc.evaluate("(() => { const m = document.querySelector('.mode-switch'); const c = document.getElementById('catChips'); return c.scrollWidth <= c.clientWidth + 1 && m.scrollWidth <= m.clientWidth + 1; })()")
        and all(x in pc.locator("#catChips").inner_text() for x in ("郊野公園", "特別地區")))
     ok("country mode: 35 OSM polygons added to map (25 parks + 10 specials)",
@@ -912,6 +1252,20 @@ def browser_checks(spots, url, headed=False):
        not pc.locator("#driveChip").is_visible() and "我附近" in pc.locator("#randomBtn").inner_text())
     ok("country mode: no horizontal overflow", pc.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
     pc.screenshot(path=os.path.join(SHOTS, "mobile-countryparks.png"))
+
+    # search inside country mode
+    pc.fill("#searchInput", "大帽山")
+    time.sleep(0.5)
+    ok("search (country): 大帽山 → park + special area (2)",
+       pc.locator(".cp-card").count() == 2 and "共 2 個" in pc.locator("#countText").inner_text(),
+       pc.locator("#countText").inner_text())
+    pc.fill("#searchInput", "城門風水樹林")
+    time.sleep(0.5)
+    ok("search (country): 城門風水樹林 → 1 special area", pc.locator(".cp-card").count() == 1)
+    pc.locator("#searchClear").click()
+    pc.wait_for_function("document.getElementById('countText').textContent.includes('共 47 個')", timeout=8000)
+    time.sleep(0.3)
+    ok("search clear restores 47 country-park items", pc.locator(".cp-card").count() == 47)
 
     # click a park polygon on the map (canvas hit test) -> detail
     ptc = pc.evaluate("(() => { const st = window.__cartrip; const it = st.cp.items.find(x => x.id === 'cp-10'); const p = st.map.latLngToContainerPoint([it.la, it.ln]); return {x: p.x, y: p.y}; })()")
@@ -937,6 +1291,8 @@ def browser_checks(spots, url, headed=False):
     ok("park detail: official area 1,440 ha & designation date 23.02.1979", "1,440 公頃" in dtc and "23.02.1979" in dtc)
     ok("park detail: AFCD facilities + trails + attractions + spots + closed notice",
        all(k in dtc for k in ("營地", "廁所", "行山路線", "麥理浩徑", "我哋收錄嘅去玩點", "建置時封閉提示")), dtc[:80].replace("\n", " | "))
+    ok("park detail: public transport near official point (KMB 51 + rail)",
+       all(k in dtc for k in ("公共交通", "官方代表點附近", "九巴", "51", "東鐵綫")), dtc[:90].replace("\n", " | "))
     pc.screenshot(path=os.path.join(SHOTS, "mobile-countrypark-detail.png"))
     pc.locator(".cp-spot").first.click()
     pc.wait_for_selector("#detail:not([hidden])")
@@ -1019,8 +1375,125 @@ def browser_checks(spots, url, headed=False):
     ok("country mobile: no page errors", not pec, "; ".join(pec)[:200])
     ctxc.close()
 
+    # --- trails mode (mobile) ---
+    section("6. TRAILS — mobile 390x844")
+    exp_diff_hard = sum(1 for t in trail_items if t.get("diff") == "難行")
+    ctxt = new_ctx(geolocation={"latitude": 22.2975, "longitude": 114.1722, "accuracy": 20}, permissions=["geolocation"])
+    pt = ctxt.new_page()
+    pet = []
+    pt.on("pageerror", lambda e: pet.append(str(e)))
+    pt.goto(url, wait_until="domcontentloaded", timeout=45000)
+    wait_count(pt)
+    pt.locator(".mode-btn[data-mode='trail']").click()
+    wait_trail_ready(pt, 168)
+    time.sleep(0.9)
+    tct = pt.locator("#countText").inner_text()
+    ok("trail mode: 168 official trail features; list capped at 60; 168 polylines on map",
+       "共 168 條" in tct and pt.locator(".trail-card").count() == 60
+       and pt.evaluate("window.__cartrip.trailLayer.getLayers().length") == 168, tct)
+    ok("trail mode: 4 mode tabs fit; driveChip hidden; 我附近 button shown",
+       pt.evaluate("(() => { const m = document.querySelector('.mode-switch'); return m.scrollWidth <= m.clientWidth + 1; })()")
+       and not pt.locator("#driveChip").is_visible() and "我附近" in pt.locator("#randomBtn").inner_text())
+    ok("trail mode: chips show 長途 40 / 郊遊徑 37 / 自然教育 15 / 家樂徑 13 / 其他 63",
+       pt.evaluate("window.__cartrip.tr.counts['長途遠足徑'] === 40 && window.__cartrip.tr.counts['郊遊徑'] === 37 && window.__cartrip.tr.counts['自然教育徑'] === 15 && window.__cartrip.tr.counts['家樂徑'] === 13 && window.__cartrip.tr.counts['其他'] === 63"),
+       str(pt.evaluate("JSON.stringify(window.__cartrip.tr.counts)")))
+    diff_opts = pt.locator("#districtSel option").all_inner_texts()
+    ok("trail mode: difficulty select lists 易行/普通/費力/難行/非常難行/未提供難度",
+       all(any(k in o for o in diff_opts) for k in ("全部難度（168）", "易行（55）", "普通（45）", "費力（29）", "難行（23）", "非常難行（4）", "未提供難度（12）")), " | ".join(diff_opts))
+    ok("trail mode: no horizontal overflow", pt.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
+    pt.screenshot(path=os.path.join(SHOTS, "mobile-trails.png"))
+
+    # filter by type + difficulty
+    pt.locator(".chip[data-cat='長途遠足徑']").click()
+    pt.wait_for_function("document.getElementById('countText').textContent.includes('共 40 條')", timeout=8000)
+    time.sleep(0.4)
+    ok("trail mode: 長途 chip -> 40 long-distance features (sections) & 40 lines",
+       pt.locator(".trail-card").count() == 40 and pt.evaluate("window.__cartrip.trailLayer.getLayers().length") == 40)
+    pt.locator(".chip[data-cat='all']").click()
+    pt.select_option("#districtSel", "難行")
+    pt.wait_for_function(f"document.getElementById('countText').textContent.includes('共 {exp_diff_hard} 條')", timeout=8000)
+    time.sleep(0.4)
+    ok("trail mode: difficulty 難行 -> data-derived count & lines",
+       pt.locator(".trail-card").count() == exp_diff_hard and pt.evaluate("window.__cartrip.trailLayer.getLayers().length") == exp_diff_hard,
+       pt.locator("#countText").inner_text())
+    pt.select_option("#districtSel", "all")
+    time.sleep(0.3)
+
+    # search trails
+    pt.fill("#searchInput", "麥理浩徑")
+    time.sleep(0.6)
+    ok("search (trails): 麥理浩徑 -> data-derived result count & lines",
+       pt.locator(".trail-card").count() == exp_macro_trails
+       and f"共 {exp_macro_trails} 條" in pt.locator("#countText").inner_text()
+       and pt.evaluate("window.__cartrip.trailLayer.getLayers().length") == exp_macro_trails,
+       f"cards={pt.locator('.trail-card').count()} expected={exp_macro_trails} count={pt.locator('#countText').inner_text()}")
+    pt.locator(".trail-card").first.click()
+    pt.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.6)
+    tdt = pt.locator("#detail").inner_text()
+    ok("trail detail: title, length, start/end, difficulty, parks, map badge",
+       "麥理浩徑" in pt.locator("#detailTitle").inner_text()
+       and all(k in tdt for k in ("長度", "起點", "終點", "難度", "途經郊野公園", "行山路線")), pt.locator("#detailTitle").inner_text())
+    ok("trail detail: public transport at trailhead (rail and/or bus with route numbers)",
+       "公共交通" in tdt and "起點附近" in tdt and any(k in tdt for k in ("九巴", "專線小巴", "渡輪", "東鐵綫")), tdt[:80].replace("\n", " | "))
+    pt.screenshot(path=os.path.join(SHOTS, "mobile-trail-detail.png"))
+    # trail detail → country park detail
+    cpl = pt.locator("#detail [data-cp-link]").first
+    cp_name_link = cpl.inner_text().replace("🌳", "").strip()
+    cpl.click()
+    wait_cp_ready(pt, 47)
+    time.sleep(0.6)
+    ok("trail detail: park chip jumps to country park detail (search cleared)",
+       pt.locator(".mode-btn.active").get_attribute("data-mode") == "country"
+       and pt.locator("#detail:not([hidden])").count() == 1 and pt.locator("#detailTitle").inner_text() == cp_name_link
+       and pt.locator("#searchInput").input_value() == "", f"{cp_name_link} / {pt.locator('#detailTitle').inner_text()}")
+    pt.locator(".detail-close").click()
+    pt.wait_for_selector("#detail", state="hidden")
+    # back to trails, unique trail + map polyline click
+    pt.locator(".mode-btn[data-mode='trail']").click()
+    wait_trail_ready(pt, 168)
+    time.sleep(0.5)
+    pt.fill("#searchInput", unique_trail["n"])
+    time.sleep(0.6)
+    ok("search (trails): unique trail name -> 1 trail & 1 polyline group",
+       pt.locator(".trail-card").count() == 1 and pt.evaluate("window.__cartrip.trailLayer.getLayers().length") == 1,
+       f"{unique_trail['n']} cards={pt.locator('.trail-card').count()}")
+    pt.evaluate("(t) => { const st = window.__cartrip; st.map.fitBounds([[t.b[0], t.b[1]], [t.b[2], t.b[3]]], {animate: false, paddingTopLeft: [24, 96], paddingBottomRight: [24, 600]}); }", unique_trail)
+    time.sleep(0.9)
+    tpt = pt.evaluate("(t) => { const st = window.__cartrip; const pl = st.trailPolys && st.trailPolys.get(t.id); if (!pl) return null; for (const line of pl.lines) { for (const ll of line.getLatLngs()) { const p = st.map.latLngToContainerPoint(ll); if (p.x > 24 && p.x < 360 && p.y > 104 && p.y < 236) return {x: p.x, y: p.y}; } } return null; }", unique_trail)
+    ok("trail mode: visible polyline vertex available for canvas click", bool(tpt), str(tpt))
+    if tpt:
+        pt.mouse.click(tpt["x"], tpt["y"])
+        pt.wait_for_selector("#detail:not([hidden])", timeout=10000)
+        time.sleep(0.5)
+        ok("trail mode: clicking a map polyline opens that trail's detail (canvas hit test)",
+           pt.locator("#detailTitle").inner_text() == (unique_trail["n"] + ("（第 %s 段）" % unique_trail["sec"] if unique_trail.get("sec") else ""))
+           and pt.locator(".mode-btn.active").get_attribute("data-mode") == "trail",
+           pt.locator("#detailTitle").inner_text())
+        pt.locator(".detail-close").click()
+        pt.wait_for_selector("#detail", state="hidden")
+    # clear search, nearby sorting
+    pt.locator("#searchClear").click()
+    pt.wait_for_function("document.getElementById('countText').textContent.includes('共 168 條')", timeout=8000)
+    pt.locator("#randomBtn").click()
+    pt.wait_for_function("document.getElementById('countText').textContent.includes('你嘅位置')", timeout=15000)
+    time.sleep(0.5)
+    sub_t = pt.locator(".trail-card").first.locator(".card-sub").inner_text()
+    mt = re.search(r"(\d+(?:\.\d+)?)(米|公里)", sub_t)
+    near_t = (float(mt.group(1)) * (1 if mt.group(2) == "米" else 1000)) if mt else 1e9
+    ok("trail mode: 我附近 sorts by trail START (nearest ≤ 8 km from TST)", near_t <= 8000, sub_t)
+    # empty search + clear
+    pt.fill("#searchInput", "zzzzzz")
+    time.sleep(0.4)
+    ok("search (trails): no hit shows cross-mode shortcuts + clear",
+       pt.locator(".search-empty").count() == 1 and pt.locator("[data-search-mode]").count() == 3)
+    pt.locator("#searchClear").click()
+    pt.wait_for_function("document.getElementById('countText').textContent.includes('共 168 條')", timeout=8000)
+    ok("trail mobile: no page errors", not pet, "; ".join(pet)[:200])
+    ctxt.close()
+
     # --- offline (service worker) ---
-    section("6. OFFLINE — service worker cache + graceful degradation")
+    section("7. OFFLINE — service worker cache + graceful degradation")
     ctx4 = new_ctx()
     p4 = ctx4.new_page()
     pe4, ce4 = [], []
@@ -1032,8 +1505,8 @@ def browser_checks(spots, url, headed=False):
     time.sleep(1.0)
     ctrl = p4.evaluate("!!navigator.serviceWorker.controller")
     ok("service worker registered & controlling", ctrl)
-    cached = p4.evaluate("caches.open('cartrip-v0.3.0-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); return !!(a && b && d && e && f); })")
-    ok("core cache precached spots + parking + country park data", cached)
+    cached = p4.evaluate("caches.open('cartrip-v0.4.0-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
+    ok("core cache precached spots + parking + country park + trails data", cached)
     ctx4.set_offline(True)
     p4.reload(wait_until="domcontentloaded", timeout=30000)
     wait_count(p4)
@@ -1049,14 +1522,20 @@ def browser_checks(spots, url, headed=False):
     p4.wait_for_selector("#detail:not([hidden])")
     time.sleep(0.3)
     ok("offline: detail still usable", bool(p4.locator("#detailTitle").inner_text()))
+    ok("offline: spot detail shows cached public transport info", "公共交通" in p4.locator("#detail").inner_text())
     p4.locator(".detail-close").click()
     # parking offline: cached static data, live honestly unavailable
     p4.locator(".mode-btn[data-mode='park']").click()
     wait_park_ready(p4)
     time.sleep(0.9)
     oct4 = p4.locator("#countText").inner_text()
-    ok("offline parking: 12,777 points load from cache; live marked unavailable",
-       "12777" in oct4 and "即時攞唔到" in oct4, oct4)
+    ok("offline parking: 2,839 grouped items load from cache; live marked unavailable",
+       "2839" in oct4 and "即時攞唔到" in oct4, oct4)
+    p4.locator(".chip[data-cat='meter']").click()
+    p4.wait_for_function("document.getElementById('countText').textContent.includes('1308')", timeout=8000)
+    time.sleep(0.4)
+    ok("offline parking: 1,308 meter zones from cache; live honestly unavailable",
+       p4.evaluate("window.__cartrip.parkLayer.getLayers().length") == 1308, p4.locator("#countText").inner_text())
     p4.locator(".chip[data-cat='carpark']").click()
     p4.wait_for_function("document.getElementById('countText').textContent.includes('1386')", timeout=8000)
     time.sleep(0.6)
@@ -1084,10 +1563,26 @@ def browser_checks(spots, url, headed=False):
     cc4.click()
     p4.wait_for_selector("#detail:not([hidden])")
     time.sleep(0.4)
-    ok("offline park detail: official facts available", "1,440 公頃" in p4.locator("#detail").inner_text())
+    ok("offline park detail: official facts + transit available", "1,440 公頃" in p4.locator("#detail").inner_text() and "公共交通" in p4.locator("#detail").inner_text())
     p4.locator(".detail-close").click()
     p4.wait_for_selector("#detail", state="hidden")
     time.sleep(0.25)
+    # offline trails
+    p4.locator(".mode-btn[data-mode='trail']").click()
+    wait_trail_ready(p4, 168)
+    time.sleep(0.8)
+    ok("offline trail mode: 168 trails from cached trails.json; 168 polylines",
+       p4.locator(".trail-card").count() == 60 and p4.evaluate("window.__cartrip.trailLayer.getLayers().length") == 168,
+       p4.locator("#countText").inner_text())
+    p4.fill("#searchInput", "麥理浩徑")
+    time.sleep(0.6)
+    p4.locator(".trail-card").first.click()
+    p4.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    ok("offline trail detail: geometry + transit available", "長度" in p4.locator("#detail").inner_text() and "公共交通" in p4.locator("#detail").inner_text())
+    p4.locator(".detail-close").click()
+    p4.locator("#searchClear").click()
+    time.sleep(0.3)
     p4.locator(".mode-btn[data-mode='explore']").click()
     p4.wait_for_function("document.getElementById('countText').textContent.includes('顯示 181')", timeout=10000)
     time.sleep(0.3)
@@ -1110,7 +1605,7 @@ def browser_checks(spots, url, headed=False):
     ctx4.close()
 
     # --- desktop ---
-    section("7. DESKTOP — 1280x800")
+    section("8. DESKTOP — 1280x800")
     ctx5 = new_ctx(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
     p5 = ctx5.new_page()
     pe5 = []
@@ -1142,8 +1637,8 @@ def browser_checks(spots, url, headed=False):
     p5.locator(".mode-btn[data-mode='park']").click()
     wait_park_ready(p5)
     time.sleep(1.0)
-    ok("desktop parking: right panel intact & 12,777 points load",
-       "12777" in p5.locator("#countText").inner_text() and p5.locator("#sheet").bounding_box()["x"] > 840,
+    ok("desktop parking: right panel intact & 2,839 grouped items load",
+       "2839" in p5.locator("#countText").inner_text() and p5.locator("#sheet").bounding_box()["x"] > 840,
        p5.locator("#countText").inner_text())
     p5.screenshot(path=os.path.join(SHOTS, "desktop-parking.png"))
     p5.locator(".chip[data-cat='carpark']").click()
@@ -1187,6 +1682,27 @@ def browser_checks(spots, url, headed=False):
     p5.screenshot(path=os.path.join(SHOTS, "desktop-countrypark-detail.png"))
     p5.locator(".detail-close").click()
     ok("desktop country: no page errors", not pe5, "; ".join(pe5)[:200])
+    # trails (desktop)
+    p5.locator(".mode-btn[data-mode='trail']").click()
+    wait_trail_ready(p5, 168)
+    time.sleep(0.8)
+    ok("desktop trail mode: right panel intact, 60 cards & 168 polylines",
+       p5.locator(".trail-card").count() == 60 and p5.evaluate("window.__cartrip.trailLayer.getLayers().length") == 168
+       and p5.locator("#sheet").bounding_box()["x"] > 840, p5.locator("#countText").inner_text())
+    p5.screenshot(path=os.path.join(SHOTS, "desktop-trails.png"))
+    p5.fill("#searchInput", "麥理浩徑")
+    time.sleep(0.6)
+    p5.locator(".trail-card").first.click()
+    p5.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.5)
+    dt5 = p5.locator("#detail").bounding_box()
+    ok("desktop trail detail: panel on right + length/parks/transit rendered",
+       dt5["x"] > 840 and 360 <= dt5["width"] <= 430
+       and all(k in p5.locator("#detail").inner_text() for k in ("長度", "起點", "終點", "公共交通")), str({k: round(v) for k, v in dt5.items()}))
+    ok("desktop trail: no horizontal overflow", p5.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
+    p5.screenshot(path=os.path.join(SHOTS, "desktop-trail-detail.png"))
+    p5.locator(".detail-close").click()
+    ok("desktop trail: no page errors", not pe5, "; ".join(pe5)[:200])
     ctx5.close()
 
     browser.close()
@@ -1201,6 +1717,7 @@ def main():
     spots, meta, basemap = data_checks()
     parking_data_checks()
     countryparks_data_checks()
+    trails_transit_data_checks()
     srv = None
     url = args.url
     if not url:

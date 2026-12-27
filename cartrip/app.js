@@ -90,7 +90,7 @@
     park: {
       loaded: false, loading: null,
       carparks: [], cpById: new Map(),
-      meters: [], meterById: new Map(),
+      meters: [], meterById: new Map(), meterGroups: [], meterGroupsById: new Map(),
       sensors: [], sensorById: new Map(),
       counts: { carpark: 0, meter: 0, sensor: 0, all: 0 },
     },
@@ -104,6 +104,13 @@
     cp: { loaded: false, loading: null, items: [], byId: new Map(), counts: { park: 0, special: 0, all: 0 }, meta: null },
     cpLayer: null, cpPolys: null,
     cpCenter: null, cpCenterLabel: '地圖中心',
+    // 搜尋（喺目前模式內篩選；清空就復原）
+    squery: '',
+    // 行山路線模式
+    tfilter: { type: 'all', diff: 'all' },
+    tr: { loaded: false, loading: null, items: [], byId: new Map(), counts: {} },
+    trailLayer: null, trailPolys: null,
+    trailCenter: null, trailCenterLabel: '地圖中心',
   };
 
   const els = {};
@@ -267,13 +274,92 @@
     return Array.from(m.values()).sort((a, b) => b.done - a.done || b.total - a.total || a.name.localeCompare(b.name, 'zh-Hant'));
   }
 
-  // ---------- filtering ----------
+  // ---------- filtering / search ----------
+  // 搜尋：去空白、細楷；中文查詢同欄位都一樣 normalize，避免「大帽山 郊野公園」搵唔到
+  function qNorm(v) { return String(v == null ? '' : v).toLowerCase().replace(/\s+/g, ''); }
+  function qNow() { return qNorm(state.squery); }
+  function hitQ(parts) {
+    const q = qNow();
+    if (!q) return true;
+    return qNorm(parts.join(' ')).includes(q);
+  }
+  function catWord(cat) {
+    return ({ camp: '露營 營地', bbq: '燒烤 燒烤場', beach: '沙灘 泳灘', fishing: '釣魚 釣點' })[cat] || '';
+  }
+  function searchPlaceholder() {
+    if (state.mode === 'park') return '搜尋停車場／咪錶區／街道…';
+    if (state.mode === 'country') return '搜尋郊野公園／特別地區…';
+    if (state.mode === 'trail') return '搜尋路線／起點／公園…';
+    return '搜尋地點／地區／郊野公園…';
+  }
+  function syncSearchUI() {
+    if (!els.searchInput) return;
+    const q = state.squery;
+    if (els.searchInput.value !== q) els.searchInput.value = q;
+    els.searchInput.placeholder = searchPlaceholder();
+    els.searchInput.setAttribute('aria-label', searchPlaceholder().replace('…', ''));
+    els.searchClear.hidden = !q;
+  }
+  function resetFiltersForSearch() {
+    if (state.mode === 'park') {
+      state.pfilter.type = 'all'; state.pfilter.district = 'all'; state.pfilter.live = false;
+    } else if (state.mode === 'country') {
+      state.cfilter.type = 'all'; state.cfilter.district = 'all';
+    } else if (state.mode === 'trail') {
+      state.tfilter.type = 'all'; state.tfilter.diff = 'all';
+    } else {
+      state.filter.cat = 'all'; state.filter.district = 'all'; state.filter.drive = false;
+    }
+  }
+  function refreshModeView(opts) {
+    opts = opts || {};
+    if (state.mode === 'park') { rebuildParkMarkers(); renderParkList(); }
+    else if (state.mode === 'country') { renderCpList(); }
+    else if (state.mode === 'trail') { renderTrailLayer(); renderTrailList(); }
+    else { applyFilters({ fit: !!opts.fit }); }
+  }
+  function searchEmptyHTML(mode) {
+    const q = state.squery.trim();
+    const all = [['explore', '🎒 去玩'], ['park', '🅿️ 泊車'], ['country', '🌳 郊野公園'], ['trail', '🥾 行山']];
+    const others = all.filter(x => x[0] !== mode);
+    return `<div class="list-empty search-empty"><b>呢個模式搵唔到「${esc(q)}」</b><br>
+      <span class="search-hint">可以試下去其他模式搵：</span>
+      <div class="search-modes">${others.map(([m, l]) => `<button type="button" class="chip" data-search-mode="${m}">${l}</button>`).join('')}</div>
+      <div class="search-actions"><button type="button" class="chip" data-search-clear="1">✕ 清除搜尋</button></div></div>`;
+  }
+  function onSearchInput() {
+    const val = els.searchInput.value;
+    const wasEmpty = !state.squery.trim();
+    state.squery = val;
+    els.searchClear.hidden = !val;
+    if (wasEmpty && val.trim()) {
+      resetFiltersForSearch();
+      if (state.mode === 'park') {
+        renderChips(); buildDistrictSelect();
+        els.driveChip.setAttribute('aria-pressed', 'false');
+      } else if (state.mode === 'country' || state.mode === 'trail') {
+        renderChips(); buildDistrictSelect();
+      } else {
+        renderChips(); buildDistrictSelect();
+        els.driveChip.setAttribute('aria-pressed', 'false');
+      }
+    }
+    refreshModeView();
+  }
+  function clearSearch(opts) {
+    opts = opts || {};
+    state.squery = '';
+    if (els.searchInput) els.searchInput.value = '';
+    if (els.searchClear) els.searchClear.hidden = true;
+    if (!opts.silent) refreshModeView();
+  }
   function filteredSpots() {
     const f = state.filter;
     return state.spots.filter(s => {
       if (f.cat !== 'all' && s.cat !== f.cat) return false;
       if (f.district !== 'all' && s.d !== f.district) return false;
       if (f.drive && !(s.pk && s.pk.m <= 1000)) return false;
+      if (!hitQ([s.n, s.ne, s.p, s.pe, s.cp, s.sa, s.a, s.d, catWord(s.cat)])) return false;
       return true;
     });
   }
@@ -295,17 +381,51 @@
         const st = streets[row[3]] || ['', ''];
         const a = row[6] || [];
         return {
-          id: String(row[0]), la: row[1], ln: row[2], st: st[0] || '', se: st[1] || '', d: districts[row[4]] || '',
+          id: String(row[0]), la: row[1], ln: row[2], si: row[3], di: row[4],
+          st: st[0] || '', se: st[1] || '', d: districts[row[4]] || '',
           ids: row[5] || [], vt: a[0], lpp: a[1], op: a[2], tu: a[3], pu: a[4],
         };
+      });
+      // 咪錶分區：同一個（街道／路段 × 地區）group 成一個「咪錶區」，地圖同列表都只顯示區
+      const gmap = new Map();
+      for (const m of meters) {
+        const key = m.si + '|' + m.di;
+        let g = gmap.get(key);
+        if (!g) {
+          g = {
+            id: 'mg' + m.si + '-' + m.di, si: m.si, di: m.di, st: m.st, se: m.se, d: m.d,
+            la: 0, ln: 0, poles: [], ids: [], nPoles: 0, nSpaces: 0, _sla: 0, _sln: 0, _attrs: new Map(),
+          };
+          gmap.set(key, g);
+        }
+        g.poles.push(m);
+        for (const sid of m.ids) g.ids.push(sid);
+        g.nPoles++;
+        g.nSpaces += m.ids.length;
+        g._sla += m.la;
+        g._sln += m.ln;
+        const ak = [m.vt, m.lpp, m.op, m.tu, m.pu].join('|');
+        g._attrs.set(ak, (g._attrs.get(ak) || 0) + 1);
+      }
+      const meterGroups = Array.from(gmap.values()).map(g => {
+        g.la = g._sla / g.nPoles;
+        g.ln = g._sln / g.nPoles;
+        g.attrs = Array.from(g._attrs.entries()).map(([ak, n]) => {
+          const [vt, lpp, op, tu, pu] = ak.split('|');
+          return { vt, lpp: Number(lpp), op, tu: Number(tu), pu: Number(pu), n };
+        });
+        delete g._sla; delete g._sln; delete g._attrs;
+        return g;
       });
       state.park.carparks = cps;
       state.park.cpById = new Map(cps.map(c => [c.id, c]));
       state.park.meters = meters;
       state.park.meterById = new Map(meters.map(m => [m.id, m]));
+      state.park.meterGroups = meterGroups;
+      state.park.meterGroupsById = new Map(meterGroups.map(g => [g.id, g]));
       state.park.sensors = sensors;
       state.park.sensorById = new Map(sensors.map(s => [s.id, s]));
-      state.park.counts = { carpark: cps.length, meter: meters.length, sensor: sensors.length, all: cps.length + meters.length + sensors.length };
+      state.park.counts = { carpark: cps.length, meter: meterGroups.length, sensor: sensors.length, all: cps.length + meterGroups.length + sensors.length };
       state.park.loaded = true;
       return state.park;
     }).finally(() => { state.park.loading = null; });
@@ -386,10 +506,10 @@
     const s = cpLiveSummary(cp);
     return s.state === 'ok' && s.primary.pos;
   }
-  function meterLiveInfo(pole) {
+  function meterLiveOfIds(ids) {
     if (!state.parkLive.meter) return { state: 'unavailable' };
     let vac = 0, occ = 0, nu = 0, missing = 0, last = 0;
-    for (const id of pole.ids) {
+    for (const id of ids) {
       const r = state.parkLive.meter.get(id);
       if (!r) { missing++; continue; }
       if (r.t && r.t > last) last = r.t;
@@ -397,9 +517,20 @@
       if (r.occ === 'V') vac++;
       else if (r.occ === 'O') occ++;
     }
-    const total = pole.ids.length;
+    const total = ids.length;
     if (missing === total) return { state: 'none', total };
     return { state: 'ok', vac, occ, nu, missing, total, last };
+  }
+  function meterLiveInfo(pole) { return meterLiveOfIds(pole.ids); }
+  function meterGroupInfo(g) { return meterLiveOfIds(g.ids); }
+  function meterSpaceState(id) {
+    if (!state.parkLive.meter) return null;
+    const r = state.parkLive.meter.get(id);
+    if (!r) return { cls: 'none', text: '未有資料' };
+    if (r.st === 'NU') return { cls: 'none', text: '未能使用' };
+    if (r.occ === 'V') return { cls: 'pos', text: '空' };
+    if (r.occ === 'O') return { cls: 'full', text: '佔' };
+    return { cls: 'none', text: '未有資料' };
   }
   function sensorOcc(occ) {
     if (occ === 'V') return { cls: 'pos', text: '空置' };
@@ -417,16 +548,19 @@
     if (tOk('carpark')) for (const cp of state.park.carparks) {
       if (!dOk(cp.d)) continue;
       if (f.live && !cpHasLive(cp)) continue;
+      if (!hitQ([cp.n, cp.ne, cp.a, cp.d, PARK_SRC_LABEL[cp.src], '停車場 泊車 車場'])) continue;
       out.push({ k: 'carpark', o: cp, la: cp.la, ln: cp.ln });
     }
-    if (tOk('meter')) for (const m of state.park.meters) {
-      if (!dOk(m.d)) continue;
-      if (f.live) { const li = meterLiveInfo(m); if (!(li.state === 'ok' && li.vac > 0)) continue; }
-      out.push({ k: 'meter', o: m, la: m.la, ln: m.ln });
+    if (tOk('meter')) for (const g of state.park.meterGroups) {
+      if (!dOk(g.d)) continue;
+      if (f.live) { const li = meterGroupInfo(g); if (!(li.state === 'ok' && li.vac > 0)) continue; }
+      if (!hitQ([g.st, g.se, g.d, '街邊咪錶 咪錶 泊車 咪錶區'])) continue;
+      out.push({ k: 'meter', o: g, la: g.la, ln: g.ln });
     }
     if (tOk('sensor')) for (const s of state.park.sensors) {
       if (!dOk(s.d)) continue;
       if (f.live) continue; // 感應車位只有建置時快照，唔計入「即時有位」
+      if (!hitQ([s.st, s.se, s.d, '感應車位 感應 泊車'])) continue;
       out.push({ k: 'sensor', o: s, la: s.la, ln: s.ln });
     }
     return out;
@@ -450,13 +584,13 @@
     const p = s.primary;
     return { cls: p.cls, text: p.text, title: `${p.label}：${p.text}` };
   }
-  function meterTag(pole) {
-    const li = meterLiveInfo(pole);
+  function meterTag(g) {
+    const li = meterGroupInfo(g);
     if (li.state === 'unavailable') {
       if (state.parkLive.errors && state.parkLive.errors.meter) return { cls: 'none', text: '攞唔到', title: '咪錶佔用狀態暫時攞唔到（可能離線）' };
       return { cls: 'loading', text: '即時…', title: '載入咪錶佔用狀態中' };
     }
-    if (li.state === 'none') return { cls: 'none', text: '冇佔用資料', title: '呢支咪錶未有運輸署佔用資料' };
+    if (li.state === 'none') return { cls: 'none', text: '冇佔用資料', title: '呢個咪錶區未有運輸署佔用資料' };
     if (li.vac > 0) return { cls: 'pos', text: `空 ${li.vac}/${li.total} 格`, title: `空位 ${li.vac}，佔用 ${li.occ}` };
     if (li.occ > 0) return { cls: 'full', text: (li.total === 1 ? '已佔用' : '冇空位'), title: `佔用 ${li.occ}/${li.total}` };
     return { cls: 'none', text: '未能使用', title: '車位未能使用或未有資料' };
@@ -503,7 +637,10 @@
     const items = filteredPark();
     const batch = [];
     for (const p of items) {
-      const m = L.marker([p.la, p.ln], { icon: parkMarkerIcon(p.k, p.o), title: parkDisplayName(p.k, p.o) });
+      const title = p.k === 'meter'
+        ? `${parkDisplayName(p.k, p.o)}${p.o.se && p.o.se !== p.o.st ? '（' + p.o.se + '）' : ''} · ${p.o.nPoles} 支／${p.o.nSpaces} 格`
+        : parkDisplayName(p.k, p.o);
+      const m = L.marker([p.la, p.ln], { icon: parkMarkerIcon(p.k, p.o), title });
       m.on('click', () => openParkDetail(p.k, p.o.id));
       if (p.k === 'carpark' && state.hover) m.bindTooltip(esc(parkDisplayName(p.k, p.o)), { direction: 'top', offset: [0, -14], opacity: 1, className: 'pin-tip' });
       batch.push(m);
@@ -516,7 +653,14 @@
     const tag = k === 'carpark' ? cpTag(o) : k === 'meter' ? meterTag(o) : sensorTag(o);
     let sub;
     if (k === 'carpark') sub = (o.d || '香港') + ' · ' + fmtShort(dist) + (o.src === 'osm' ? ' · 社區資料' : '');
-    else sub = (o.se && o.se !== o.st ? o.se + ' · ' : '') + (o.d || '香港') + ' · ' + fmtShort(dist);
+    else {
+      const bits = [];
+      if (o.se && o.se !== o.st) bits.push(o.se);
+      bits.push(o.d || '香港');
+      if (k === 'meter') bits.push(`${o.nPoles} 支／${o.nSpaces} 格`);
+      bits.push(fmtShort(dist));
+      sub = bits.join(' · ');
+    }
     const ico = k === 'carpark' ? (o.src === 'osm' ? '🅿️' : '🏢') : k === 'meter' ? '⏱️' : '📡';
     const active = state.detailKind === 'park' && state.detailId === key ? ' active' : '';
     return `<button type="button" class="card park-card${active}" data-park="${esc(key)}" role="listitem">
@@ -536,7 +680,9 @@
     state.parkAllCount = all.length;
     if (!shown.length) {
       const liveOn = state.pfilter.live;
-      if (liveOn && liveLoadingPark()) {
+      if (qNow()) {
+        els.spotList.innerHTML = searchEmptyHTML('park');
+      } else if (liveOn && liveLoadingPark()) {
         els.spotList.innerHTML = '<div class="list-empty">載入即時資料中…</div>';
       } else if (liveOn && state.parkLive.errors && (state.parkLive.errors.vac || state.parkLive.errors.meter) && !state.parkLive.vac && !state.parkLive.meter) {
         els.spotList.innerHTML = '<div class="list-empty"><b>即時資料暫時攞唔到</b><br>可能離線；取消「即時有位」可以睇全部泊車點。</div>';
@@ -581,7 +727,8 @@
   function filteredCountry() {
     const f = state.cfilter;
     return state.cp.items.filter(it =>
-      (f.type === 'all' || it.k === f.type) && (f.district === 'all' || it.d === f.district));
+      (f.type === 'all' || it.k === f.type) && (f.district === 'all' || it.d === f.district) &&
+      hitQ([it.n, it.ne, it.d, it.k === 'park' ? '郊野公園 公園' : '特別地區 自然護理區', it.where === 'in' ? '園內' : it.where === 'out' ? '園外' : '']));
   }
   function cpCardHTML(it) {
     const active = state.detailKind === 'cp' && state.detailId === it.id ? ' active' : '';
@@ -612,7 +759,9 @@
       dist: (it.la != null && it.ln != null) ? hav(center.lat, center.lng, it.la, it.ln) : Infinity,
     }));
     withD.sort((a, b) => (a.dist - b.dist) || a.n.localeCompare(b.n, 'zh-Hant'));
-    els.spotList.innerHTML = withD.map(cpCardHTML).join('') + cpNotes();
+    els.spotList.innerHTML = !withD.length
+      ? (qNow() ? searchEmptyHTML('country') : '<div class="list-empty"><b>冇符合篩選嘅郊野公園</b><br>試下揀「全部」或者轉個地區。</div>')
+      : withD.map(cpCardHTML).join('') + cpNotes();
     els.countText.textContent = `共 ${all.length} 個 · ${state.cpCenterLabel || '地圖中心'}`;
     markActiveCard();
   }
@@ -741,6 +890,7 @@
         </div>
         ${geomNote}
         ${warn}
+        ${transitHTML(it.tr, '官方代表點附近')}
         ${facs ? `<div class="cp-facs">${facs}</div>` : '<p class="cp-empty">官方設施數據未有記錄</p>'}
         ${trails}
         ${attrs}
@@ -795,6 +945,212 @@
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   }
 
+  // ---------- trail mode (行山路線) ----------
+  const TRAIL_GROUPS = [
+    { k: 'all', emoji: '🥾', label: '全部' },
+    { k: '長途遠足徑', emoji: '🏔️', label: '長途' },
+    { k: '郊遊徑', emoji: '🚶', label: '郊遊徑' },
+    { k: '自然教育徑', emoji: '🌿', label: '自然教育' },
+    { k: '家樂徑', emoji: '👨‍👩‍👧', label: '家樂徑' },
+    { k: '其他', emoji: '🧭', label: '其他' },
+  ];
+  const TRAIL_DIFF_COLOR = { '易行': '#2f7d4f', '普通': '#2b6cb0', '費力': '#c05621', '難行': '#b83232', '非常難行': '#7b1e1e' };
+  const TRAIL_DIFF_ORDER = ['易行', '普通', '費力', '難行', '非常難行'];
+  function trailGroupOf(t) {
+    if (['長途遠足徑', '郊遊徑', '家樂徑'].includes(t.type)) return t.type;
+    if (String(t.type || '').indexOf('自然教育徑') === 0) return '自然教育徑';
+    return '其他';
+  }
+  function trailTitle(t) { return t.n + (t.sec ? `（第 ${t.sec} 段）` : ''); }
+  function trailGroupCounts() {
+    const c = { all: state.tr.items.length };
+    for (const g of TRAIL_GROUPS) if (g.k !== 'all') c[g.k] = 0;
+    for (const t of state.tr.items) c[trailGroupOf(t)]++;
+    return c;
+  }
+  function loadTrailData() {
+    if (state.tr.loaded) return Promise.resolve(state.tr);
+    if (state.tr.loading) return state.tr.loading;
+    state.tr.loading = fetchJSON('./data/trails.json').then(js => {
+      const items = js.items || [];
+      state.tr.items = items;
+      state.tr.byId = new Map(items.map(x => [x.id, x]));
+      state.tr.counts = trailGroupCounts();
+      state.tr.loaded = true;
+      return state.tr;
+    }).finally(() => { state.tr.loading = null; });
+    return state.tr.loading;
+  }
+  function filteredTrails() {
+    const f = state.tfilter;
+    return state.tr.items.filter(t =>
+      (f.type === 'all' || trailGroupOf(t) === f.type) &&
+      (f.diff === 'all' || (f.diff === '__none' ? !t.diff : t.diff === f.diff)) &&
+      hitQ([t.n, t.ne, t.sec ? `第${t.sec}段` : '', t.type, t.diff, t.st, t.fin, t.region, (t.parks || []).map(p => p[1]).join(' '), '行山 行山路線']));
+  }
+  function trailStyle(t, active) {
+    const col = TRAIL_DIFF_COLOR[t.diff] || '#5f6f63';
+    return { color: active ? '#0f3d27' : col, weight: active ? 6 : 3, opacity: active ? 1 : 0.78, lineJoin: 'round', lineCap: 'round' };
+  }
+  function trailCardHTML(t) {
+    const active = state.detailKind === 'trail' && state.detailId === t.id ? ' active' : '';
+    const bits = [t.type, t.diff || '未提供難度'];
+    if (t.region) bits.push(t.region);
+    if (isFinite(t.dist)) bits.push(fmtShort(t.dist));
+    const dv = Object.assign({}, t, { dist: t.dist });
+    return `<button type="button" class="card trail-card${active}" data-trail="${esc(t.id)}" role="listitem">
+      <span class="card-ico trail" aria-hidden="true">🥾</span>
+      <span class="card-main"><span class="card-name">${esc(trailTitle(t))}</span><span class="card-sub">${esc(bits.join(' · '))}</span></span>
+      <span class="card-meta"><span class="tag trail-km">${esc(String(t.km))} 公里</span></span>
+    </button>`;
+  }
+  function initTrailLayer() {
+    state.trailLayer = L.layerGroup();
+    state.trailPolys = new Map();
+  }
+  function renderTrailLayer() {
+    if (!state.trailLayer) initTrailLayer();
+    state.trailLayer.clearLayers();
+    state.trailPolys = new Map();
+    if (state.mode !== 'trail' || !state.tr.loaded) return;
+    for (const t of filteredTrails()) {
+      const active = state.detailKind === 'trail' && state.detailId === t.id;
+      const lines = [];
+      for (const seg of t.g) {
+        const ll = seg.map(([x, y]) => [y, x]);
+        const pl = L.polyline(ll, trailStyle(t, active));
+        pl.on('click', e => {
+          if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+          openTrailDetail(t.id);
+        });
+        lines.push(pl);
+      }
+      const grp = L.featureGroup(lines);
+      grp.bindTooltip(esc(trailTitle(t)), { sticky: true, direction: 'top', className: 'pin-tip', opacity: 1 });
+      state.trailLayer.addLayer(grp);
+      state.trailPolys.set(t.id, { grp, lines });
+    }
+  }
+  function renderTrailList() {
+    if (state.mode !== 'trail' || !state.tr.loaded) return;
+    const all = filteredTrails();
+    const center = state.trailCenter || (state.map ? visibleMapCenter() : { lat: 22.3, lng: 114.17 });
+    const withD = all.map(t => Object.assign({}, t, {
+      dist: (t.la != null && t.ln != null) ? hav(center.lat, center.lng, t.la, t.ln) : Infinity,
+    }));
+    withD.sort((a, b) => (a.dist - b.dist) || a.n.localeCompare(b.n, 'zh-Hant'));
+    const shown = withD.slice(0, 60);
+    state.trailAllCount = all.length;
+    if (!shown.length) {
+      els.spotList.innerHTML = qNow() ? searchEmptyHTML('trail') : '<div class="list-empty"><b>冇符合篩選嘅行山路線</b><br>試下揀「全部」、清除難度篩選，或者轉個地區。</div>';
+    } else {
+      els.spotList.innerHTML = shown.map(trailCardHTML).join('') +
+        (all.length > 60 ? `<div class="list-note">只列最近 60 條（共 ${all.length} 條），按「${esc(state.trailCenterLabel || '地圖中心')}」距離排序（以起點計）；用搜尋或篩選收窄。</div>` : '');
+    }
+    els.countText.textContent = (all.length > 60 ? `最近 ${shown.length} / 共 ${all.length} 條` : `共 ${all.length} 條`) + ` · ${state.trailCenterLabel || '地圖中心'}`;
+    markActiveCard();
+  }
+  function trailDetailHTML(t) {
+    const badges = `<span class="cat-badge trail">🥾 行山路線</span><span class="grp-badge">${esc(t.type)}</span>` +
+      (t.diff ? `<span class="grp-badge trail-diff">${esc(t.diff)}</span>` : '<span class="grp-badge">未提供難度</span>') +
+      (t.region ? `<span class="grp-badge">${esc(t.region)}</span>` : '');
+    const facts = `<div class="cp-facts">
+      <div class="cp-fact"><span>長度</span><b>${esc(String(t.km))} 公里</b></div>
+      <div class="cp-fact"><span>起點</span><b>${esc(t.st || '—')}</b></div>
+      <div class="cp-fact"><span>終點</span><b>${esc(t.fin || '—')}</b></div>
+      <div class="cp-fact"><span>難度</span><b>${esc(t.diff || '未提供')}</b></div>
+    </div>`;
+    const parksHtml = (t.parks && t.parks.length)
+      ? `<div class="trail-parks"><span class="info-k">途經郊野公園</span><div class="chips-inline">${t.parks.map(([id, n]) => `<button type="button" class="chip" data-cp-link="${esc(id)}">🌳 ${esc(n)}</button>`).join('')}</div></div>`
+      : '<p class="cp-empty">未喺界線判定中歸入任何郊野公園（可能係公園外路段）。</p>';
+    const transit = transitHTML(t.tr, '起點附近');
+    const actions = `<div class="detail-actions"><a class="btn primary as-link" href="https://www.google.com/maps/dir/?api=1&destination=${t.la},${t.ln}" target="_blank" rel="noopener noreferrer">🧭 帶我去起點</a>` +
+      (t.web ? `<a class="btn ghost as-link" href="${esc(t.web)}" target="_blank" rel="noopener noreferrer">🥾 漁護署路線頁 ↗</a>` : '') + '</div>';
+    return `<div class="detail-inner trail-detail">
+      <div class="detail-head"><div class="detail-badges">${badges}</div><button class="icon-btn detail-close" type="button" aria-label="閂返詳情">✕</button></div>
+      <h2 id="detailTitle">${esc(trailTitle(t))}</h2>
+      ${t.ne ? `<p class="detail-en">${esc(t.ne)}${t.sec ? ' (Section ' + esc(t.sec) + ')' : ''}</p>` : ''}
+      <div class="detail-scroll">
+        ${facts}
+        ${parksHtml}
+        ${transit}
+        ${actions}
+        <p class="hint">行山路線資料：漁護署郊野公園行山徑（空間數據共享平台）；長度同難度照官方；地圖線條經簡化（約 22 米）只作示意，起點用路線幾何第一點。出發前查漁護署「郊野樂行」最新封路／天氣公告。</p>
+        <p class="detail-foot">資料：漁護署、運輸署、港鐵、OpenStreetMap。本程式非官方，只供參考。</p>
+      </div>
+    </div>`;
+  }
+  function bindTrailDetailEvents() {
+    const close = els.detail.querySelector('.detail-close');
+    if (close) close.addEventListener('click', closeDetail);
+    $$('[data-cp-link]', els.detail).forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.cpLink;
+      closeDetail();
+      setMode('country', { focusId: id });
+    }));
+  }
+  function openTrailDetail(id) {
+    const t = state.tr.byId.get(id);
+    if (!t || state.mode !== 'trail') return;
+    if (state.detailKind === 'cp') clearCpHighlight();
+    state.detailKind = 'trail';
+    state.detailId = id;
+    els.detail.hidden = false;
+    els.detail.innerHTML = trailDetailHTML(t);
+    bindTrailDetailEvents();
+    markActiveCard();
+    renderTrailLayer(); // 選中線加粗
+    if (t.b) {
+      const pd = cpDetailPadding();
+      state.suppressCenterUntil = Date.now() + 650;
+      state.map.fitBounds([[t.b[0], t.b[1]], [t.b[2], t.b[3]]], { paddingTopLeft: pd.tl, paddingBottomRight: pd.br, animate: false });
+    } else {
+      centerOn(t.la, t.ln, { minZoom: 15, bottom: window.innerWidth < 960 ? Math.min(window.innerHeight * 0.72, 760) : 0, right: window.innerWidth < 960 ? 0 : 416 });
+    }
+    const cb = els.detail.querySelector('.detail-close');
+    if (cb) cb.focus({ preventScroll: true });
+  }
+  function locateNearTrails() {
+    if (!('geolocation' in navigator)) { toast('呢個瀏覽器唔支援定位', 'info'); return; }
+    els.randomBtn.disabled = true;
+    navigator.geolocation.getCurrentPosition(pos => {
+      els.randomBtn.disabled = false;
+      const la = pos.coords.latitude, lo = pos.coords.longitude, acc = pos.coords.accuracy || 0;
+      drawUserLocation(la, lo, acc);
+      state.suppressCenterUntil = Date.now() + 800;
+      state.map.setView([la, lo], Math.max(state.map.getZoom(), 12), { animate: false });
+      state.trailCenter = { lat: la, lng: lo };
+      state.trailCenterLabel = '你嘅位置';
+      renderTrailList();
+      toast(`📍 已用你嘅位置排序（誤差約 ±${Math.round(acc)} 米）`, 'info', 2600);
+    }, err => {
+      els.randomBtn.disabled = false;
+      toast('◎ ' + (err && err.code === 1 ? '你未允許定位權限，未能用你嘅位置排序' : '暫時定位唔到'), 'info', 2800);
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  }
+  // 公共交通資料（由 build_transit.py 寫入 spots／countryparks／trails 嘅 tr 欄位）
+  function transitHTML(tr, contextLabel) {
+    if (!tr) return '';
+    const rail = tr.rail || [], stops = tr.stops || [];
+    if (!rail.length && !stops.length) return '';
+    let h = `<div class="transit-block"><div class="transit-head">🚌 公共交通<span>${esc(contextLabel || '')} · 直線距離</span></div>`;
+    if (rail.length) {
+      h += `<div class="transit-group"><span class="transit-k">🚇 鐵路</span><div class="transit-list">` +
+        rail.map(r => `<div class="transit-row"><b>${esc(r.n)}</b><span class="transit-line">${esc(r.line || '')}</span><span class="transit-d">${fmtShort(r.d)}</span></div>`).join('') + '</div></div>';
+    }
+    if (stops.length) {
+      h += `<div class="transit-group"><span class="transit-k">🚏 巴士／小巴／渡輪</span><div class="transit-list">` +
+        stops.map(s => {
+          const routes = (s.routes || []).map(([label, nums]) => `<span class="tr-route"><i>${esc(label)}</i>${esc((nums || []).join('、'))}</span>`).join('');
+          const road = s.road ? `（${esc(s.road)}）` : '';
+          return `<div class="transit-stop"><div class="transit-row"><b>${esc(s.n)}${road}</b><span class="transit-d">${fmtShort(s.d)}</span></div>` +
+            `<div class="transit-routes">${routes || '<span class="tr-none">暫時冇路線資料</span>'}</div></div>`;
+        }).join('') + '</div></div>';
+    }
+    h += `<div class="transit-note">鐵路站同巴士站係直線距離，未計步行路線；巴士／小巴路線用運輸署 GTFS 建置時資料，未必即時；港鐵站位置用 OpenStreetMap、線路名照官方。出發前查官方 App。</div></div>`;
+    return h;
+  }
+
   // ---------- parking mode: detail / switch ----------
   function parkLiveHTML(kind, o) {
     if (kind === 'carpark') {
@@ -827,17 +1183,24 @@
       return rows + `<div class="live-src">即時空位：數字政策辦公室一站式 API（運輸署＋東九龍）${newest ? ' · 最新更新 ' + esc(fmtShortTime(newest)) + '（' + esc(ageText(newest)) + '）' : ''}${stale ? ' · ⚠️ 超過 24 小時未更新，未必反映現場' : ''}</div>`;
     }
     if (kind === 'meter') {
-      const li = meterLiveInfo(o);
+      const li = meterGroupInfo(o);
       if (li.state === 'unavailable') {
         const err = state.parkLive.errors && state.parkLive.errors.meter;
         return `<div class="live-big none">${err ? '即時佔用暫時攞唔到' : '即時佔用載入中…'}</div>` +
           `<div class="live-note">${err ? '可能離線或者運輸署 API 未能連線；唔會顯示舊數。' : ''}</div>`;
       }
-      if (li.state === 'none') return '<div class="live-big none">呢支咪錶暫時冇佔用資料</div>';
+      if (li.state === 'none') return '<div class="live-big none">呢個咪錶區暫時冇佔用資料</div>';
       const cls = li.vac > 0 ? 'pos' : li.occ > 0 ? 'full' : 'none';
       const stale = li.last && (Date.now() - li.last > 24 * 3600 * 1000);
+      const chips = o.ids.map(id => {
+        const s = meterSpaceState(id) || { cls: 'none', text: '未有資料' };
+        return `<span class="sp-chip ${s.cls}" title="${esc(id + '：' + s.text)}">${esc(id)} ${esc(s.text)}</span>`;
+      }).join('');
+      const grid = li.missing < li.total
+        ? `<details class="meter-spaces"><summary>逐格狀態（${li.total} 格）</summary><div class="space-grid">${chips}</div></details>`
+        : '';
       return `<div class="live-big ${cls}">空位 ${li.vac} · 佔用 ${li.occ}${li.nu ? ' · 未能使用 ' + li.nu : ''}${li.missing ? ' · 未有資料 ' + li.missing : ''}</div>` +
-        `<div class="live-note">${esc(o.ids.join('、'))}：每 ${o.tu} 分鐘 $${o.pu}；最長一次可買 ${o.lpp} 分鐘。</div>` +
+        `<div class="live-note">${o.nPoles} 支咪錶柱／${li.total} 格；收費同車種見下方資料列。</div>${grid}` +
         `<div class="live-src">運輸署新咪錶佔用狀態${li.last ? ' · 最後狀態更新 ' + esc(fmtShortTime(li.last)) + '（' + esc(ageText(li.last)) + '）' : ''}${stale ? ' · ⚠️ 超過 24 小時未更新，未必反映現場' : ''}</div>`;
     }
     const st = sensorOcc(o.occ);
@@ -852,7 +1215,7 @@
       const srcLbl = o.src === 'official' ? '官方停車場' : o.src === 'gpa' ? '政府產業署' : '社區資料（OSM）';
       badges = `<span class="cat-badge pk">🅿️ 停車場</span><span class="grp-badge">${srcLbl}</span>${o.d ? `<span class="grp-badge">${esc(o.d)}</span>` : ''}`;
     } else if (kind === 'meter') {
-      badges = `<span class="cat-badge meter">⏱️ 街邊咪錶</span><span class="grp-badge">運輸署</span>${o.d ? `<span class="grp-badge">${esc(o.d)}</span>` : ''}`;
+      badges = `<span class="cat-badge meter">⏱️ 街邊咪錶區</span><span class="grp-badge">運輸署</span>${o.d ? `<span class="grp-badge">${esc(o.d)}</span>` : ''}`;
     } else {
       badges = `<span class="cat-badge sensor">📡 感應車位</span><span class="grp-badge">運輸署試驗</span>${o.d ? `<span class="grp-badge">${esc(o.d)}</span>` : ''}`;
     }
@@ -903,14 +1266,22 @@
         if (o.coordNote) addRow('座標', esc(o.coordNote));
       }
     } else if (kind === 'meter') {
-      sub = [o.se, o.d].filter(Boolean).join(' · ');
+      sub = [o.se && o.se !== o.st ? o.se : '', o.d].filter(Boolean).join(' · ');
       addRow('街道', esc(o.st || '未命名路段'));
-      if (o.se) addRow('路段', esc(o.se));
-      addRow('車位', `${o.ids.length} 個（${esc(o.ids.join('、'))}）`);
-      addRow('車輛類型', esc(METER_VT_LABEL[o.vt] || o.vt));
-      addRow('收費', `每 ${o.tu} 分鐘 $${o.pu}`);
-      addRow('最長泊車', `${o.lpp} 分鐘（一次最長可買）`);
-      addRow('營運時段', esc(meterOpText(o.op)));
+      if (o.se && o.se !== o.st) addRow('路段', esc(o.se));
+      addRow('咪錶柱／車位', `${o.nPoles} 支樁／${o.nSpaces} 格`);
+      const uniq = key => Array.from(new Set(o.attrs.map(a => a[key])));
+      addRow('車輛類型', uniq('vt').map(v => esc(METER_VT_LABEL[v] || v)).join('<br>'));
+      addRow('收費', o.attrs.map(a => `每 ${a.tu} 分鐘 $${a.pu}${o.attrs.length > 1 ? `（${a.n} 支）` : ''}`).join('<br>'));
+      addRow('最長泊車', uniq('lpp').map(v => `${v} 分鐘`).join('／'));
+      addRow('營運時段', Array.from(new Set(uniq('op').map(v => meterOpText(v)))).map(esc).join('<br>'));
+      const poleRows = o.poles.map(m => {
+        const li2 = meterLiveInfo(m);
+        let st = '未有佔用資料';
+        if (li2.state === 'ok') st = `空 ${li2.vac}／佔 ${li2.occ}${li2.nu ? '／未能使用 ' + li2.nu : ''}${li2.missing ? '／冇資料 ' + li2.missing : ''}`;
+        return `<div class="pole-row"><span class="pole-ids">${esc(m.ids.join('、'))}</span><span class="pole-st">${esc(st)}</span></div>`;
+      }).join('');
+      rows.push(`<details class="meter-spaces"><summary>咪錶柱同車位（${o.nPoles} 支／${o.nSpaces} 格）</summary><div class="pole-list">${poleRows}</div></details>`);
     } else {
       sub = [o.se, o.d].filter(Boolean).join(' · ');
       addRow('街道', esc(o.st || '未命名路段'));
@@ -923,7 +1294,7 @@
     const dir = `https://www.google.com/maps/dir/?api=1&destination=${o.la},${o.ln}`;
     const caveat = kind === 'carpark'
       ? (o.src === 'osm' ? 'OpenStreetMap 社區資料：未必開放公眾、未必齊全或即時、容量未經核實。' : '運輸署／政府產業署資料只供參考；空位數目以現場為準。')
-      : (kind === 'meter' ? '咪錶資料以現場咪錶及路牌為準；部分時段可能免費或不准泊車。' : '運輸署感應車位試驗計劃（非咪錶）；以現場為準。');
+      : (kind === 'meter' ? '咪錶區按街道／路段合併同區咪錶柱；狀態為各格匯總，逐格狀態可展開睇。資料以現場咪錶及路牌為準；部分時段可能免費或不准泊車。' : '運輸署感應車位試驗計劃（非咪錶）；以現場為準。');
     return `<div class="detail-inner">
       <div class="detail-head">
         <div class="detail-badges">${badges}</div>
@@ -943,7 +1314,7 @@
 
   function findParkObj(kind, id) {
     if (kind === 'carpark') return state.park.cpById.get(id);
-    if (kind === 'meter') return state.park.meterById.get(id);
+    if (kind === 'meter') return state.park.meterGroupsById.get(id);
     if (kind === 'sensor') return state.park.sensorById.get(id);
     return null;
   }
@@ -1006,6 +1377,12 @@
       els.driveChip.removeAttribute('title');
       els.randomBtn.textContent = '📍 我附近';
       els.randomBtn.setAttribute('aria-label', '用我嘅位置搵附近郊野公園');
+    } else if (state.mode === 'trail') {
+      els.driveChip.style.display = 'none';
+      els.driveChip.setAttribute('aria-pressed', 'false');
+      els.driveChip.removeAttribute('title');
+      els.randomBtn.textContent = '📍 我附近';
+      els.randomBtn.setAttribute('aria-label', '用我嘅位置搵附近行山路線');
     } else {
       els.driveChip.style.display = '';
       els.driveChip.textContent = '🚗 泊車 ≤1 公里';
@@ -1014,10 +1391,14 @@
       els.randomBtn.textContent = '🎲 抽一個';
       els.randomBtn.setAttribute('aria-label', '隨機推介一個地方');
     }
+    els.districtSel.setAttribute('aria-label', state.mode === 'trail' ? '難度' : '地區');
+    syncSearchUI();
   }
 
   async function setMode(mode, opts) {
     opts = opts || {};
+    // 由其他模式／詳情跳入（focusId／center）時清走搜尋，免得目的地清單被舊查詢濾走
+    if (opts.focusId || opts.center) clearSearch({ silent: true });
     if (mode === state.mode) {
       if (mode === 'park' && opts.center) {
         state.map.setView(opts.center, Math.max(state.map.getZoom(), 14), { animate: false });
@@ -1028,12 +1409,14 @@
         renderParkList();
       } else if (mode === 'country' && opts.focusId) {
         openCpDetail(opts.focusId);
+      } else if (mode === 'trail' && opts.focusId) {
+        openTrailDetail(opts.focusId);
       }
       return;
     }
     closeDetail();
-    // 清走目前模式嘅圖層（去玩 markers／泊車 markers／郊野公園 polygons）
-    for (const k of ['markerLayer', 'parkLayer', 'cpLayer']) {
+    // 清走目前模式嘅圖層（去玩 markers／泊車 markers／郊野公園 polygons／行山線）
+    for (const k of ['markerLayer', 'parkLayer', 'cpLayer', 'trailLayer']) {
       if (state[k] && state.map && state.map.hasLayer(state[k])) state.map.removeLayer(state[k]);
     }
     if (mode === 'park') {
@@ -1103,6 +1486,39 @@
       state.cpCenterLabel = '地圖中心';
       renderCpList();
       if (opts.focusId) openCpDetail(opts.focusId);
+    } else if (mode === 'trail') {
+      state.mode = 'trail';
+      updateModeUI();
+      els.spotList.innerHTML = '<div class="list-empty">載入行山路線中…</div>';
+      els.countText.textContent = '載入行山路線中…';
+      try {
+        await loadTrailData();
+      } catch (e) {
+        if (state.mode === 'trail') {
+          els.spotList.innerHTML = `<div class="load-error">行山路線資料載入失敗。<br>${esc(String((e && e.message) || e))}<br><button type="button" id="retryTrail">再試一次</button></div>`;
+          els.countText.textContent = '行山路線載入失敗';
+          const rb = document.getElementById('retryTrail');
+          if (rb) rb.addEventListener('click', () => { setMode('explore').then(() => setMode('trail', opts)); });
+        }
+        return;
+      }
+      if (state.mode !== 'trail') return;
+      if (!state.trailLayer) initTrailLayer();
+      state.trailLayer.addTo(state.map);
+      buildDistrictSelect();
+      renderChips();
+      renderTrailLayer();
+      const b = L.latLngBounds([]);
+      for (const t of state.tr.items) if (t.b) b.extend([[t.b[0], t.b[1]], [t.b[2], t.b[3]]]);
+      if (b.isValid()) {
+        const pd = cpListPadding();
+        state.suppressCenterUntil = Date.now() + 650;
+        state.map.fitBounds(b, { paddingTopLeft: pd.tl, paddingBottomRight: pd.br, animate: false });
+      }
+      state.trailCenter = visibleMapCenter();
+      state.trailCenterLabel = '地圖中心';
+      renderTrailList();
+      if (opts.focusId) openTrailDetail(opts.focusId);
     } else {
       state.mode = 'explore';
       updateModeUI();
@@ -1146,9 +1562,9 @@
     state.hover = window.matchMedia('(hover: hover)').matches;
 
     map.on('moveend', () => {
-      if (state.mode !== 'park' && state.mode !== 'country') return;
+      if (state.mode !== 'park' && state.mode !== 'country' && state.mode !== 'trail') return;
       if (Date.now() < state.suppressCenterUntil) return;
-      const inDetail = (state.mode === 'park' && state.detailKind === 'park') || (state.mode === 'country' && state.detailKind === 'cp');
+      const inDetail = (state.mode === 'park' && state.detailKind === 'park') || (state.mode === 'country' && state.detailKind === 'cp') || (state.mode === 'trail' && state.detailKind === 'trail');
       if (inDetail) return;
       clearTimeout(state.centerTimer);
       state.centerTimer = setTimeout(() => {
@@ -1162,6 +1578,11 @@
           state.cpCenter = visibleMapCenter();
           state.cpCenterLabel = '地圖中心';
           renderCpList();
+        } else if (state.mode === 'trail') {
+          if (state.detailKind === 'trail' || !state.tr.loaded) return;
+          state.trailCenter = visibleMapCenter();
+          state.trailCenterLabel = '地圖中心';
+          renderTrailList();
         }
       }, 180);
     });
@@ -1293,6 +1714,13 @@
       ).join('');
       return;
     }
+    if (state.mode === 'trail') {
+      const c = trailGroupCounts();
+      els.catChips.innerHTML = TRAIL_GROUPS.map(g =>
+        `<button type="button" class="chip${state.tfilter.type === g.k ? ' active' : ''}" data-cat="${g.k}" aria-pressed="${state.tfilter.type === g.k}">${g.emoji} ${g.label}<span class="n">${c[g.k] || 0}</span></button>`
+      ).join('');
+      return;
+    }
     const items = [{ k: 'all', emoji: '🧭', label: '全部', n: state.spots.length }]
       .concat(CAT_ORDER.map(k => ({ k, emoji: CATS[k].emoji, label: CATS[k].label, n: state.catCounts[k] || 0 })));
     els.catChips.innerHTML = items.map(it =>
@@ -1300,12 +1728,27 @@
     ).join('');
   }
   function buildDistrictSelect() {
+    if (state.mode === 'trail') {
+      const counts = {};
+      let total = 0;
+      if (state.tr.loaded) {
+        total = state.tr.items.length;
+        for (const t of state.tr.items) { const k = t.diff || '__none'; counts[k] = (counts[k] || 0) + 1; }
+      }
+      const order = TRAIL_DIFF_ORDER.filter(d => d in counts);
+      if ('__none' in counts) order.push('__none');
+      const cur = state.tfilter.diff;
+      els.districtSel.innerHTML = `<option value="all">全部難度（${total}）</option>` +
+        order.map(d => `<option value="${esc(d)}"${d === cur ? ' selected' : ''}>${d === '__none' ? '未提供難度' : esc(d)}（${counts[d]}）</option>`).join('');
+      if (cur !== 'all' && !(cur in counts)) { state.tfilter.diff = 'all'; els.districtSel.value = 'all'; }
+      return;
+    }
     const counts = {};
     let total = 0;
     if (state.mode === 'park') {
       if (state.park.loaded) {
         for (const c of state.park.carparks) { total++; if (c.d) counts[c.d] = (counts[c.d] || 0) + 1; }
-        for (const m of state.park.meters) { total++; if (m.d) counts[m.d] = (counts[m.d] || 0) + 1; }
+        for (const g of state.park.meterGroups) { total++; if (g.d) counts[g.d] = (counts[g.d] || 0) + 1; }
         for (const s of state.park.sensors) { total++; if (s.d) counts[s.d] = (counts[s.d] || 0) + 1; }
       }
     } else if (state.mode === 'country') {
@@ -1333,7 +1776,9 @@
   function renderList() {
     const list = state.filtered;
     if (!list.length) {
-      els.spotList.innerHTML = `<div class="list-empty"><b>冇符合篩選嘅地點</b><br>試下揀「全部」、取消「泊車 ≤1 公里」，或者轉個地區。</div>`;
+      els.spotList.innerHTML = qNow()
+        ? searchEmptyHTML('explore')
+        : `<div class="list-empty"><b>冇符合篩選嘅地點</b><br>試下揀「全部」、取消「泊車 ≤1 公里」，或者轉個地區。</div>`;
     } else {
       els.spotList.innerHTML = list.map(s => {
         const tier = driveInfo(s);
@@ -1358,6 +1803,7 @@
     $$('.card', els.spotList).forEach(c => {
       if (c.dataset.park) c.classList.toggle('active', state.detailKind === 'park' && c.dataset.park === state.detailId);
       else if (c.dataset.cp) c.classList.toggle('active', state.detailKind === 'cp' && c.dataset.cp === state.detailId);
+      else if (c.dataset.trail) c.classList.toggle('active', state.detailKind === 'trail' && c.dataset.trail === state.detailId);
       else c.classList.toggle('active', state.detailKind === 'spot' && c.dataset.id === state.detailId);
     });
   }
@@ -1397,6 +1843,7 @@
     if (!state.detailId) { els.detail.hidden = true; state.detailKind = null; return; }
     const wasPark = state.detailKind === 'park';
     const wasCp = state.detailKind === 'cp';
+    const wasTrail = state.detailKind === 'trail';
     let parkObj = null;
     if (wasPark) {
       const i = state.detailId.indexOf('|');
@@ -1421,6 +1868,12 @@
         state.cpCenterLabel = '地圖中心';
         renderCpList();
       }
+    }
+    if (wasTrail && state.mode === 'trail' && state.tr.loaded) {
+      state.trailCenter = visibleMapCenter();
+      state.trailCenterLabel = '地圖中心';
+      renderTrailLayer();
+      renderTrailList();
     }
     markActiveCard();
   }
@@ -1507,6 +1960,7 @@
         </div>
         ${tdBlock}
         <div class="fac-row">${fac.join('')}</div>
+        ${transitHTML(s.tr, '地點附近')}
         ${rows.join('')}
         ${sites}
         ${checked}
@@ -2040,6 +2494,8 @@
     els.progressTotal = document.getElementById('progressTotal');
     els.locateBtn = document.getElementById('locateBtn');
     els.modeBtns = $$('.mode-btn');
+    els.searchInput = document.getElementById('searchInput');
+    els.searchClear = document.getElementById('searchClear');
 
     const toggleSheet = () => {
       if (Date.now() - (state.sheetDragAt || 0) < 450) return; // 拖完／tap 完嘅 click 唔重複 toggle
@@ -2049,7 +2505,16 @@
     els.expandBtn.addEventListener('click', toggleSheet);
     bindSheetDrag();
 
-    els.modeBtns.forEach(b => b.addEventListener('click', () => { setMode(b.dataset.mode); }));
+    els.modeBtns.forEach(b => b.addEventListener('click', () => {
+      clearSearch({ silent: true }); // 手動轉模式：清走搜尋，睇返新模式全部
+      setMode(b.dataset.mode);
+    }));
+    els.searchInput.addEventListener('input', onSearchInput);
+    els.searchInput.addEventListener('search', () => { if (!els.searchInput.value) { state.squery = ''; els.searchClear.hidden = true; refreshModeView(); } });
+    els.searchClear.addEventListener('click', () => {
+      clearSearch();
+      els.searchInput.focus({ preventScroll: true });
+    });
 
     els.catChips.addEventListener('click', e => {
       const b = e.target.closest('button[data-cat]');
@@ -2063,6 +2528,11 @@
         state.cfilter.type = b.dataset.cat;
         renderChips();
         renderCpList();
+      } else if (state.mode === 'trail') {
+        state.tfilter.type = b.dataset.cat;
+        renderChips();
+        renderTrailLayer();
+        renderTrailList();
       } else {
         state.filter.cat = b.dataset.cat;
         renderChips();
@@ -2093,6 +2563,10 @@
       } else if (state.mode === 'country') {
         state.cfilter.district = v;
         renderCpList();
+      } else if (state.mode === 'trail') {
+        state.tfilter.diff = v;
+        renderTrailLayer();
+        renderTrailList();
       } else {
         state.filter.district = v;
         applyFilters({ fit: true });
@@ -2101,9 +2575,25 @@
     els.randomBtn.addEventListener('click', () => {
       if (state.mode === 'park') locateNearPark();
       else if (state.mode === 'country') locateNearCp();
+      else if (state.mode === 'trail') locateNearTrails();
       else randomPick();
     });
     els.spotList.addEventListener('click', e => {
+      const sm = e.target.closest('[data-search-mode]');
+      if (sm) {
+        const keep = state.squery;
+        setMode(sm.dataset.searchMode).then(() => {
+          state.squery = keep;
+          if (els.searchInput) els.searchInput.value = keep;
+          if (els.searchClear) els.searchClear.hidden = !keep;
+          refreshModeView();
+        });
+        return;
+      }
+      if (e.target.closest('[data-search-clear]')) {
+        clearSearch();
+        return;
+      }
       const pb = e.target.closest('.card[data-park]');
       if (pb) {
         const raw = pb.dataset.park || '';
@@ -2113,6 +2603,8 @@
       }
       const cb = e.target.closest('.card[data-cp]');
       if (cb) { openCpDetail(cb.dataset.cp); return; }
+      const tb = e.target.closest('.card[data-trail]');
+      if (tb) { openTrailDetail(tb.dataset.trail); return; }
       const b = e.target.closest('.card[data-id]');
       if (b) openDetail(b.dataset.id);
     });

@@ -42,6 +42,7 @@ DISTRICT_ZH = ["中西區", "灣仔區", "東區", "南區", "油尖旺區", "�
                "荃灣區", "屯門區", "元朗區", "北區", "大埔區", "沙田區", "西貢區", "離島區", "葵青區"]
 GEOD = Geod(ellps="WGS84")
 SIMPLIFY_TOL = 0.0003  # ~33 米（同 18 區界 basemap 的 0.00045 相近但精細少少）
+TRAIL_SIMPLIFY_TOL = 0.0002  # ~22 米（行山徑線條；168 條 paths 輸出約 400KB 內）
 TZ = timezone(timedelta(hours=8))
 
 
@@ -739,34 +740,40 @@ def main():
     raw_totals["afcd_attractions.geojson"] = len(attrs)
     print("  %-34s rows=%4d in-park=%4d skipped=%4d" % ("afcd_attractions.geojson", len(attrs), attr_ok, attr_skip))
 
-    # 行山徑（用取樣點 PIP；長途遠足徑分段）
+    # 行山徑（用取樣點 PIP；長途遠足徑分段）；同時建立獨立 trails.json 用嘅完整清單（包括樹木研習徑）
     trails = json.load(open(os.path.join(RAW, "afcd_hiking_trails.geojson"), encoding="utf-8"))["features"]
     trail_assigned = 0
+    trail_items = []
     for feat in trails:
         p = feat["properties"]
         ttype = p.get("TYPE_TC") or ""
-        if ttype == "樹木研習徑":
+        geom = feat.get("geometry") or {}
+        gtype = geom.get("type") or ""
+        gcoords = geom.get("coordinates") or []
+        if gtype == "MultiLineString":
+            raw_parts = gcoords
+            flat = [c for seg in gcoords for c in seg]
+        else:
+            raw_parts = [gcoords]
+            flat = gcoords
+        flat = [c for c in flat if isinstance(c, (list, tuple)) and len(c) >= 2]
+        if not flat:
             continue
-        coords = feat["geometry"]["coordinates"]
-        if coords and isinstance(coords[0][0], list):
-            coords = [c for seg in coords for c in seg]
-        if not coords:
-            continue
-        step = max(1, len(coords) // 160)
-        samples = coords[::step]
+        step = max(1, len(flat) // 160)
+        samples = flat[::step]
         hits = {}
         for x, y in samples:
             for it in park_items:
                 if it.get("_parts") and in_parts(x, y, it["_parts"], it["_bbox"]):
                     hits[it["id"]] = hits.get(it["id"], 0) + 1
                     break
-        total_hits = sum(hits.values())
-        if total_hits == 0:
-            continue
-        matched_any = False
+        park_ids = []
         for it in park_items:
             h = hits.get(it["id"], 0)
             if h < 2 or h < 0.12 * len(samples):
+                continue
+            park_ids.append(it["id"])
+            if ttype == "樹木研習徑":
                 continue
             sec = str(p.get("SECTION_NO") or "0")
             km = round(float(p.get("MEASURE_LEN") or p.get("Shape_Length") or 0) / 1000.0, 1)
@@ -774,9 +781,42 @@ def main():
                 "n": p.get("TRAIL_NAME_TC") or "", "t": ttype, "d": p.get("DIFFICULTY_TC") or "",
                 "km": km, "sec": "" if sec == "0" else sec,
             })
-            matched_any = True
-        if matched_any:
+        if park_ids and ttype != "樹木研習徑":
             trail_assigned += 1
+        # 完整路線記錄（地圖用；簡化幾何）
+        sections = []
+        for seg in raw_parts:
+            pts = [c for c in (seg or []) if isinstance(c, (list, tuple)) and len(c) >= 2]
+            if len(pts) < 2:
+                continue
+            simp = dp_simplify(pts, TRAIL_SIMPLIFY_TOL) if len(pts) > 2 else pts
+            if len(simp) < 2:
+                simp = pts
+            sections.append([[round(float(x), 5), round(float(y), 5)] for x, y in simp])
+        if not sections:
+            continue
+        allpts = [pt for seg in sections for pt in seg]
+        lats = [pt[1] for pt in allpts]
+        lngs = [pt[0] for pt in allpts]
+        start = sections[0][0]
+        sec = str(p.get("SECTION_NO") or "0")
+        if sec == "0":
+            sec = ""
+        web = (p.get("WEBSITE") or "").strip()
+        if "/trail/info/id/" not in web or web.rstrip("/").endswith("/id"):
+            web = "https://www.hiking.gov.hk/trail"
+        trail_items.append({
+            "id": "tr-%03d" % int(p.get("OBJECTID") or (len(trail_items) + 1)),
+            "n": p.get("TRAIL_NAME_TC") or "", "ne": p.get("TRAIL_NAME_EN") or "",
+            "sec": sec, "type": ttype, "diff": p.get("DIFFICULTY_TC") or "",
+            "km": round(float(p.get("MEASURE_LEN") or p.get("Shape_Length") or 0) / 1000.0, 1),
+            "st": p.get("STARTpt_TC") or "", "fin": p.get("FINISHpt_TC") or "",
+            "region": p.get("REGION_TC") or "",
+            "la": round(float(start[1]), 6), "ln": round(float(start[0]), 6),
+            "b": [round(min(lats), 6), round(min(lngs), 6), round(max(lats), 6), round(max(lngs), 6)],
+            "parks": [[it["id"], it["n"]] for it in park_items if it["id"] in park_ids],
+            "web": web, "tel": p.get("TEL") or "", "g": sections,
+        })
     for it in items:
         rows = it.pop("_trail_rows", [])
         if not rows:
@@ -897,6 +937,20 @@ def main():
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     print("wrote countryparks.json:", f"{os.path.getsize(p):,}", "bytes")
 
+    # trails.json（行山模式：全部 168 條 features；起點／終點／長度／難度／途經公園／簡化幾何）
+    trail_items.sort(key=lambda t: t["id"])
+    trail_types = {}
+    for t in trail_items:
+        trail_types[t["type"]] = trail_types.get(t["type"], 0) + 1
+    tdoc = {
+        "v": 1, "builtAt": built_at, "items": trail_items,
+        "notes": ["漁護署郊野公園行山徑（CSDI，168 條 features；長途遠足徑按官方分段）。"],
+    }
+    tp = os.path.join(DATA, "trails.json")
+    with open(tp, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(tdoc, fh, ensure_ascii=False, separators=(",", ":"))
+    print("wrote trails.json:", f"{os.path.getsize(tp):,}", "bytes", "items", len(trail_items), "types", trail_types)
+
     # spots.json
     sp = os.path.join(DATA, "spots.json")
     with open(sp, "w", encoding="utf-8", newline="\n") as fh:
@@ -916,6 +970,7 @@ def main():
         "osm": {"parksWithBoundary": parks_osm, "specialsWithBoundary": specials_osm,
                 "specialsWithoutBoundary": specials_without, "orphanInnerRings": osm_info.get("orphanInnerRings", 0)},
         "facilityTotals": field_totals,
+        "trailList": {"count": len(trail_items), "types": trail_types},
         "rawRows": raw_totals,
         "closed": {"facilities": ncf, "trails": nct},
         "spotAssign": assign,

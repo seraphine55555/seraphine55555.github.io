@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9">
-<title>車遊香港｜露營・燒烤・釣魚・沙灘自駕地圖 ＋ 全港泊車・郊野公園</title>
-<meta name="description" content="用香港真實地圖同官方開放數據：搵露營、燒烤、釣魚、沙灘地點，睇最近停車場、設施同即時車位；另設泊車模式睇全港停車場、街邊咪錶即時空位，同郊野公園模式睇 25 個郊野公園＋22 個特別地區（面積、界線、設施、行山徑、封閉提示）。">
-<meta property="og:title" content="車遊香港｜露營・燒烤・釣魚・沙灘自駕地圖 ＋ 全港泊車・郊野公園">
-<meta property="og:description" content="真香港地圖 × 官方開放數據：181 個打卡點、全港停車場＋街邊咪錶即時空位、25 個郊野公園＋22 個特別地區資料。">
+<title>車遊香港｜露營・燒烤・釣魚・沙灘自駕地圖 ＋ 泊車・郊野公園・行山・公共交通</title>
+<meta name="description" content="用香港真實地圖同官方開放數據：181 個去玩地點＋打卡徽章、全港停車場／咪錶區即時空位、25 個郊野公園＋22 個特別地區、168 條行山路線（長度／難度／幾何）、最近鐵路同巴士小巴路線，仲有全站搜尋。">
+<meta property="og:title" content="車遊香港｜露營・燒烤・釣魚・沙灘自駕地圖 ＋ 泊車・郊野公園・行山">
+<meta property="og:description" content="真香港地圖 × 官方開放數據：181 個打卡點、2,839 個泊車點（咪錶分區顯示）、47 個郊野公園項目、168 條行山線、公共交通資料同搜尋。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="./icons/icon-512.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -45,6 +45,12 @@
         <button type="button" class="mode-btn active" data-mode="explore" role="tab" aria-selected="true">🎒 去玩</button>
         <button type="button" class="mode-btn" data-mode="park" role="tab" aria-selected="false">🅿️ 泊車</button>
         <button type="button" class="mode-btn" data-mode="country" role="tab" aria-selected="false">🌳 郊野公園</button>
+        <button type="button" class="mode-btn" data-mode="trail" role="tab" aria-selected="false">🥾 行山</button>
+      </div>
+      <div class="search-row" role="search">
+        <span class="search-ico" aria-hidden="true">🔍</span>
+        <input id="searchInput" type="search" placeholder="搜尋地點／公園…" autocomplete="off" enterkeyhint="search" aria-label="搜尋目前模式" spellcheck="false">
+        <button id="searchClear" class="search-clear" type="button" aria-label="清除搜尋" hidden>✕</button>
       </div>
       <div id="catChips" class="chips" aria-label="活動類別"></div>
       <div class="filter-row">
