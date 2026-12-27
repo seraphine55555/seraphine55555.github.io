@@ -345,6 +345,11 @@ a { color: var(--green-2); }
 .mode-btn.active, .mode-btn[aria-selected="true"] { background: var(--paper-2); color: var(--ink); box-shadow: 0 2px 8px rgba(20, 35, 25, .14); }
 
 .pk-wrap { background: none; border: 0; }
+.sport-wrap { background: none; border: 0; }
+.sport-pin { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; background: #2a6f9e; border: 2px solid #fffdf7; box-shadow: 0 2px 8px rgba(15, 30, 20, .35); }
+.sport-pin.pool { background: #2a7fa8; }
+.sport-pin.sports { background: #6a5a9e; }
+.sport-pin.cycling { background: #2f7d4f; }
 .pkp { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-weight: 900; font-size: 12px; color: #fff; background: #2a6f9e; border: 2px solid #fffdf7; box-shadow: 0 2px 8px rgba(15, 30, 20, .35); }
 .pkp.official { background: #2a6f9e; }
 .pkp.osm { background: #7b8fa0; }
@@ -365,6 +370,10 @@ a { color: var(--green-2); }
 .card-ico.pk-carpark.private { background: #e4e5e2; }
 .card-ico.pk-meter { background: #f8e8cd; }
 .card-ico.pk-sensor { background: #dff0ee; }
+.card-ico.sport { background: #e2ecf5; }
+.card-ico.sport.pool { background: #dceef5; }
+.card-ico.sport.sports { background: #ebe5f5; }
+.card-ico.sport.cycling { background: #e2f0e6; }
 .tag.pos { background: #dcefe2; color: #1e5b3a; }
 .tag.full { background: #f8dcd3; color: #9a3b1e; }
 .tag.closed { background: #e8e4db; color: #6d6659; }
@@ -375,6 +384,12 @@ a { color: var(--green-2); }
 .tag.community { background: #e1efff; color: #1d4f91; }
 .tag.user { background: #f6e4d3; color: #8a4b22; }
 .tag.private { background: #e4e5e2; color: #4c5157; }
+.tag.sport-pool { background: #dceef5; color: #1d5378; }
+.tag.sport-sports { background: #ebe5f5; color: #4b3d78; }
+.tag.sport-cycling { background: #e2f0e6; color: #1e5b3a; }
+.cat-badge.sport { background: #dceef5; color: #1d5378; }
+.info-v ul.sport-fac { margin: 0; padding-left: 18px; }
+.info-v ul.sport-fac li { margin: 2px 0; }
 
 .live-card { border-radius: 16px; padding: 12px 13px; background: var(--paper-2); border: 1px solid var(--line); margin-bottom: 10px; }
 .live-big { font-size: 16px; font-weight: 800; line-height: 1.35; }

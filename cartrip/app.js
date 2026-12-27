@@ -52,6 +52,12 @@
     beach: { label: '沙灘', emoji: '🏖️' },
   };
   const CAT_ORDER = ['camp', 'bbq', 'fishing', 'beach'];
+  const SPORT_KINDS = {
+    pool: { emoji: '🏊', label: '游泳池' },
+    sports: { emoji: '🏋️', label: '體育館' },
+    cycling: { emoji: '🚴', label: '單車徑／場' },
+  };
+  const SPORT_KIND_ORDER = ['pool', 'sports', 'cycling'];
   const TYPE_LABEL = { P: '私家車／客貨車', M: '電單車', L: '輕型貨車', H: '重型貨車', C: '旅遊巴／巴士', T: '貨櫃車', B: '小型巴士' };
 
   const BADGES = [
@@ -113,6 +119,11 @@
     tr: { loaded: false, loading: null, items: [], byId: new Map(), counts: {} },
     trailLayer: null, trailPolys: null,
     trailCenter: null, trailCenterLabel: '地圖中心',
+    // 運動模式（游泳池／體育館／單車徑）
+    sfilter: { kind: 'all', district: 'all' },
+    sport: { loaded: false, loading: null, items: [], byId: new Map(), counts: { pool: 0, sports: 0, cycling: 0, all: 0 }, meta: null },
+    sportLayer: null,
+    sportCenter: null, sportCenterLabel: '地圖中心',
     // 導航 App／出行方式選擇（v0.4.1）
     navChoice: null,
   };
@@ -294,6 +305,7 @@
     if (state.mode === 'park') return '搜尋停車場／咪錶區／街道…';
     if (state.mode === 'country') return '搜尋郊野公園／特別地區…';
     if (state.mode === 'trail') return '搜尋路線／起點／公園…';
+    if (state.mode === 'sport') return '搜尋游泳池／體育館／單車徑…';
     return '搜尋地點／地區／郊野公園…';
   }
   function syncSearchUI() {
@@ -311,6 +323,8 @@
       state.cfilter.type = 'all'; state.cfilter.district = 'all';
     } else if (state.mode === 'trail') {
       state.tfilter.type = 'all'; state.tfilter.diff = 'all';
+    } else if (state.mode === 'sport') {
+      state.sfilter.kind = 'all'; state.sfilter.district = 'all';
     } else {
       state.filter.cat = 'all'; state.filter.district = 'all'; state.filter.drive = false;
     }
@@ -320,6 +334,7 @@
     if (state.mode === 'park') { rebuildParkMarkers(); renderParkList(); }
     else if (state.mode === 'country') { renderCpList(); }
     else if (state.mode === 'trail') { renderTrailLayer(); renderTrailList(); }
+    else if (state.mode === 'sport') { rebuildSportMarkers(); renderSportList(); }
     else { applyFilters({ fit: !!opts.fit }); }
   }
   function extSearchUrl(app, q) {
@@ -329,7 +344,7 @@
   }
   function searchEmptyHTML(mode) {
     const q = state.squery.trim();
-    const all = [['explore', '🎒 去玩'], ['park', '🅿️ 泊車'], ['country', '🌳 郊野公園'], ['trail', '🥾 行山']];
+    const all = [['explore', '🎒 去玩'], ['park', '🅿️ 泊車'], ['country', '🌳 郊野公園'], ['trail', '🥾 行山'], ['sport', '🏊 運動']];
     const others = all.filter(x => x[0] !== mode);
     const ext = mode === 'park' ? `<div class="search-ext"><span class="search-hint">商場／屋苑停車場未必收錄，可以直接去地圖搵：</span>
       <div class="search-modes"><button type="button" class="chip" data-ext-search="google">🗺️ Google 地圖</button><button type="button" class="chip" data-ext-search="amap">🧭 高德地圖</button><a class="chip" href="https://hkfreeparking.com/" target="_blank" rel="noopener noreferrer">🅿️ HK泊車優惠</a></div></div>` : '';
@@ -349,7 +364,7 @@
       if (state.mode === 'park') {
         renderChips(); buildDistrictSelect();
         els.driveChip.setAttribute('aria-pressed', 'false');
-      } else if (state.mode === 'country' || state.mode === 'trail') {
+      } else if (state.mode === 'country' || state.mode === 'trail' || state.mode === 'sport') {
         renderChips(); buildDistrictSelect();
       } else {
         renderChips(); buildDistrictSelect();
@@ -1160,6 +1175,143 @@
       toast('◎ ' + (err && err.code === 1 ? '你未允許定位權限，未能用你嘅位置排序' : '暫時定位唔到'), 'info', 2800);
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   }
+  // ---------- 運動模式：游泳池／體育館／單車徑 ----------
+  function loadSportsData() {
+    if (state.sport.loaded) return Promise.resolve(state.sport);
+    if (state.sport.loading) return state.sport.loading;
+    state.sport.loading = fetchJSON('./data/sports.json').then(js => {
+      const items = js.items || [];
+      state.sport.items = items;
+      state.sport.byId = new Map(items.map(x => [x.id, x]));
+      state.sport.counts = {
+        pool: items.filter(x => x.kind === 'pool').length,
+        sports: items.filter(x => x.kind === 'sports').length,
+        cycling: items.filter(x => x.kind === 'cycling').length,
+        all: items.length,
+      };
+      state.sport.meta = { builtAt: js.builtAt, source: js.source, notes: js.notes || [] };
+      state.sport.loaded = true;
+      return state.sport;
+    }).finally(() => { state.sport.loading = null; });
+    return state.sport.loading;
+  }
+  function filteredSports() {
+    const f = state.sfilter;
+    return state.sport.items.filter(it =>
+      (f.kind === 'all' || it.kind === f.kind) && (f.district === 'all' || it.d === f.district) &&
+      hitQ([it.n, it.ne, it.a, it.d, SPORT_KINDS[it.kind].label, '運動 游泳池 體育館 單車徑 單車場', ...(it.f || []), ...(it.af || [])]));
+  }
+  function initSportLayer() {
+    state.sportLayer = L.layerGroup();
+  }
+  function sportMarkerIcon(it) {
+    const k = SPORT_KINDS[it.kind] || SPORT_KINDS.sports;
+    return L.divIcon({
+      className: 'sport-wrap',
+      html: `<div class="sport-pin ${esc(it.kind)}"><span>${k.emoji}</span></div>`,
+      iconSize: [28, 28], iconAnchor: [14, 14],
+    });
+  }
+  function rebuildSportMarkers() {
+    if (!state.sportLayer) initSportLayer();
+    state.sportLayer.clearLayers();
+    if (state.mode !== 'sport' || !state.sport.loaded) return;
+    const batch = [];
+    for (const it of filteredSports()) {
+      const m = L.marker([it.la, it.ln], { icon: sportMarkerIcon(it), title: it.n, alt: `${SPORT_KINDS[it.kind].label}：${it.n}`, riseOnHover: true });
+      m.on('click', () => openSportDetail(it.id));
+      if (state.hover) m.bindTooltip(esc(it.n), { direction: 'top', offset: [0, -16], opacity: 1, className: 'pin-tip' });
+      batch.push(m);
+    }
+    for (const m of batch) state.sportLayer.addLayer(m);
+  }
+  function sportCardHTML(it) {
+    const active = state.detailKind === 'sport' && state.detailId === it.id ? ' active' : '';
+    const k = SPORT_KINDS[it.kind];
+    const sub = [it.d, isFinite(it.dist) ? fmtShort(it.dist) : ''].filter(Boolean).join(' · ');
+    return `<button type="button" class="card sport-card${active}" data-sport="${esc(it.id)}" role="listitem">
+      <span class="card-ico sport ${esc(it.kind)}" aria-hidden="true">${k.emoji}</span>
+      <span class="card-main"><span class="card-name">${esc(it.n)}</span><span class="card-sub">${esc(sub)}</span></span>
+      <span class="card-meta"><span class="tag sport-${esc(it.kind)}">${k.emoji} ${esc(k.label)}</span></span>
+    </button>`;
+  }
+  function renderSportList() {
+    if (state.mode !== 'sport' || !state.sport.loaded) return;
+    const all = filteredSports();
+    const center = state.sportCenter || (state.map ? visibleMapCenter() : { lat: 22.3, lng: 114.17 });
+    const withD = all.map(it => Object.assign({}, it, { dist: hav(center.lat, center.lng, it.la, it.ln) }));
+    withD.sort((a, b) => (a.dist - b.dist) || a.n.localeCompare(b.n, 'zh-Hant'));
+    if (!withD.length) {
+      els.spotList.innerHTML = qNow() ? searchEmptyHTML('sport')
+        : '<div class="list-empty"><b>冇符合篩選嘅運動設施</b><br>試下揀「全部」或者轉個地區。</div>';
+    } else {
+      els.spotList.innerHTML = withD.map(sportCardHTML).join('');
+    }
+    els.countText.textContent = `共 ${all.length} 個 · ${state.sportCenterLabel || '地圖中心'}`;
+    markActiveCard();
+  }
+  function sportDetailHTML(it) {
+    const k = SPORT_KINDS[it.kind];
+    const rows = [];
+    if (it.a) rows.push(`<div class="info-row"><span class="info-k">地址</span><span class="info-v">${esc(it.a)}</span></div>`);
+    if (it.oh) rows.push(`<div class="info-row"><span class="info-k">開放時間</span><span class="info-v">${esc(it.oh)}</span></div>`);
+    else if (it.kind === 'pool') rows.push(`<div class="info-row"><span class="info-k">開放時間</span><span class="info-v">康文署泳池名單未提供；請睇官方泳池頁或致電查詢。</span></div>`);
+    if (it.md) rows.push(`<div class="info-row"><span class="info-k">定期保養日</span><span class="info-v">${esc(it.md)}</span></div>`);
+    if (it.f && it.f.length) rows.push(`<div class="info-row"><span class="info-k">場地設施</span><span class="info-v"><ul class="sport-fac">${it.f.map(x => `<li>${esc(x)}</li>`).join('')}</ul></span></div>`);
+    if (it.af && it.af.length) rows.push(`<div class="info-row"><span class="info-k">其他設施</span><span class="info-v"><ul class="sport-fac">${it.af.map(x => `<li>${esc(x)}</li>`).join('')}</ul></span></div>`);
+    if (it.ph && /\d/.test(it.ph)) rows.push(`<div class="info-row"><span class="info-k">電話</span><span class="info-v"><a href="tel:${esc(it.ph.replace(/[^\d+]/g, ''))}">${esc(it.ph)}</a></span></div>`);
+    if (it.rem) rows.push(`<div class="info-row"><span class="info-k">備註</span><span class="info-v">${esc(it.rem)}</span></div>`);
+    if (it.note) rows.push(`<div class="info-row"><span class="info-k">資料修正</span><span class="info-v">${esc(it.note)}</span></div>`);
+    const linkLabel = it.kind === 'pool' ? '康文署泳池頁' : it.kind === 'cycling' ? '康文署單車徑／場資料' : '康文署體育館資料';
+    const links = [];
+    if (it.web) links.push(`<a class="btn ghost as-link" href="${esc(it.web)}" target="_blank" rel="noopener noreferrer">${linkLabel} ↗</a>`);
+    if (it.mapUrl) links.push(`<a class="btn ghost as-link" href="${esc(it.mapUrl)}" target="_blank" rel="noopener noreferrer">🗺️ 官方地理資訊地圖 ↗</a>`);
+    return `<div class="detail-inner sport-detail">
+      <div class="detail-head"><div class="detail-badges"><span class="cat-badge sport">${k.emoji} ${esc(k.label)}</span><span class="grp-badge">${esc(it.d || '香港')}</span><span class="grp-badge">康文署</span></div><button class="icon-btn detail-close" type="button" aria-label="閂返詳情">✕</button></div>
+      <h2 id="detailTitle">${esc(it.n)}</h2>
+      ${it.ne ? `<p class="detail-en">${esc(it.ne)}</p>` : ''}
+      <div class="detail-scroll">
+        ${rows.length ? `<div class="info-table">${rows.join('')}</div>` : '<p class="cp-empty">康文署名單未提供詳細設施；請睇官方頁。</p>'}
+        <div class="detail-actions"><button type="button" class="btn primary nav-btn" data-nav-lat="${it.la}" data-nav-lng="${it.ln}" data-nav-name="${esc(it.n)}" data-nav-kind="sport">🧭 帶我去</button>${links.join('')}</div>
+        <p class="hint">資料：康樂及文化事務署（LCSD）開放數據（游泳池／體育館／單車徑／場）。設施、開放時間、保養日同收費以康文署最新公布為準；非即時，亦冇即時開放／滿額狀態。</p>
+        <p class="detail-foot">資料：康文署、data.gov.hk；本程式非官方，只供參考。</p>
+      </div>
+    </div>`;
+  }
+  function openSportDetail(id) {
+    const it = state.sport.byId.get(id);
+    if (!it || state.mode !== 'sport') return;
+    if (state.detailKind === 'cp') clearCpHighlight();
+    state.detailKind = 'sport';
+    state.detailId = id;
+    els.detail.hidden = false;
+    els.detail.innerHTML = sportDetailHTML(it);
+    const close = els.detail.querySelector('.detail-close');
+    if (close) close.addEventListener('click', closeDetail);
+    markActiveCard();
+    centerOn(it.la, it.ln, { minZoom: 15, bottom: window.innerWidth < 960 ? Math.min(window.innerHeight * 0.72, 760) : 0, right: window.innerWidth < 960 ? 0 : 416 });
+    const cb = els.detail.querySelector('.detail-close');
+    if (cb) cb.focus({ preventScroll: true });
+  }
+  function locateNearSport() {
+    if (!('geolocation' in navigator)) { toast('呢個瀏覽器唔支援定位', 'info'); return; }
+    els.randomBtn.disabled = true;
+    navigator.geolocation.getCurrentPosition(pos => {
+      els.randomBtn.disabled = false;
+      const la = pos.coords.latitude, lo = pos.coords.longitude, acc = pos.coords.accuracy || 0;
+      drawUserLocation(la, lo, acc);
+      state.suppressCenterUntil = Date.now() + 800;
+      state.map.setView([la, lo], Math.max(state.map.getZoom(), 12), { animate: false });
+      state.sportCenter = { lat: la, lng: lo };
+      state.sportCenterLabel = '你嘅位置';
+      renderSportList();
+      toast(`📍 已用你嘅位置排序（誤差約 ±${Math.round(acc)} 米）`, 'info', 2600);
+    }, err => {
+      els.randomBtn.disabled = false;
+      toast('◎ ' + (err && err.code === 1 ? '你未允許定位權限，未能用你嘅位置排序' : '暫時定位唔到'), 'info', 2800);
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  }
+
   // 公共交通資料（由 build_transit.py 寫入 spots／countryparks／trails 嘅 tr 欄位）
   function transitHTML(tr, contextLabel) {
     if (!tr) return '';
@@ -1496,6 +1648,12 @@
       els.driveChip.removeAttribute('title');
       els.randomBtn.textContent = '📍 我附近';
       els.randomBtn.setAttribute('aria-label', '用我嘅位置搵附近行山路線');
+    } else if (state.mode === 'sport') {
+      els.driveChip.style.display = 'none';
+      els.driveChip.setAttribute('aria-pressed', 'false');
+      els.driveChip.removeAttribute('title');
+      els.randomBtn.textContent = '📍 我附近';
+      els.randomBtn.setAttribute('aria-label', '用我嘅位置搵附近運動設施');
     } else {
       els.driveChip.style.display = '';
       els.driveChip.textContent = '🚗 泊車 ≤1 公里';
@@ -1530,7 +1688,7 @@
     closeDetail();
     clearTimeout(state.centerTimer); // 取消上一個 mode／動畫留低嘅 moveend 重排 timer
     // 清走目前模式嘅圖層（去玩 markers／泊車 markers／郊野公園 polygons／行山線）
-    for (const k of ['markerLayer', 'parkLayer', 'cpLayer', 'trailLayer']) {
+    for (const k of ['markerLayer', 'parkLayer', 'cpLayer', 'trailLayer', 'sportLayer']) {
       if (state[k] && state.map && state.map.hasLayer(state[k])) state.map.removeLayer(state[k]);
     }
     if (mode === 'park') {
@@ -1634,6 +1792,38 @@
       state.trailCenterLabel = '地圖中心';
       renderTrailList();
       if (opts.focusId) openTrailDetail(opts.focusId);
+    } else if (mode === 'sport') {
+      state.mode = 'sport';
+      updateModeUI();
+      els.spotList.innerHTML = '<div class="list-empty">載入運動設施資料中…</div>';
+      els.countText.textContent = '載入運動設施資料中…';
+      try {
+        await loadSportsData();
+      } catch (e) {
+        if (state.mode === 'sport') {
+          els.spotList.innerHTML = `<div class="load-error">運動設施資料載入失敗。<br>${esc(String((e && e.message) || e))}<br><button type="button" id="retrySport">再試一次</button></div>`;
+          els.countText.textContent = '運動設施資料載入失敗';
+          const rb = document.getElementById('retrySport');
+          if (rb) rb.addEventListener('click', () => { setMode('explore').then(() => setMode('sport', opts)); });
+        }
+        return;
+      }
+      if (state.mode !== 'sport') return;
+      if (!state.sportLayer) initSportLayer();
+      state.sportLayer.addTo(state.map);
+      buildDistrictSelect();
+      renderChips();
+      const b = L.latLngBounds(state.sport.items.map(x => [x.la, x.ln]));
+      if (b.isValid()) {
+        const pd = cpListPadding();
+        state.suppressCenterUntil = Date.now() + 650;
+        state.map.fitBounds(b, { paddingTopLeft: pd.tl, paddingBottomRight: pd.br, animate: false });
+      }
+      state.sportCenter = visibleMapCenter();
+      state.sportCenterLabel = '地圖中心';
+      rebuildSportMarkers();
+      renderSportList();
+      if (opts.focusId) openSportDetail(opts.focusId);
     } else {
       state.mode = 'explore';
       updateModeUI();
@@ -1677,9 +1867,9 @@
     state.hover = window.matchMedia('(hover: hover)').matches;
 
     map.on('moveend', () => {
-      if (state.mode !== 'park' && state.mode !== 'country' && state.mode !== 'trail') return;
+      if (state.mode !== 'park' && state.mode !== 'country' && state.mode !== 'trail' && state.mode !== 'sport') return;
       if (Date.now() < state.suppressCenterUntil) return;
-      const inDetail = (state.mode === 'park' && state.detailKind === 'park') || (state.mode === 'country' && state.detailKind === 'cp') || (state.mode === 'trail' && state.detailKind === 'trail');
+      const inDetail = (state.mode === 'park' && state.detailKind === 'park') || (state.mode === 'country' && state.detailKind === 'cp') || (state.mode === 'trail' && state.detailKind === 'trail') || (state.mode === 'sport' && state.detailKind === 'sport');
       if (inDetail) return;
       clearTimeout(state.centerTimer);
       state.centerTimer = setTimeout(() => {
@@ -1701,6 +1891,11 @@
           state.trailCenter = visibleMapCenter();
           state.trailCenterLabel = '地圖中心';
           renderTrailList();
+        } else if (state.mode === 'sport') {
+          if (state.detailKind === 'sport' || !state.sport.loaded) return;
+          state.sportCenter = visibleMapCenter();
+          state.sportCenterLabel = '地圖中心';
+          renderSportList();
         }
       }, 180);
     });
@@ -1839,6 +2034,15 @@
       ).join('');
       return;
     }
+    if (state.mode === 'sport') {
+      const c = state.sport.counts;
+      const items = [{ k: 'all', emoji: '🏟️', label: '全部', n: c.all }]
+        .concat(SPORT_KIND_ORDER.map(k => ({ k, emoji: SPORT_KINDS[k].emoji, label: SPORT_KINDS[k].label, n: c[k] || 0 })));
+      els.catChips.innerHTML = items.map(it =>
+        `<button type="button" class="chip${state.sfilter.kind === it.k ? ' active' : ''}" data-cat="${it.k}" aria-pressed="${state.sfilter.kind === it.k}">${it.emoji} ${it.label}<span class="n">${it.n}</span></button>`
+      ).join('');
+      return;
+    }
     const items = [{ k: 'all', emoji: '🧭', label: '全部', n: state.spots.length }]
       .concat(CAT_ORDER.map(k => ({ k, emoji: CATS[k].emoji, label: CATS[k].label, n: state.catCounts[k] || 0 })));
     els.catChips.innerHTML = items.map(it =>
@@ -1873,6 +2077,10 @@
       if (state.cp.loaded) {
         for (const it of state.cp.items) { total++; if (it.d) counts[it.d] = (counts[it.d] || 0) + 1; }
       }
+    } else if (state.mode === 'sport') {
+      if (state.sport.loaded) {
+        for (const it of state.sport.items) { total++; if (it.d) counts[it.d] = (counts[it.d] || 0) + 1; }
+      }
     } else {
       total = state.spots.length;
       for (const s of state.spots) if (s.d) counts[s.d] = (counts[s.d] || 0) + 1;
@@ -1880,12 +2088,14 @@
     const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, 'zh-Hant'));
     const isPark = state.mode === 'park';
     const isCountry = state.mode === 'country';
-    const cur = isPark ? state.pfilter.district : (isCountry ? state.cfilter.district : state.filter.district);
-    els.districtSel.innerHTML = `<option value="all">${isCountry ? '全部地區' : '全港'}（${total}）</option>` +
+    const isSport = state.mode === 'sport';
+    const cur = isPark ? state.pfilter.district : (isCountry ? state.cfilter.district : (isSport ? state.sfilter.district : state.filter.district));
+    els.districtSel.innerHTML = `<option value="all">${isCountry || isSport ? '全部地區' : '全港'}（${total}）</option>` +
       names.map(d => `<option value="${esc(d)}"${d === cur ? ' selected' : ''}>${esc(d)}（${counts[d]}）</option>`).join('');
     if (cur !== 'all' && !(cur in counts)) {
       if (isPark) state.pfilter.district = 'all';
       else if (isCountry) state.cfilter.district = 'all';
+      else if (isSport) state.sfilter.district = 'all';
       else state.filter.district = 'all';
       els.districtSel.value = 'all';
     }
@@ -1922,6 +2132,7 @@
       if (c.dataset.park) c.classList.toggle('active', state.detailKind === 'park' && c.dataset.park === state.detailId);
       else if (c.dataset.cp) c.classList.toggle('active', state.detailKind === 'cp' && c.dataset.cp === state.detailId);
       else if (c.dataset.trail) c.classList.toggle('active', state.detailKind === 'trail' && c.dataset.trail === state.detailId);
+      else if (c.dataset.sport) c.classList.toggle('active', state.detailKind === 'sport' && c.dataset.sport === state.detailId);
       else c.classList.toggle('active', state.detailKind === 'spot' && c.dataset.id === state.detailId);
     });
   }
@@ -1962,6 +2173,7 @@
     const wasPark = state.detailKind === 'park';
     const wasCp = state.detailKind === 'cp';
     const wasTrail = state.detailKind === 'trail';
+    const wasSport = state.detailKind === 'sport';
     let parkObj = null;
     if (wasPark) {
       const i = state.detailId.indexOf('|');
@@ -1993,6 +2205,11 @@
       renderTrailLayer();
       renderTrailList();
     }
+    if (wasSport && state.mode === 'sport' && state.sport.loaded) {
+      state.sportCenter = visibleMapCenter();
+      state.sportCenterLabel = '地圖中心';
+      renderSportList();
+    }
     markActiveCard();
   }
   function refreshDetail() {
@@ -2015,6 +2232,16 @@
       if (!o) return;
       els.detail.innerHTML = parkDetailHTML(kind, o);
       bindParkDetailEvents();
+      const sc2 = els.detail.querySelector('.detail-scroll');
+      if (sc2) sc2.scrollTop = top;
+      return;
+    }
+    if (state.detailKind === 'sport') {
+      const it = state.sport.byId.get(state.detailId);
+      if (!it) return;
+      els.detail.innerHTML = sportDetailHTML(it);
+      const close = els.detail.querySelector('.detail-close');
+      if (close) close.addEventListener('click', closeDetail);
       const sc2 = els.detail.querySelector('.detail-scroll');
       if (sc2) sc2.scrollTop = top;
       return;
@@ -2770,6 +2997,11 @@
         renderChips();
         renderTrailLayer();
         renderTrailList();
+      } else if (state.mode === 'sport') {
+        state.sfilter.kind = b.dataset.cat;
+        renderChips();
+        rebuildSportMarkers();
+        renderSportList();
       } else {
         state.filter.cat = b.dataset.cat;
         renderChips();
@@ -2804,6 +3036,10 @@
         state.tfilter.diff = v;
         renderTrailLayer();
         renderTrailList();
+      } else if (state.mode === 'sport') {
+        state.sfilter.district = v;
+        rebuildSportMarkers();
+        renderSportList();
       } else {
         state.filter.district = v;
         applyFilters({ fit: true });
@@ -2813,6 +3049,7 @@
       if (state.mode === 'park') locateNearPark();
       else if (state.mode === 'country') locateNearCp();
       else if (state.mode === 'trail') locateNearTrails();
+      else if (state.mode === 'sport') locateNearSport();
       else randomPick();
     });
     els.spotList.addEventListener('click', e => {
@@ -2853,6 +3090,8 @@
       if (cb) { openCpDetail(cb.dataset.cp); return; }
       const tb = e.target.closest('.card[data-trail]');
       if (tb) { openTrailDetail(tb.dataset.trail); return; }
+      const sb = e.target.closest('.card[data-sport]');
+      if (sb) { openSportDetail(sb.dataset.sport); return; }
       const b = e.target.closest('.card[data-id]');
       if (b) openDetail(b.dataset.id);
     });
