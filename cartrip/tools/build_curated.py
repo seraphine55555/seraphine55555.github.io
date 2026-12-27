@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """車遊香港 — 商場官網泊車資料（curated static）build。
 
 跑法（要在 build_parking.py 之後跑，因為會讀寫 data/carparks.json 同更新 data/meta.json）：
@@ -193,6 +193,23 @@ def main():
     curated = fortune + other
     assert len({c["id"] for c in curated}) == len(curated), "duplicate curated ids"
     cps.extend(curated)
+
+    # 第三批：官網索引（只場名、官方頁連結、第三方比較連結；冇收費／優惠內容）
+    index_path = os.path.join(HERE, "curated", "hkfp_index_entries.json")
+    index_entries = json.load(open(index_path, encoding="utf-8"))
+    for o in index_entries:
+        for key in ("id", "n", "d", "web", "hkfp", "la", "ln"):
+            assert o.get(key), f"hkfp_index_entries 缺 {key}: {o.get('id')}"
+        assert o["id"].startswith("index|hkfp_") and o["src"] == "index", o.get("id")
+        assert o["d"] in DISTRICT_ZH, ("index bad district", o.get("n"), o.get("d"))
+        assert 22.10 <= float(o["la"]) <= 22.60 and 113.75 <= float(o["ln"]) <= 114.50, ("index out of HK", o.get("n"))
+        assert str(o["hkfp"]).startswith("https://hkfreeparking.com/parking/"), o.get("hkfp")
+        assert not o.get("fees") and not o.get("offers"), f"index entry must not carry fees/offers: {o.get('id')}"
+    assert len({c["id"] for c in cps + index_entries}) == len(cps) + len(index_entries), "duplicate index ids"
+    cps.extend(index_entries)
+    skipped_path = os.path.join(HERE, "curated", "hkfp_index_skipped.json")
+    index_skipped = json.load(open(skipped_path, encoding="utf-8")) if os.path.isfile(skipped_path) else []
+    print(f"  index entries: {len(index_entries)} | skipped third-party/covered: {len(index_skipped)}")
     assert len({c["id"] for c in cps}) == len(cps), "duplicate carpark ids"
     for c in [x for x in cps if x.get("src") == "curated"]:
         assert 22.10 <= c["la"] <= 22.60 and 113.75 <= c["ln"] <= 114.50, ("curated out of HK", c.get("n"))
@@ -205,6 +222,7 @@ def main():
     parking = meta.setdefault("parking", {})
     counts = parking.setdefault("counts", {})
     counts["curatedKept"] = len(curated)
+    counts["indexKept"] = len(index_entries)
     counts["carparksTotal"] = len(cps)
     counts["osmKept"] = sum(1 for c in cps if c.get("src") == "osm")
     counts["osmPrivateKept"] = sum(1 for c in cps if c.get("src") == "osm" and c.get("priv"))
@@ -227,7 +245,31 @@ def main():
             "HK泊車優惠（hkfreeparking.com）只用作發現商場／官方來源連結同第三方比較連結；冇複製佢嘅文章、描述、試算或整理表格，亦冇大量自動抓取其內容入資料庫。",
         ],
     }
+    covered_nearby = 318 - 172 - len(index_skipped) - len(index_entries)
+    parking["index"] = {
+        "builtAt": built.isoformat(timespec="seconds"),
+        "checkedAt": "2026-12-27",
+        "count": len(index_entries),
+        "source": "HK泊車優惠（hkfreeparking.com）索引：只取場名、官方泊車頁連結、第三方比較連結；座標由 OSM Nominatim 地理編碼或索引座標",
+        "registry": {
+            "hkfpParkingPages": 318,
+            "matchedExistingByName": 172,
+            "coveredNearbySameEstateOrMall": covered_nearby,
+            "indexAdded": len(index_entries),
+            "skippedThirdPartyOrCovered": len(index_skipped),
+        },
+        "skipped": index_skipped,
+        "notes": [
+            "官網索引只包含場名、官網泊車頁連結、HK泊車優惠比較連結同地圖座標；冇收費、優惠、描述、FAQ 或文章。",
+            "收費／優惠未由官網核實：好多官網頁只有海報圖、PDF、登入或反爬（例如領展 linkhk Cloudflare、民坊海報圖、房委會通用 PDF），所以 UI 明示「官網索引（收費未核實）、非即時」，唔會由第三方補數字。",
+            f"318 個 HK泊車優惠索引頁：172 個以名稱／距離配對到現有資料、{covered_nearby} 個同現有場地同名或同邨近距離視為已覆蓋、{len(index_entries)} 個新加官網索引、{len(index_skipped)} 個第三方來源或已覆蓋（海港城已由 curated 4 場覆蓋）未加。",
+            "搜尋 0 結果提供 HK泊車優惠外部連結；每筆官網索引詳情提供官方泊車頁同 HK泊車優惠比較連結。",
+        ],
+    }
     notes = parking.setdefault("notes", [])
+    index_note = f"官網索引（v0.4.4）：HK泊車優惠 318 個索引頁之中，{len(index_entries)} 個未覆蓋場加入做「官網索引」（只有場名、官方泊車頁連結、HK泊車優惠比較連結同座標；冇收費／優惠內容）；收費／優惠未經官網核實，唔會由第三方補數。172 個已在現有資料、{covered_nearby} 個同名／同邨近距離視為已覆蓋、{len(index_skipped)} 個第三方來源或已覆蓋未加。"
+    if index_note not in notes:
+        notes.append(index_note)
     curated_note = "商場官網泊車資料＝Fortune Malls 官方交通頁 11 個商場（包括 +WOO 嘉湖／嘉湖銀座、置富第一城、馬鞍山廣場、都會駅、置富都會、麗港城商場、麗城薈、華都大道、映灣薈、銀禧薈、荃薈）；只係建置時靜態收費、地址、電話，冇即時空位；收費以商場最新公布為準。"
     if curated_note not in notes:
         notes.append(curated_note)
@@ -256,3 +298,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

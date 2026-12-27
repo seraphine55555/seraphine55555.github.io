@@ -1,0 +1,86 @@
+[
+ {
+  "name": "海之戀商場",
+  "slug": "ocean-pride",
+  "reason": "third-party source / already covered in curated",
+  "src": "https://lhkexpress.com/blog/%E6%B5%B7%E4%B9%8B%E6%88%80%E5%81%9C%E8%BB%8A%E5%A0%B4%E6%B3%8A%E8%BB%8A%E5%84%AA%E6%83%A0"
+ },
+ {
+  "name": "海港城",
+  "slug": "harbour-city",
+  "reason": "third-party source / already covered in curated",
+  "src": "https://www.harbourcity.com.hk/tc/explore-hc/services-facilities/parking/"
+ },
+ {
+  "name": "爾巒商場",
+  "slug": "riva-shopping-arcade",
+  "reason": "third-party source / already covered in curated",
+  "src": "https://www.carparkhero.com/car-park/riva/"
+ },
+ {
+  "name": "恒景商場",
+  "slug": "hang-king-shopping-arcade",
+  "reason": "third-party source / already covered in curated",
+  "src": "https://www.carparkhero.com/car-park/hang-king-garden-hang-king-shopping-arcade/"
+ },
+ {
+  "name": "雲景道牛奶公司購物中心",
+  "slug": "dairy-farm-shopping-centre-cloud-view-road",
+  "reason": "third-party source / already covered in curated",
+  "src": "https://www.carparkhero.com/car-park/dairy-farm-shopping-centre-cloud-view-road/"
+ },
+ {
+  "name": "石圍角商場",
+  "slug": "shek-wai-kok-commercial-complex",
+  "reason": "third-party source / already covered in curated",
+  "src": "https://www.carparkhero.com/car-park/shek-wai-kok-estate-shek-wai-kok-commercial-complex/"
+ },
+ {
+  "name": "置地廣場 (Landmark)",
+  "slug": "landmark",
+  "reason": "third-party source / already covered in curated",
+  "src": "https://www.carparkhero.com/car-park/landmark/"
+ },
+ {
+  "name": "陽明山莊 (Hong Kong Parkview)",
+  "slug": "hong-kong-parkview",
+  "reason": "third-party source / already covered in curated",
+  "src": "https://www.carparkhero.com/car-park/hong-kong-parkview/"
+ },
+ {
+  "name": "華潤大廈",
+  "slug": "china-resources-building",
+  "reason": "third-party source / already covered in curated",
+  "src": "https://www.facebook.com/crbhk/posts/%E8%8F%AF%E6%BD%A4%E5%A4%A7%E5%BB%88%E5%81%9C%E8%BB%8A%E5%A0%B4%E6%8E%A8%E5%87%BA%E9%AB%98%E9%81%945%E5%B0%8F%E6%99%82%E7%9A%84%E5%85%8D%E8%B2%BB%E6%B3%8A%E8%BB%8A%E5%84%AA%E6%83%A0%E8%AE%93%E5%B0%8A%E8%B2%B4%E7%9A%84%E5%AE%A2%E6%88%B6%E8%B3%BC%E7%89%A9%E4%B9%8B%E9%A4%98%E4%BA%A6%E5%8F%AF%E8%BC%95%E9%AC%86%E4%BA%AB%E5%8F%97%E6%B3%8A%E8%BB%8A%E5%84%AA%E6%83%A0%E8%A9%B3%E6%83%85%E5%A6%82%E4%B8%8B1-%E5%BE%9E2026%E5%B9%B41%E6%9C%881%E6%97%A5%E9%96%8B%E5%A7%8B%E7%9B%B4%E8%87%B32026%E5%B9%B46%E6%9C%8830%E6%97%A5%E7%9A%84%E6%98%9F%E6%9C%9F%E4%B8%80%E8%87%B3%E6%98%9F%E6%9C%9F%E4%BA%94b/1279745324171131/"
+ },
+ {
+  "name": "啟田邨停車場",
+  "slug": "kai-tin-car-park-a",
+  "reason": "same estate/mall prefix within 130m of existing official/OSM carpark",
+  "src": "https://www.linkhk.com/tc/parking/3441"
+ },
+ {
+  "name": "德田邨停車場",
+  "slug": "tak-tin-car-park-a",
+  "reason": "same estate/mall prefix within 130m of existing official/OSM carpark",
+  "src": "https://www.linkhk.com/tc/parking/3435"
+ },
+ {
+  "name": "TKO Spot停車場",
+  "slug": "tko-spot-car-park-a",
+  "reason": "same estate/mall prefix within 130m of existing official/OSM carpark",
+  "src": "https://www.linkhk.com/tc/parking/1008"
+ },
+ {
+  "name": "蘇屋邨 (第二期)",
+  "slug": "so-uk-estate-phase-2",
+  "reason": "same estate/mall prefix within 130m of existing official/OSM carpark",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "name": "葵盛東商場",
+  "slug": "kwai-shing-east-shopping-centre",
+  "reason": "same estate/mall prefix within 130m of existing official/OSM carpark",
+  "src": "https://www.peoplesplace.com.hk/information/葵盛東商場"
+ }
+]

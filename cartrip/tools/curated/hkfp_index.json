@@ -1,0 +1,1910 @@
+[
+ {
+  "slug": "tko-plaza",
+  "name": "將軍澳廣場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tko-plaza",
+  "src": "https://www.tkoplaza.com.hk/hk/parking"
+ },
+ {
+  "slug": "hing-wah-car-park-b",
+  "name": "興華邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/hing-wah-car-park-b",
+  "src": "https://www.linkhk.com/tc/parking/1034"
+ },
+ {
+  "slug": "oi-tung-car-park",
+  "name": "愛東邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/oi-tung-car-park",
+  "src": "https://www.linkhk.com/tc/parking/1015"
+ },
+ {
+  "slug": "siu-sai-wan-phase-1-car-park",
+  "name": "小西灣一期停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/siu-sai-wan-phase-1-car-park",
+  "src": "https://www.linkhk.com/tc/parking/1060"
+ },
+ {
+  "slug": "siu-sai-wan-phase-3-car-park",
+  "name": "小西灣三期停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/siu-sai-wan-phase-3-car-park",
+  "src": "https://www.linkhk.com/tc/parking/1030"
+ },
+ {
+  "slug": "stanley-plaza-car-park",
+  "name": "赤柱廣場停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/stanley-plaza-car-park",
+  "src": "https://www.linkhk.com/tc/parking/6401"
+ },
+ {
+  "slug": "lok-fu-zone-b-car-park",
+  "name": "樂富B區停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/lok-fu-zone-b-car-park",
+  "src": "https://www.linkhk.com/tc/parking/4335"
+ },
+ {
+  "slug": "lok-fu-market-car-park",
+  "name": "樂富街市停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/lok-fu-market-car-park",
+  "src": "https://www.linkhk.com/tc/parking/4334"
+ },
+ {
+  "slug": "lok-fu-uny-car-park",
+  "name": "樂富生活創庫停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/lok-fu-uny-car-park",
+  "src": "https://www.linkhk.com/tc/parking/4332"
+ },
+ {
+  "slug": "temple-mall-north-car-park",
+  "name": "黃大仙中心北館停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/temple-mall-north-car-park",
+  "src": "https://www.linkhk.com/tc/parking/5532"
+ },
+ {
+  "slug": "temple-mall-south-car-park-a",
+  "name": "黃大仙中心南館停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/temple-mall-south-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/5534"
+ },
+ {
+  "slug": "chuk-yuen-south-car-park",
+  "name": "竹園南停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/chuk-yuen-south-car-park",
+  "src": "https://www.linkhk.com/tc/parking/5528"
+ },
+ {
+  "slug": "tsz-wan-shan-sc-car-park-a",
+  "name": "慈雲山中心停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tsz-wan-shan-sc-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/7622"
+ },
+ {
+  "slug": "choi-wan-car-park-a",
+  "name": "彩雲邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/choi-wan-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/7732"
+ },
+ {
+  "slug": "kai-tin-car-park-a",
+  "name": "啟田邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/kai-tin-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/3441"
+ },
+ {
+  "slug": "ping-tin-phase-4-car-park",
+  "name": "平田4期停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/ping-tin-phase-4-car-park",
+  "src": "https://www.linkhk.com/tc/parking/3444"
+ },
+ {
+  "slug": "po-tat-car-park-a",
+  "name": "寶達邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/po-tat-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/6605"
+ },
+ {
+  "slug": "sau-mau-ping-shopping-centre-car-park",
+  "name": "秀茂坪商場停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/sau-mau-ping-shopping-centre-car-park",
+  "src": "https://www.linkhk.com/tc/parking/6601"
+ },
+ {
+  "slug": "sau-mau-ping-phase-15-car-park",
+  "name": "秀茂坪15期停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/sau-mau-ping-phase-15-car-park",
+  "src": "https://www.linkhk.com/tc/parking/6602"
+ },
+ {
+  "slug": "tak-tin-car-park-a",
+  "name": "德田邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tak-tin-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/3435"
+ },
+ {
+  "slug": "homantin-car-park",
+  "name": "何文田邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/homantin-car-park",
+  "src": "https://www.linkhk.com/tc/parking/8424"
+ },
+ {
+  "slug": "oi-man-car-park",
+  "name": "愛民邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/oi-man-car-park",
+  "src": "https://www.linkhk.com/tc/parking/8423"
+ },
+ {
+  "slug": "nam-cheong-place-car-park",
+  "name": "南昌薈停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/nam-cheong-place-car-park",
+  "src": "https://www.linkhk.com/tc/parking/5419"
+ },
+ {
+  "slug": "un-chau-car-park",
+  "name": "元州邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/un-chau-car-park",
+  "src": "https://www.linkhk.com/tc/parking/5408"
+ },
+ {
+  "slug": "fu-tung-car-park-a",
+  "name": "富東A停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/fu-tung-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/6730"
+ },
+ {
+  "slug": "yat-tung-car-park-1",
+  "name": "逸東邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/yat-tung-car-park-1",
+  "src": "https://www.linkhk.com/tc/parking/6729"
+ },
+ {
+  "slug": "choi-yuen-car-park-a",
+  "name": "彩園邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/choi-yuen-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/2118"
+ },
+ {
+  "slug": "tai-wo-car-park-a",
+  "name": "太和廣場停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tai-wo-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/4320"
+ },
+ {
+  "slug": "tai-yuen-car-park-a",
+  "name": "大元邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tai-yuen-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/4327"
+ },
+ {
+  "slug": "chung-on-car-park",
+  "name": "頌安邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/chung-on-car-park",
+  "src": "https://www.linkhk.com/tc/parking/2141"
+ },
+ {
+  "slug": "sha-kok-car-park-1",
+  "name": "沙角邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/sha-kok-car-park-1",
+  "src": "https://www.linkhk.com/tc/parking/4258"
+ },
+ {
+  "slug": "wo-che-car-park-s",
+  "name": "禾輋S停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/wo-che-car-park-s",
+  "src": "https://www.linkhk.com/tc/parking/4425"
+ },
+ {
+  "slug": "tko-spot-car-park-a",
+  "name": "TKO Spot停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tko-spot-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/1008"
+ },
+ {
+  "slug": "tko-gateway-car-park-west",
+  "name": "TKO Gateway停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tko-gateway-car-park-west",
+  "src": "https://www.linkhk.com/tc/parking/5143"
+ },
+ {
+  "slug": "choi-ming-car-park-1",
+  "name": "彩明邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/choi-ming-car-park-1",
+  "src": "https://www.linkhk.com/tc/parking/1004"
+ },
+ {
+  "slug": "kin-ming-car-park-a",
+  "name": "健明A停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/kin-ming-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/1006"
+ },
+ {
+  "slug": "cheung-fat-car-park",
+  "name": "長發邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/cheung-fat-car-park",
+  "src": "https://www.linkhk.com/tc/parking/6608"
+ },
+ {
+  "slug": "fu-tai-car-park",
+  "name": "富泰邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/fu-tai-car-park",
+  "src": "https://www.linkhk.com/tc/parking/3577"
+ },
+ {
+  "slug": "butterfly-car-park",
+  "name": "蝴蝶邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/butterfly-car-park",
+  "src": "https://www.linkhk.com/tc/parking/8502"
+ },
+ {
+  "slug": "leung-king-car-park",
+  "name": "良景邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/leung-king-car-park",
+  "src": "https://www.linkhk.com/tc/parking/3512"
+ },
+ {
+  "slug": "tin-king-car-park",
+  "name": "田景邨停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tin-king-car-park",
+  "src": "https://www.linkhk.com/tc/parking/3514"
+ },
+ {
+  "slug": "tin-shing-car-park-a",
+  "name": "天盛A停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tin-shing-car-park-a",
+  "src": "https://www.linkhk.com/tc/parking/4239"
+ },
+ {
+  "slug": "tin-shui-car-park",
+  "name": "天瑞停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tin-shui-car-park",
+  "src": "https://www.linkhk.com/tc/parking/3321"
+ },
+ {
+  "slug": "tin-yiu-car-park",
+  "name": "天耀停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tin-yiu-car-park",
+  "src": "https://www.linkhk.com/tc/parking/4243"
+ },
+ {
+  "slug": "tin-chak-car-park",
+  "name": "天澤停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/tin-chak-car-park",
+  "src": "https://www.linkhk.com/tc/parking/3309"
+ },
+ {
+  "slug": "t-town-south-car-park",
+  "name": "T Town South停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/t-town-south-car-park",
+  "src": "https://www.linkhk.com/tc/parking/3304"
+ },
+ {
+  "slug": "t-town-north-car-park",
+  "name": "T Town North停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/t-town-north-car-park",
+  "src": "https://www.linkhk.com/tc/parking/3306"
+ },
+ {
+  "slug": "long-ping-car-park-b",
+  "name": "朗屏B停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/long-ping-car-park-b",
+  "src": "https://www.linkhk.com/tc/parking/4235"
+ },
+ {
+  "slug": "long-ping-car-park-d",
+  "name": "朗屏D停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/long-ping-car-park-d",
+  "src": "https://www.linkhk.com/tc/parking/4237"
+ },
+ {
+  "slug": "sheung-shui-centre",
+  "name": "上水中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/sheung-shui-centre",
+  "src": "https://www.sheungshuicentre.com/parking/"
+ },
+ {
+  "slug": "landmark-north",
+  "name": "上水廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/landmark-north",
+  "src": "https://www.landmarknorth.com.hk/tc/transport/parking"
+ },
+ {
+  "slug": "sheung-shui-spot",
+  "name": "上水匯泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/sheung-shui-spot",
+  "src": "https://www.ssspot.com.hk/hk/news/65edf5d22bad507df7d1d95d"
+ },
+ {
+  "slug": "hing-wah-ii-estate",
+  "name": "興華 (二) 邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hing-wah-ii-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "mun-tung-estate",
+  "name": "滿東邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/mun-tung-estate",
+  "src": "https://www.linkhk.com/tc/parkingPerks"
+ },
+ {
+  "slug": "shek-pai-wan-estate",
+  "name": "石排灣邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shek-pai-wan-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "wah-fu-estate",
+  "name": "華富邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/wah-fu-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "ying-tung-estate",
+  "name": "迎東邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ying-tung-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "yu-nga-court",
+  "name": "裕雅苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/yu-nga-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "yue-wan-estate",
+  "name": "漁灣邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/yue-wan-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "chak-on-estate",
+  "name": "澤安邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/chak-on-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "cheung-sha-wan-estate",
+  "name": "長沙灣邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/cheung-sha-wan-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "ching-lai-court",
+  "name": "清麗苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ching-lai-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "hoi-lai-estate",
+  "name": "海麗邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hoi-lai-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "hoi-tat-estate",
+  "name": "海達邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hoi-tat-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "hoi-ying-estate",
+  "name": "海盈邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hoi-ying-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "kai-ching-estate",
+  "name": "啟晴邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kai-ching-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "kai-long-court",
+  "name": "啟朗苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kai-long-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "kai-yan-court",
+  "name": "啟欣苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kai-yan-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "lai-tsui-court",
+  "name": "麗翠苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lai-tsui-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "ma-tau-wai-estate",
+  "name": "馬頭圍邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ma-tau-wai-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "nam-shan-estate",
+  "name": "南山邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/nam-shan-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "pak-tin-estate-phase-7-8",
+  "name": "白田邨 (第七及八期)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/pak-tin-estate-phase-7-8",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "shek-kip-mei-estate",
+  "name": "石硤尾邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shek-kip-mei-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "so-uk-estate-phase-2",
+  "name": "蘇屋邨 (第二期)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/so-uk-estate-phase-2",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "wing-cheong-estate",
+  "name": "榮昌邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/wing-cheong-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "yung-ming-court",
+  "name": "雍明苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/yung-ming-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "kwai-chung-shopping-centre",
+  "name": "葵涌商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kwai-chung-shopping-centre",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "kwai-shing-west-estate",
+  "name": "葵盛西邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kwai-shing-west-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "lai-king-estate",
+  "name": "荔景邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lai-king-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "lai-yiu-estate",
+  "name": "麗瑤邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lai-yiu-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "yuet-lai-court",
+  "name": "悅麗苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/yuet-lai-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "cheung-wo-court",
+  "name": "祥和苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/cheung-wo-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "choi-fook-estate",
+  "name": "彩福邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/choi-fook-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "choi-tak-estate",
+  "name": "彩德邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/choi-tak-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "hong-tin-court",
+  "name": "康田苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hong-tin-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "lei-on-court",
+  "name": "鯉安苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lei-on-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "lower-ngau-tau-kok-estate",
+  "name": "牛頭角下邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lower-ngau-tau-kok-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "on-kay-court",
+  "name": "安基苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/on-kay-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "on-tai-estate",
+  "name": "安泰邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/on-tai-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "on-tat-estate",
+  "name": "安達邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/on-tat-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "wo-lok-estate",
+  "name": "和樂邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/wo-lok-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "yau-lai-estate",
+  "name": "油麗邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/yau-lai-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "cheung-ching-estate",
+  "name": "長青邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/cheung-ching-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "cheung-shan-estate",
+  "name": "象山邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/cheung-shan-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "ching-fu-court",
+  "name": "青富苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ching-fu-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "fu-shan-estate",
+  "name": "富山邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/fu-shan-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "fuk-loi-estate",
+  "name": "福來邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/fuk-loi-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "kai-chuen-court",
+  "name": "啟鑽苑泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/kai-chuen-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "lei-muk-shue-i-estate",
+  "name": "梨木樹 (一) 邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lei-muk-shue-i-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "lei-muk-shue-shopping-centre",
+  "name": "梨木樹商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lei-muk-shue-shopping-centre",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "lung-poon-court",
+  "name": "龍蟠苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lung-poon-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "tung-wui-estate-phase-2",
+  "name": "東匯邨 (第二期)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/tung-wui-estate-phase-2",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "ching-tin-estate",
+  "name": "菁田邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ching-tin-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "hung-fuk-estate",
+  "name": "洪福邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hung-fuk-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "long-ching-estate",
+  "name": "朗晴邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/long-ching-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "long-shin-estate",
+  "name": "朗善邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/long-shin-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "lung-yat-estate",
+  "name": "龍逸邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lung-yat-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "ping-yan-court",
+  "name": "屏欣苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ping-yan-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "shui-pin-wai-estate",
+  "name": "水邊圍邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shui-pin-wai-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "siu-hong-court",
+  "name": "兆康苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/siu-hong-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "tin-heng-estate",
+  "name": "天恒邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/tin-heng-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "tin-yan-estate",
+  "name": "天恩邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/tin-yan-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "wo-tin-estate",
+  "name": "和田邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/wo-tin-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "yan-tin-estate",
+  "name": "欣田邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/yan-tin-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "cheung-lung-wai-estate",
+  "name": "祥龍圍邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/cheung-lung-wai-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "ching-ho-estate",
+  "name": "清河邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ching-ho-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "chun-yeung-shopping-centre",
+  "name": "駿洋商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/chun-yeung-shopping-centre",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "fai-ming-estate",
+  "name": "暉明邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/fai-ming-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "fu-tip-estate",
+  "name": "富蝶邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/fu-tip-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "mei-tin-estate",
+  "name": "美田邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/mei-tin-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "po-heung-estate",
+  "name": "寶鄉邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/po-heung-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "po-shek-wu-estate-public-car-park",
+  "name": "寶石湖邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/po-shek-wu-estate-public-car-park",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "pok-hong-estate",
+  "name": "博康邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/pok-hong-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "queens-hill-estate",
+  "name": "皇后山邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/queens-hill-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "shek-mun-estate",
+  "name": "碩門邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shek-mun-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "shui-chuen-o-estate",
+  "name": "水泉澳邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shui-chuen-o-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "yan-on-estate",
+  "name": "欣安邨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/yan-on-estate",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "yue-tin-court",
+  "name": "愉田苑泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/yue-tin-court",
+  "src": "https://www.housingauthority.gov.hk/tc/common/pdf/commercial-properties/leasing-information/parking-spaces/Free%20Parking%20Privileges%20tc.pdf"
+ },
+ {
+  "slug": "metropole-plaza",
+  "name": "新都廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/metropole-plaza",
+  "src": "https://www.metropoleplaza.com/"
+ },
+ {
+  "slug": "fanling-centre",
+  "name": "粉嶺中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/fanling-centre",
+  "src": "https://www.fanlingcentre.com.hk/html/tc/parking"
+ },
+ {
+  "slug": "green-code-plaza",
+  "name": "逸峯廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/green-code-plaza",
+  "src": "https://www.greencodeplaza.com.hk/html/tc/parking"
+ },
+ {
+  "slug": "avon-mall",
+  "name": "碧湖商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/avon-mall",
+  "src": "https://www.avonmall.com.hk/"
+ },
+ {
+  "slug": "one-north",
+  "name": "朗壹廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/one-north",
+  "src": "https://www.onenorth.hk/"
+ },
+ {
+  "slug": "tmt-plaza",
+  "name": "屯門市廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/tmt-plaza",
+  "src": "https://www.tmtp.com.hk/tc/Parking"
+ },
+ {
+  "slug": "lee-tung-avenue",
+  "name": "利東街泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lee-tung-avenue",
+  "src": "http://www.leetungavenue.com.hk/"
+ },
+ {
+  "slug": "china-hong-kong-city",
+  "name": "中港城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/china-hong-kong-city",
+  "src": "https://www.chkc.com.hk/"
+ },
+ {
+  "slug": "gold-coast-piazza",
+  "name": "黃金海岸商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/gold-coast-piazza",
+  "src": "https://www.goldcoastpiazza.com.hk/"
+ },
+ {
+  "slug": "regentville-shopping-mall",
+  "name": "帝庭軒商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/regentville-shopping-mall",
+  "src": "https://www.regentville-shoppingmall.com.hk/"
+ },
+ {
+  "slug": "island-resort-mall",
+  "name": "藍灣廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/island-resort-mall",
+  "src": "https://www.islandresortmall.com.hk/tc/Parking"
+ },
+ {
+  "slug": "olympian-city",
+  "name": "奧海城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/olympian-city",
+  "src": "https://www.olympiancity.com.hk/"
+ },
+ {
+  "slug": "shatin-galleria",
+  "name": "沙田商業中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shatin-galleria",
+  "src": "https://www.sino-offices.com/tc/promote/detail.php?id=3775"
+ },
+ {
+  "slug": "hands",
+  "name": "愛定商場 H.A.N.D.S泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hands",
+  "src": "https://www.peoplesplace.com.hk/information/愛定商場"
+ },
+ {
+  "slug": "shan-king-shopping-centre",
+  "name": "山景商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shan-king-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/山景商場"
+ },
+ {
+  "slug": "siu-hei-shopping-centre",
+  "name": "兆禧苑商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/siu-hei-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/兆禧苑商場"
+ },
+ {
+  "slug": "kam-tai-shopping-centre",
+  "name": "錦泰商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kam-tai-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/錦泰商場"
+ },
+ {
+  "slug": "lee-on-shopping-centre",
+  "name": "利安商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lee-on-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/利安商場"
+ },
+ {
+  "slug": "chun-shek-shopping-centre",
+  "name": "秦石商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/chun-shek-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/秦石商場"
+ },
+ {
+  "slug": "king-lam-shopping-centre",
+  "name": "景林商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/king-lam-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/景林商場"
+ },
+ {
+  "slug": "ming-tak-shopping-centre",
+  "name": "明德商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ming-tak-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/明德商場"
+ },
+ {
+  "slug": "lei-cheng-uk-shopping-centre",
+  "name": "李鄭屋商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lei-cheng-uk-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/李鄭屋商場"
+ },
+ {
+  "slug": "shek-lei-shopping-centre",
+  "name": "石籬商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shek-lei-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/石籬商場"
+ },
+ {
+  "slug": "tai-wo-hau-shopping-centre",
+  "name": "大窩口商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/tai-wo-hau-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/大窩口商場"
+ },
+ {
+  "slug": "cheung-hang-shopping-centre",
+  "name": "長亨商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/cheung-hang-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/長亨商場"
+ },
+ {
+  "slug": "kwai-fong-plaza",
+  "name": "葵芳廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kwai-fong-plaza",
+  "src": "https://www.peoplesplace.com.hk/information/葵芳廣場"
+ },
+ {
+  "slug": "kwai-shing-east-shopping-centre",
+  "name": "葵盛東商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kwai-shing-east-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/葵盛東商場"
+ },
+ {
+  "slug": "tsing-yi-shopping-centre",
+  "name": "青衣商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/tsing-yi-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/青衣商場"
+ },
+ {
+  "slug": "yung-shing-shopping-centre",
+  "name": "雍盛商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/yung-shing-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/雍盛商場"
+ },
+ {
+  "slug": "wah-ming-shopping-centre",
+  "name": "華明商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/wah-ming-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/華明商場"
+ },
+ {
+  "slug": "wah-sum-shopping-centre",
+  "name": "華心商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/wah-sum-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/華心商場"
+ },
+ {
+  "slug": "lei-tung-shopping-centre",
+  "name": "利東商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lei-tung-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/利東商場"
+ },
+ {
+  "slug": "ap-lei-chau-estate-shopping-centre",
+  "name": "鴨脷洲邨商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ap-lei-chau-estate-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/鴨脷洲邨商場"
+ },
+ {
+  "slug": "tai-po-multi-storey-car-park",
+  "name": "大埔多層停車場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/tai-po-multi-storey-car-park",
+  "src": "https://taipomegamall.shkp.com/parking/"
+ },
+ {
+  "slug": "tai-po-mega-mall-zone-a-d-car-park",
+  "name": "大埔超級城A-D區停車場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/tai-po-mega-mall-zone-a-d-car-park",
+  "src": "https://taipomegamall.shkp.com/parking/"
+ },
+ {
+  "slug": "uptown-plaza",
+  "name": "新達廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/uptown-plaza",
+  "src": "https://www.uptownplaza.com.hk/parking/"
+ },
+ {
+  "slug": "hong-kong-science-park",
+  "name": "香港科學園泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hong-kong-science-park",
+  "src": "https://www.hkstp.org/zh-hk/visit/parking#tab=science-park"
+ },
+ {
+  "slug": "new-town-plaza",
+  "name": "新城市廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/new-town-plaza",
+  "src": "https://www.newtownplaza.com.hk/zh-hant/parking-tc/"
+ },
+ {
+  "slug": "homesquare",
+  "name": "新城市中央廣場HomeSquare泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/homesquare",
+  "src": "https://www.homesquare.com.hk/zh-hant/parking"
+ },
+ {
+  "slug": "shatin-plaza",
+  "name": "沙田廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shatin-plaza",
+  "src": "https://www.shatinplazacentre.com.hk/tc/location/index_2017.shtml"
+ },
+ {
+  "slug": "shatin-centre",
+  "name": "沙田中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shatin-centre",
+  "src": "https://www.shatinplazacentre.com.hk/tc/location/index_2017.shtml"
+ },
+ {
+  "slug": "the-wai",
+  "name": "圍方泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-wai",
+  "src": "https://www.thewaimall.com/tch/promotions/free-parking-privilege"
+ },
+ {
+  "slug": "mostown",
+  "name": "新港城中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/mostown",
+  "src": "https://www.mostown.com.hk/tc/happenings/promotions/1093"
+ },
+ {
+  "slug": "east-point-city",
+  "name": "東港城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/east-point-city",
+  "src": "https://www.eastpointcity.com.hk/parking-2/"
+ },
+ {
+  "slug": "v-walk",
+  "name": "V Walk泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/v-walk",
+  "src": "https://www.vwalk.com.hk/tch/access/parking"
+ },
+ {
+  "slug": "plaza-ascot",
+  "name": "駿景廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/plaza-ascot",
+  "src": "https://www.plazaascot.com/tch/promotions/pa-free-parking-privilege"
+ },
+ {
+  "slug": "chelsea-heights",
+  "name": "卓爾廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/chelsea-heights",
+  "src": "https://www.chelsea-heights.com.hk/%E6%B3%8A%E8%BB%8A%E5%84%AA%E6%83%A0/"
+ },
+ {
+  "slug": "v-city",
+  "name": "V city泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/v-city",
+  "src": "https://www.vcity.com.hk/tch/parking/parking.jsp"
+ },
+ {
+  "slug": "harbour-north",
+  "name": "北角匯泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/harbour-north",
+  "src": "https://www.harbournorth.com.hk/zh/valet-parking-tc/"
+ },
+ {
+  "slug": "we-go-mall",
+  "name": "We Go Mall泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/we-go-mall",
+  "src": "https://www.wegomall.hk/parking"
+ },
+ {
+  "slug": "citygate-outlets",
+  "name": "東薈城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/citygate-outlets",
+  "src": "https://www.citygateoutlets.com.hk/zh-hk/offer-events/events/parking_offers/"
+ },
+ {
+  "slug": "citywalk",
+  "name": "荃新天地泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/citywalk",
+  "src": "https://www.citywalk.com.hk/tc/Parking"
+ },
+ {
+  "slug": "tsuen-wan-plaza",
+  "name": "荃灣廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/tsuen-wan-plaza",
+  "src": "https://www.tsuenwanplaza.com.hk/tc/parking-tc/"
+ },
+ {
+  "slug": "woo-kingswood",
+  "name": "WOO嘉湖泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/woo-kingswood",
+  "src": "https://www.fortunemalls.com.hk/tc/events/7/1"
+ },
+ {
+  "slug": "fortune-city-one",
+  "name": "置富第一城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/fortune-city-one",
+  "src": "https://www.fortunemalls.com.hk/tc/events/4/1"
+ },
+ {
+  "slug": "ma-on-shan-plaza",
+  "name": "馬鞍山廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ma-on-shan-plaza",
+  "src": "https://www.fortunemalls.com.hk/tc/events/3/1"
+ },
+ {
+  "slug": "fortune-metropolis",
+  "name": "置富都會泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/fortune-metropolis",
+  "src": "https://www.fortunemalls.com.hk/tc/events/5/1"
+ },
+ {
+  "slug": "laguna-plaza",
+  "name": "麗港城商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/laguna-plaza",
+  "src": "https://www.fortunemalls.com.hk/tc/events/12/1"
+ },
+ {
+  "slug": "belvedere-square",
+  "name": "麗城薈泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/belvedere-square",
+  "src": "https://www.fortunemalls.com.hk/tc/events/14/1"
+ },
+ {
+  "slug": "d-park",
+  "name": "愉景新城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/d-park",
+  "src": "https://www.dpark.com.hk/en/events/d-park-86cbc936-e499-4ae1-9331-f9d9e682fb14"
+ },
+ {
+  "slug": "penfold-park-car-park",
+  "name": "彭福公園停車場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/penfold-park-car-park",
+  "src": "https://www.mingpaocanada.com/van/htm/News/20190624/HK-gca2_r.htm"
+ },
+ {
+  "slug": "mount-pavilia",
+  "name": "傲瀧泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/mount-pavilia",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E5%82%B2%E7%80%A7%E5%81%9C%E8%BB%8A%E5%A0%B4-mount-pavilia/"
+ },
+ {
+  "slug": "park-central",
+  "name": "將軍澳中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/park-central",
+  "src": "https://www.park-central.com.hk/tc-parking-service/"
+ },
+ {
+  "slug": "pioneer-centre",
+  "name": "始創中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/pioneer-centre",
+  "src": "https://www.pioneer-centre.com.hk/hk/parking"
+ },
+ {
+  "slug": "lifekcc",
+  "name": "九龍貿易中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lifekcc",
+  "src": "https://www.lifekcc.com/tc-parking/"
+ },
+ {
+  "slug": "panda-place",
+  "name": "悅來坊泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/panda-place",
+  "src": "https://www.pandaplace.com.hk/parking/"
+ },
+ {
+  "slug": "elements",
+  "name": "圓方泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/elements",
+  "src": "https://www.elementshk.com/tch/elements/location/parking"
+ },
+ {
+  "slug": "telford-plaza",
+  "name": "德福廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/telford-plaza",
+  "src": "https://www.telford-plaza.com/tch/parking"
+ },
+ {
+  "slug": "maritime-square",
+  "name": "青衣城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/maritime-square",
+  "src": "https://www.maritimesquare.com/tch/parking"
+ },
+ {
+  "slug": "popcorn",
+  "name": "PopCorn泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/popcorn",
+  "src": "https://www.popcorntko.com.hk/tch/"
+ },
+ {
+  "slug": "the-lohas",
+  "name": "The LOHAS 康城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-lohas",
+  "src": "https://www.thelohasmall.com/tch/promotions/free-parking-privilege"
+ },
+ {
+  "slug": "the-southside",
+  "name": "THE SOUTHSIDE泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-southside",
+  "src": "https://www.thesouthside.com.hk/tch/promotions/parking-promotion"
+ },
+ {
+  "slug": "paradise-mall",
+  "name": "杏花新城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/paradise-mall",
+  "src": "https://www.paradise-mall.com.hk/tch/promotions/free_parking_privilege"
+ },
+ {
+  "slug": "ocean-walk",
+  "name": "海趣坊泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ocean-walk",
+  "src": "https://www.tuenmunmtrmalls.com/tch/promotions/tmfreepark"
+ },
+ {
+  "slug": "new-tuen-mun-mall",
+  "name": "新屯門商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/new-tuen-mun-mall",
+  "src": "https://www.tuenmunmtrmalls.com/tch/promotions/tmfreepark"
+ },
+ {
+  "slug": "hanford-plaza",
+  "name": "恒福商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hanford-plaza",
+  "src": "https://www.tuenmunmtrmalls.com/tch/promotions/tmfreepark"
+ },
+ {
+  "slug": "double-cove-place",
+  "name": "迎海薈泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/double-cove-place",
+  "src": "https://www.doublecoveplace.com.hk/tc/location/index_2017.shtml"
+ },
+ {
+  "slug": "osouth-coast-monterey-place",
+  "name": "澳南海岸 Monterey Place泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/osouth-coast-monterey-place",
+  "src": "https://osouthcoast.com/tc/promotions-events/parking-privilege"
+ },
+ {
+  "slug": "osouth-coast-capri-place",
+  "name": "澳南海岸 Capri Place泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/osouth-coast-capri-place",
+  "src": "https://osouthcoast.com/tc/promotions-events/parking-privilege"
+ },
+ {
+  "slug": "osouth-coast-savannah-place",
+  "name": "澳南海岸 Savannah Place泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/osouth-coast-savannah-place",
+  "src": "https://osouthcoast.com/tc/promotions-events/parking-privilege"
+ },
+ {
+  "slug": "olympian-city-1",
+  "name": "奧海城1期泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/olympian-city-1",
+  "src": "https://www.olympiancity.com.hk/tc/Promotion/400"
+ },
+ {
+  "slug": "olympian-city-2",
+  "name": "奧海城2期3期泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/olympian-city-2",
+  "src": "https://www.olympiancity.com.hk/tc/Promotion/400"
+ },
+ {
+  "slug": "gopark-saisha",
+  "name": "西沙 GO PARK泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/gopark-saisha",
+  "src": "https://www.goparksaisha.hk/tc/visit-go-park/parking/"
+ },
+ {
+  "slug": "ocean-pride",
+  "name": "海之戀商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ocean-pride",
+  "src": "https://lhkexpress.com/blog/%E6%B5%B7%E4%B9%8B%E6%88%80%E5%81%9C%E8%BB%8A%E5%A0%B4%E6%B3%8A%E8%BB%8A%E5%84%AA%E6%83%A0"
+ },
+ {
+  "slug": "metroplaza",
+  "name": "新都會廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/metroplaza",
+  "src": "https://www.metroplaza.com.hk/#/tc/promotions"
+ },
+ {
+  "slug": "yoho-mall-yoho-mix",
+  "name": "形點 /元點泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/yoho-mall-yoho-mix",
+  "src": "https://www.yohomall.hk/zh-hk/driving-info"
+ },
+ {
+  "slug": "yoho-plus",
+  "name": "YOHO PLUS 加點泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/yoho-plus",
+  "src": "https://www.yohomall.hk/zh-hk/driving-info"
+ },
+ {
+  "slug": "harbour-city",
+  "name": "海港城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/harbour-city",
+  "src": "https://www.harbourcity.com.hk/tc/explore-hc/services-facilities/parking/"
+ },
+ {
+  "slug": "k11-musea",
+  "name": "K11 MUSEA泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/k11-musea",
+  "src": "https://www.k11musea.com/zh-hk/parking/"
+ },
+ {
+  "slug": "the-one",
+  "name": "The ONE泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-one",
+  "src": "https://www.the-one.hk/tc/gettingthere/parking.asp"
+ },
+ {
+  "slug": "silvercord",
+  "name": "新港中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/silvercord",
+  "src": "https://www.silvercord.hk/zh-hk/promotion-details/11"
+ },
+ {
+  "slug": "airside",
+  "name": "AIRSIDE泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/airside",
+  "src": "https://www.airside.com.hk/zh-hk/visit/parking"
+ },
+ {
+  "slug": "kai-tak-sports-park-indoor-sports-centre",
+  "name": "啟德體育園 體藝館停車場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kai-tak-sports-park-indoor-sports-centre",
+  "src": "https://www.kaitaksportspark.com.hk/tc/parking/arena-carpark"
+ },
+ {
+  "slug": "kai-tak-sports-park-main-stadium",
+  "name": "啟德體育園 主場館停車場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kai-tak-sports-park-main-stadium",
+  "src": "https://www.kaitaksportspark.com.hk/tc/promotion/5"
+ },
+ {
+  "slug": "langham-place",
+  "name": "朗豪坊泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/langham-place",
+  "src": "https://www.langhamplace.com.hk/zh-hk/visit-us/parking"
+ },
+ {
+  "slug": "moko",
+  "name": "新世紀廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/moko",
+  "src": "https://www.moko.com.hk/about-moko/parking/"
+ },
+ {
+  "slug": "festival-walk",
+  "name": "又一城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/festival-walk",
+  "src": "https://www.festivalwalk.com.hk/zh-hk/parking"
+ },
+ {
+  "slug": "plaza-hollywood",
+  "name": "荷里活廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/plaza-hollywood",
+  "src": "https://www.plazahollywood.com.hk/tc/parking"
+ },
+ {
+  "slug": "megabox",
+  "name": "MegaBox泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/megabox",
+  "src": "https://www.megabox.com.hk/visit_us.php?lang=tchi&mid="
+ },
+ {
+  "slug": "apm",
+  "name": "apm泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/apm",
+  "src": "https://www.hkapm.com.hk/whatshot/detail/?u=AhPam1BxN6k"
+ },
+ {
+  "slug": "the-pacifica-mall",
+  "name": "宇晴匯泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-pacifica-mall",
+  "src": "https://ckmalls.com.hk/cht/promotion/detail.php?event=587&id=3"
+ },
+ {
+  "slug": "victoria-mall",
+  "name": "港景匯商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/victoria-mall",
+  "src": "https://ckmalls.com.hk/cht/promotion/?id=5"
+ },
+ {
+  "slug": "ifc-mall",
+  "name": "ifc mall泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ifc-mall",
+  "src": "https://ifc.com.hk/tc/mall/parking/"
+ },
+ {
+  "slug": "pacific-place",
+  "name": "太古廣場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/pacific-place",
+  "src": "https://www.pacificplace.com.hk/zh-hk/entertainment/happenings/free-parking"
+ },
+ {
+  "slug": "windsor-house",
+  "name": "皇室堡泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/windsor-house",
+  "src": "https://www.windsorhouse.hk/index.php?sec=event&id=178&lang=tc"
+ },
+ {
+  "slug": "times-square",
+  "name": "時代廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/times-square",
+  "src": "https://timessquare.com.hk/zh-hant/happenings/3%e5%b0%8f%e6%99%82%e5%85%8d%e8%b2%bb%e6%b3%8a%e8%bb%8a-2026/"
+ },
+ {
+  "slug": "cityplaza",
+  "name": "太古城中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/cityplaza",
+  "src": "https://www.cityplaza.com/zh-hk/location-and-parking/free-parking"
+ },
+ {
+  "slug": "aberdeen-centre-ac1",
+  "name": "香港仔中心 (ac1)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/aberdeen-centre-ac1",
+  "src": "https://www.facebook.com/photo?fbid=122144778362709372"
+ },
+ {
+  "slug": "mos-cafe",
+  "name": "鞍山茶座泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/mos-cafe",
+  "src": "https://mos.hk/cafe/6/2"
+ },
+ {
+  "slug": "popwalk",
+  "name": "海天晉滙 (PopWalk)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/popwalk",
+  "src": "https://www.popwalk.com.hk/en/transportation/self_driving"
+ },
+ {
+  "slug": "greenfield-shopping-arcade",
+  "name": "翠怡商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/greenfield-shopping-arcade",
+  "src": "https://zh.wikipedia.org/wiki/%E7%BF%A0%E6%80%A1%E5%95%86%E5%A0%B4"
+ },
+ {
+  "slug": "the-whampoa",
+  "name": "黃埔天地泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-whampoa",
+  "src": "https://www.thewhampoa.com/list/detail-670.html"
+ },
+ {
+  "slug": "maritime-bay",
+  "name": "海悅豪園泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/maritime-bay",
+  "src": "https://www.linkhk.com/tc/parking/103"
+ },
+ {
+  "slug": "fortune-insight-wan-tau-tong-shopping-centre",
+  "name": "幸匯 (運頭塘商場)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/fortune-insight-wan-tau-tong-shopping-centre",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E9%81%8B%E9%A0%AD%E5%A1%98%E5%95%86%E5%A0%B4%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "nan-fung-plaza",
+  "name": "南豐廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/nan-fung-plaza",
+  "src": "https://www.linkhk.com/tc/parking/102"
+ },
+ {
+  "slug": "the-mills",
+  "name": "南豐紗廠泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-mills",
+  "src": "https://www.themills.com.hk/visit-us/parking/"
+ },
+ {
+  "slug": "riva-shopping-arcade",
+  "name": "爾巒商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/riva-shopping-arcade",
+  "src": "https://www.carparkhero.com/car-park/riva/"
+ },
+ {
+  "slug": "lions-rise-mall",
+  "name": "現崇山商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lions-rise-mall",
+  "src": "https://www.peoplesplace.com.hk/information/%E7%8F%BE%E5%B4%87%E5%B1%B1%E5%95%86%E5%A0%B4/"
+ },
+ {
+  "slug": "kai-yip-shopping-centre",
+  "name": "啟業商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kai-yip-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/%E5%95%9F%E6%A5%AD%E5%95%86%E5%A0%B4/"
+ },
+ {
+  "slug": "shun-tin-shopping-centre",
+  "name": "順天商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shun-tin-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/%E9%A0%86%E5%A4%A9%E5%95%86%E5%A0%B4/"
+ },
+ {
+  "slug": "lei-cheng-uk-shopping-centre-carpark-1",
+  "name": "李鄭屋商場 (1號停車場)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lei-cheng-uk-shopping-centre-carpark-1",
+  "src": "https://www.peoplesplace.com.hk/information/%E6%9D%8E%E9%84%AD%E5%B1%8B%E5%95%86%E5%A0%B4/"
+ },
+ {
+  "slug": "lai-kok-shopping-centre",
+  "name": "麗閣商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lai-kok-shopping-centre",
+  "src": "https://www.peoplesplace.com.hk/information/%E9%BA%97%E9%96%A3%E5%95%86%E5%A0%B4/"
+ },
+ {
+  "slug": "park-circle",
+  "name": "峻巒商場 (Park Circle)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/park-circle",
+  "src": "https://www.parkhaus.hk/carpark/listing/park-circle%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "papillons-square",
+  "name": "翩滙坊泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/papillons-square",
+  "src": "https://www.papillonssquare.com.hk/zh-hant/mall/parking/"
+ },
+ {
+  "slug": "nina-mall",
+  "name": "如心廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/nina-mall",
+  "src": "https://www.ninamall.com.hk/parking/?lang=zh-hant"
+ },
+ {
+  "slug": "tsui-lam-square",
+  "name": "翠林新城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/tsui-lam-square",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E7%BF%A0%E6%9E%97%E6%96%B0%E5%9F%8E%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "tai-hung-fai-tsuen-wan-centre-plaza-88",
+  "name": "大鴻輝(荃灣)中心 (Plaza 88)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/tai-hung-fai-tsuen-wan-centre-plaza-88",
+  "src": "https://www.carparkhero.com/car-park/plaza-88-the-aurora/"
+ },
+ {
+  "slug": "shouson-place",
+  "name": "壽臣山廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shouson-place",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E5%A3%BD%E8%87%A3%E5%B1%B1%E5%BB%A3%E5%A0%B4%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "hang-king-shopping-arcade",
+  "name": "恒景商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hang-king-shopping-arcade",
+  "src": "https://www.carparkhero.com/car-park/hang-king-garden-hang-king-shopping-arcade/"
+ },
+ {
+  "slug": "lake-house",
+  "name": "Lake House (小白鷺餐廳)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lake-house",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E5%B0%8F%E7%99%BD%E9%B7%BA%E9%A4%90%E5%BB%B3lake-house%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "ma-on-shan-centre",
+  "name": "馬鞍山中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ma-on-shan-centre",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E9%A6%AC%E9%9E%8D%E5%B1%B1%E4%B8%AD%E5%BF%83%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "the-twins",
+  "name": "The Twins (雙子匯)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-twins",
+  "src": "https://www.thetwins.com.hk/tc/parking"
+ },
+ {
+  "slug": "83-king-lam-street",
+  "name": "瓊林街83號泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/83-king-lam-street",
+  "src": "https://www.maniaj.com/pages/contact"
+ },
+ {
+  "slug": "dairy-farm-shopping-centre-cloud-view-road",
+  "name": "雲景道牛奶公司購物中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/dairy-farm-shopping-centre-cloud-view-road",
+  "src": "https://www.carparkhero.com/car-park/dairy-farm-shopping-centre-cloud-view-road/"
+ },
+ {
+  "slug": "the-green-atrium",
+  "name": "溱柏商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-green-atrium",
+  "src": "https://www.parkhaus.hk/carpark/listing/the-green-atrium/"
+ },
+ {
+  "slug": "the-westwood",
+  "name": "西寶城泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-westwood",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E8%A5%BF%E5%AF%B6%E5%9F%8E%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "shek-wai-kok-commercial-complex",
+  "name": "石圍角商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/shek-wai-kok-commercial-complex",
+  "src": "https://www.carparkhero.com/car-park/shek-wai-kok-estate-shek-wai-kok-commercial-complex/"
+ },
+ {
+  "slug": "domain",
+  "name": "大本型 (Domain)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/domain",
+  "src": "https://www.domain-mall.hk/index.php/TC/transportation/parking-offers"
+ },
+ {
+  "slug": "cyberport",
+  "name": "數碼港泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/cyberport",
+  "src": "https://connect.cyberport.hk/zh-hk/parking/"
+ },
+ {
+  "slug": "enterprise-square-3",
+  "name": "企業廣場三期 (Enterprise Square 3)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/enterprise-square-3",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E4%BC%81%E6%A5%AD%E5%BB%A3%E5%A0%B4%E4%B8%89%E6%9C%9F%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "metropole-department-store",
+  "name": "新都城百貨泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/metropole-department-store",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E6%96%B0%E9%83%BD%E5%9F%8E%E7%99%BE%E8%B2%A8%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "taikoo-place",
+  "name": "太古坊泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/taikoo-place",
+  "src": "https://www.taikooplace.com/zh-hk/our-community/free-parking-at-taikoo-place"
+ },
+ {
+  "slug": "d2-place-one-two",
+  "name": "D2 Place (一期及二期)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/d2-place-one-two",
+  "src": "https://www.d2place.com/parking"
+ },
+ {
+  "slug": "amoy-plaza",
+  "name": "淘大商場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/amoy-plaza",
+  "src": "https://www.hanglungmalls.com/parking?mall=amoy-plaza"
+ },
+ {
+  "slug": "fashion-walk",
+  "name": "Fashion Walk泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/fashion-walk",
+  "src": "https://www.hanglungmalls.com/fashion-walk"
+ },
+ {
+  "slug": "peak-galleria",
+  "name": "山頂廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/peak-galleria",
+  "src": "https://www.hanglungmalls.com/parking?mall=peak-galleria"
+ },
+ {
+  "slug": "kornhill-plaza",
+  "name": "康怡廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kornhill-plaza",
+  "src": "https://www.hanglungmalls.com/kornhill-plaza"
+ },
+ {
+  "slug": "grand-plaza",
+  "name": "雅蘭中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/grand-plaza",
+  "src": "https://www.hanglungmalls.com/parking?mall=grand-plaza"
+ },
+ {
+  "slug": "gala-place",
+  "name": "家樂坊泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/gala-place",
+  "src": "https://www.hanglungmalls.com/parking?mall=gala-place"
+ },
+ {
+  "slug": "hollywood-plaza",
+  "name": "荷李活商業中心 (Hollywood Plaza)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hollywood-plaza",
+  "src": "https://www.hanglungmalls.com/parking?mall=hollywood-plaza"
+ },
+ {
+  "slug": "fitfort",
+  "name": "健威坊泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/fitfort",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E5%81%A5%E5%A8%81%E5%9D%8A%E5%81%9C%E8%BB%8A%E5%A0%B4-fitfort/"
+ },
+ {
+  "slug": "laws-commercial-plaza",
+  "name": "羅氏商業廣場 (Laws Commercial Plaza)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/laws-commercial-plaza",
+  "src": "https://www.carparkhero.com/car-park/laws-commercial-plaza/"
+ },
+ {
+  "slug": "the-quayside",
+  "name": "海濱匯 (The Quayside)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-quayside",
+  "src": "https://www.thequayside.com.hk/tc/location/parking/"
+ },
+ {
+  "slug": "dragon-centre",
+  "name": "西九龍中心 (Dragon Centre)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/dragon-centre",
+  "src": "https://dragoncentre.com.hk/parking"
+ },
+ {
+  "slug": "ym-square",
+  "name": "YM2 裕民坊泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/ym-square",
+  "src": "https://www.ym2.hk/tc/Promotion/554"
+ },
+ {
+  "slug": "west-kowloon-cultural-district",
+  "name": "西九文化區 (WestK)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/west-kowloon-cultural-district",
+  "src": "https://www.westk.hk/tc/visit/parking/privileges"
+ },
+ {
+  "slug": "stanley-plaza-murray-house",
+  "name": "赤柱廣場 (及美利樓)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/stanley-plaza-murray-house",
+  "src": "https://www.linkhk.com/tc/promotion/656"
+ },
+ {
+  "slug": "fook-it-ho-shun-fook-building",
+  "name": "順福糧倉 (好順福大廈)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/fook-it-ho-shun-fook-building",
+  "src": "https://www.parkbin.hk/zh/parking/%E5%A5%BD%E9%A0%86%E7%A6%8F%E5%A4%A7%E5%BB%88%E5%81%9C%E8%BB%8A%E5%A0%B4%E9%A0%86%E7%A6%8F%E7%B3%A7%E5%80%89"
+ },
+ {
+  "slug": "lee-gardens-leighton-centre",
+  "name": "利園區 (禮頓中心)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lee-gardens-leighton-centre",
+  "src": "https://www.leegardens.com.hk/car-park-promotion.aspx?lang=zh-HK#5-hours-carpark-offer"
+ },
+ {
+  "slug": "lee-garden-one-to-three",
+  "name": "利園一至三期泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lee-garden-one-to-three",
+  "src": "https://www.leegardens.com.hk/car-park-promotion.aspx?lang=zh-HK#5-hours-carpark-offer"
+ },
+ {
+  "slug": "the-pulse",
+  "name": "the pulse泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-pulse",
+  "src": "https://www.thepulse.com.hk/parking"
+ },
+ {
+  "slug": "cheung-kong-center-ckc18",
+  "name": "長江集團中心 (CKC18)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/cheung-kong-center-ckc18",
+  "src": "https://www.carparkhero.com/car-park/cheung-kong-centre-ckc18/"
+ },
+ {
+  "slug": "hong-kong-plaza",
+  "name": "香港商業中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hong-kong-plaza",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E9%A6%99%E6%B8%AF%E5%95%86%E6%A5%AD%E4%B8%AD%E5%BF%83%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "manulife-financial-centre",
+  "name": "宏利金融中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/manulife-financial-centre",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E5%AE%8F%E5%88%A9%E9%87%91%E8%9E%8D%E4%B8%AD%E5%BF%83%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "kolour-tsuen-wan-i-ii",
+  "name": "荃灣千色匯 (I & II)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kolour-tsuen-wan-i-ii",
+  "src": "https://tw.kolourmalls.com.hk/tc/parking.html"
+ },
+ {
+  "slug": "the-sun-arcade",
+  "name": "新太陽廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/the-sun-arcade",
+  "src": "https://www.dfs.com/tc/hong-kong/tcr-parking-terms-and-conditions"
+ },
+ {
+  "slug": "hopewell-centre-hopewell-cluster",
+  "name": "合和中心 (及合和商圈)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hopewell-centre-hopewell-cluster",
+  "src": "https://www.hopewellcluster.com/zh-hk/parking"
+ },
+ {
+  "slug": "hysan-place",
+  "name": "希慎廣場 (Hysan Place)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hysan-place",
+  "src": "https://www.leegardens.com.hk/hysanplace/PromotionsAndHappenings.aspx?lang=zh-HK"
+ },
+ {
+  "slug": "h-zentre",
+  "name": "H Zentre泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/h-zentre",
+  "src": "https://www.hzentre.com.hk/html/tc/parking.shtml"
+ },
+ {
+  "slug": "k11-art-mall",
+  "name": "K11 Art Mall泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/k11-art-mall",
+  "src": "https://hk.k11.com/zh-hk/parking/"
+ },
+ {
+  "slug": "wtc-mall",
+  "name": "WTC 世貿中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/wtc-mall",
+  "src": "https://www.wwwtc.hk/tc/parking"
+ },
+ {
+  "slug": "isquare",
+  "name": "iSQUARE 國際廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/isquare",
+  "src": "https://www.isquare.hk/#/pages/happenings"
+ },
+ {
+  "slug": "landmark",
+  "name": "置地廣場 (Landmark)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/landmark",
+  "src": "https://www.carparkhero.com/car-park/landmark/"
+ },
+ {
+  "slug": "hong-kong-parkview",
+  "name": "陽明山莊 (Hong Kong Parkview)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/hong-kong-parkview",
+  "src": "https://www.carparkhero.com/car-park/hong-kong-parkview/"
+ },
+ {
+  "slug": "kowloon-city-plaza",
+  "name": "九龍城廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kowloon-city-plaza",
+  "src": "https://www.kowlooncityplaza.com/carpark-detail?article_id=121"
+ },
+ {
+  "slug": "the-henderson",
+  "name": "The Henderson泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/the-henderson",
+  "src": "https://www.thehenderson.com.hk/tc/visit/#parking"
+ },
+ {
+  "slug": "citic-tower",
+  "name": "中信大廈泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/citic-tower",
+  "src": "https://www.citictower.com.hk/wp-content/uploads/A1_poster-%E8%A4%87%E8%A3%BD-scaled.jpg"
+ },
+ {
+  "slug": "coda-plaza",
+  "name": "中環科達中心泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/coda-plaza",
+  "src": "https://parkshopguide.weebly.com/uploads/4/2/7/1/42717715/screenshot-20220614-084834-camscanner_orig.jpg"
+ },
+ {
+  "slug": "lu-plaza-car-park",
+  "name": "振萬廣場停車場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/lu-plaza-car-park",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E6%8C%AF%E8%90%AC%E5%BB%A3%E5%A0%B4%E5%81%9C%E8%BB%8A%E5%A0%B4-lu-plaza/"
+ },
+ {
+  "slug": "mikiki",
+  "name": "Mikiki泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/mikiki",
+  "src": "https://www.mikiki-mall.com.hk/dataImg/News/News_large_202512191051204910.jpg"
+ },
+ {
+  "slug": "china-resources-building",
+  "name": "華潤大廈泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/china-resources-building",
+  "src": "https://www.facebook.com/crbhk/posts/%E8%8F%AF%E6%BD%A4%E5%A4%A7%E5%BB%88%E5%81%9C%E8%BB%8A%E5%A0%B4%E6%8E%A8%E5%87%BA%E9%AB%98%E9%81%945%E5%B0%8F%E6%99%82%E7%9A%84%E5%85%8D%E8%B2%BB%E6%B3%8A%E8%BB%8A%E5%84%AA%E6%83%A0%E8%AE%93%E5%B0%8A%E8%B2%B4%E7%9A%84%E5%AE%A2%E6%88%B6%E8%B3%BC%E7%89%A9%E4%B9%8B%E9%A4%98%E4%BA%A6%E5%8F%AF%E8%BC%95%E9%AC%86%E4%BA%AB%E5%8F%97%E6%B3%8A%E8%BB%8A%E5%84%AA%E6%83%A0%E8%A9%B3%E6%83%85%E5%A6%82%E4%B8%8B1-%E5%BE%9E2026%E5%B9%B41%E6%9C%881%E6%97%A5%E9%96%8B%E5%A7%8B%E7%9B%B4%E8%87%B32026%E5%B9%B46%E6%9C%8830%E6%97%A5%E7%9A%84%E6%98%9F%E6%9C%9F%E4%B8%80%E8%87%B3%E6%98%9F%E6%9C%9F%E4%BA%94b/1279745324171131/"
+ },
+ {
+  "slug": "kowloon-bay-sports-ground-parking-lot",
+  "name": "九龍灣運動場停車場\n泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kowloon-bay-sports-ground-parking-lot",
+  "src": "https://www.parkhaus.hk/carpark/listing/%E4%B9%9D%E9%BE%8D%E7%81%A3%E9%81%8B%E5%8B%95%E5%A0%B4%E5%81%9C%E8%BB%8A%E5%A0%B4/"
+ },
+ {
+  "slug": "flora-plaza",
+  "name": "花都廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/flora-plaza",
+  "src": "https://www.floraplaza.com.hk/html/tc/parking"
+ },
+ {
+  "slug": "new-kowloon-plaza",
+  "name": "新九龍廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/new-kowloon-plaza",
+  "src": "https://www.parkbin.hk/zh/parking/%E6%96%B0%E4%B9%9D%E9%BE%8D%E5%BB%A3%E5%A0%B4%E5%81%9C%E8%BB%8A%E5%A0%B4"
+ },
+ {
+  "slug": "cdw-building",
+  "name": "8咪半停車場(中染大廈停車場)泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/cdw-building",
+  "src": "https://www.eightandahalf.com.hk/zh-TW/Getting-There/Parking"
+ },
+ {
+  "slug": "kwun-tong-plaza",
+  "name": "觀塘廣場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/kwun-tong-plaza",
+  "src": "http://www.ktplaza.com.hk/"
+ },
+ {
+  "slug": "scramble-hill-car-park-the-millennity",
+  "name": "三布目 Scramble Hill停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/scramble-hill-car-park-the-millennity",
+  "src": "https://www.scramble-hill.com/tc/offers/free-parking-privilege"
+ },
+ {
+  "slug": "three-pacific-place-car-park",
+  "name": "太古廣場三座停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/three-pacific-place-car-park",
+  "src": "https://www.pacificplace.com.hk/zh-hk/locationandparking"
+ },
+ {
+  "slug": "one-causeway-bay-car-park",
+  "name": "ONE Causeway Bay停車場泊車優惠領展EV泊",
+  "hkfp": "https://hkfreeparking.com/parking/one-causeway-bay-car-park",
+  "src": "https://www.onecwb.com/"
+ },
+ {
+  "slug": "man-yee-car-park",
+  "name": "萬宜大廈停車場泊車優惠",
+  "hkfp": "https://hkfreeparking.com/parking/man-yee-car-park",
+  "src": "https://www.mhh.com.hk/chi/carpark.php"
+ }
+]

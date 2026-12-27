@@ -338,8 +338,8 @@ def parking_data_checks():
     src = {}
     for c in cps:
         src[c["src"]] = src.get(c["src"], 0) + 1
-    ok("carparks total 1424 (official 591 + gpa 1 + osm 807 [788 public + 19 private] + curated 25 [6 replaced OSM dups])",
-       len(cps) == 1424 and src == {"official": 591, "gpa": 1, "osm": 807, "curated": 25}, str(src))
+    ok("carparks total 1530 (official 591 + gpa 1 + osm 807 [788 public + 19 private] + curated 25 + index 106)",
+       len(cps) == 1530 and src == {"official": 591, "gpa": 1, "osm": 807, "curated": 25, "index": 106}, str(src))
     official = [c for c in cps if c["src"] == "official"]
     osm = [c for c in cps if c["src"] == "osm"]
     osm_private = [c for c in osm if c.get("priv")]
@@ -347,9 +347,10 @@ def parking_data_checks():
     curated = [c for c in cps if c["src"] == "curated"]
     fortune = [c for c in curated if c.get("mc") == "fortune"]
     other_malls = [c for c in curated if c.get("mc") != "fortune"]
+    index_cps = [c for c in cps if c["src"] == "index"]
     ok("parking counts match meta", counts.get("carparksTotal") == len(cps) and counts.get("osmKept") == len(osm) == 807
        and counts.get("osmPrivateKept") == len(osm_private) == 19 and counts.get("osmPublicKept") == len(osm_public) == 788
-       and counts.get("curatedKept") == len(curated) == 25
+       and counts.get("curatedKept") == len(curated) == 25 and counts.get("indexKept") == len(index_cps) == 106
        and counts.get("meterPoles") == len(meters["poles"]) and counts.get("meterSpaces") == sum(len(p[5]) for p in meters["poles"])
        and counts.get("sensorSpaces") == len(sensors), str(counts))
     ok("carparks ids unique", len({c["id"] for c in cps}) == len(cps))
@@ -452,6 +453,36 @@ def parking_data_checks():
        all("即時" not in " ".join(c.get("fees", []) + c.get("offers", [])) for c in other_malls)
        and any("HK泊車優惠" in n and "冇複製" in n for n in pk.get("notes", []))
        and all(c.get("hkfp") for c in other_malls))
+
+    # --- 官網索引（第三批：HK泊車優惠索引，只場名＋官方連結，冇複製收費／優惠）---
+    idx_block = pk.get("index", {})
+    reg = idx_block.get("registry", {})
+    ok("index entries: 106 with official page + hkfp link + coords, no fees/offers copied",
+       len(index_cps) == 106 and len({c["id"] for c in index_cps}) == 106
+       and all(c["id"].startswith("index|hkfp_") and c.get("n") and c.get("d") and c.get("web") and c.get("hkfp") and c.get("la") and c.get("ln") for c in index_cps)
+       and all(not c.get("fees") and not c.get("offers") and not c.get("notes") and not c.get("acc") for c in index_cps)
+       and all(22.1 <= c["la"] <= 22.6 and 113.75 <= c["ln"] <= 114.5 for c in index_cps),
+       str([c.get("n") for c in index_cps[:5]]))
+    bad_dom = ("carparkhero.com", "lhkexpress.com", "facebook.com", "instagram.com", "hkfreeparking.com", "google.com")
+    ok("index entries: official (non-third-party) web domains only; each links hkfreeparking page",
+       all(not any(dom in c["web"] for dom in bad_dom) for c in index_cps)
+       and all(c["web"].startswith(("http://", "https://")) for c in index_cps)
+       and all(c["hkfp"].startswith("https://hkfreeparking.com/parking/") for c in index_cps))
+    ok("index entries: all real 18 districts + geo source is OSM or index coords",
+       all(c.get("d") in DISTRICT_ZH and c.get("geo") in ("osm", "hkfp-index") for c in index_cps),
+       str(reg))
+    ok("index registry reconciles 318 hkfp pages = 172 matched + 26 nearby-covered + 106 index + 14 skipped third-party/near-dup",
+       reg.get("hkfpParkingPages") == 318 and reg.get("matchedExistingByName") == 172
+       and reg.get("coveredNearbySameEstateOrMall") == 26 and reg.get("indexAdded") == 106
+       and reg.get("skippedThirdPartyOrCovered") == 14
+       and idx_block.get("count") == 106 and len(idx_block.get("skipped", [])) == 14, str(reg))
+    ok("index sample entries exist with corrected OSM coords (新港中心 not at The ONE; 上水匯 distinct from 上水廣場)",
+       any(c["n"] == "新港中心" and hav(c["la"], c["ln"], 22.297465, 114.169013) <= 150 for c in index_cps)
+       and any(c["n"] == "上水匯" and hav(c["la"], c["ln"], 22.503237, 114.128082) <= 150 for c in index_cps)
+       and any(c["n"] == "太古坊" for c in index_cps))
+    ok("index entries disclosed as fees unverified / non-live in meta notes",
+       any("官網索引" in n and "收費／優惠未經官網核實" in n for n in pk.get("notes", []))
+       and any("官網索引" in n and "冇收費" in n for n in pk.get("notes", [])))
 
     # --- meters ---
     ms = meters
@@ -1374,6 +1405,31 @@ def browser_checks(spots, url, headed=False):
     pp.wait_for_function(f"document.getElementById('countText').textContent.includes('{exp_total}')", timeout=8000)
     time.sleep(0.4)
 
+    # 官網索引（剩餘 HK泊車優惠索引場）：有官方連結，但收費／優惠未核實
+    pp.fill("#searchInput", "太古坊")
+    time.sleep(0.6)
+    ok("search (parking): 太古坊 finds 1 官網索引 entry (official link, fees not verified)",
+       pp.locator(".card").count() == 1 and "太古坊" in pp.locator(".card .card-name").inner_text()
+       and "官網索引" in pp.locator(".card .tag").inner_text()
+       and "官網索引" in pp.locator(".card .card-sub").inner_text(), pp.locator("#spotList").inner_text()[:100].replace("\n", " | "))
+    pp.locator(".card").first.click()
+    pp.wait_for_selector("#detail:not([hidden])")
+    time.sleep(0.4)
+    ixd = pp.locator("#detail").inner_text()
+    ix_live = pp.locator("#parkLiveBox").inner_text()
+    ok("parking index detail: official page link + third-party link + explicit 未由官網核實 (no copied fees)",
+       all(k in ixd for k in ("官網索引", "官方泊車頁", "HK泊車優惠（第三方）", "收費／優惠", "未由官網核實", "資料日期"))
+       and pp.locator("#detail .info-v a[href*='taikooplace.com']").count() == 1
+       and pp.locator("#detail .info-v a[href*='hkfreeparking.com/parking/']").count() >= 1,
+       ixd[:110].replace("\n", " | "))
+    ok("parking index detail: honest non-live / fees-unverified block (no fake vacancy)",
+       "官網索引" in ix_live and "未經核實" in ix_live and "冇即時空位" in ix_live and "HK$" not in ix_live, ix_live[:110].replace("\n", " | "))
+    pp.locator(".detail-close").click()
+    pp.wait_for_selector("#detail", state="hidden")
+    pp.locator("#searchClear").click()
+    pp.wait_for_function(f"document.getElementById('countText').textContent.includes('{exp_total}')", timeout=8000)
+    time.sleep(0.4)
+
     # private OSM carpark (estate / monthly): present but clearly restricted, never counted live
     pp.fill("#searchInput", "太古城第六期")
     time.sleep(0.6)
@@ -1897,7 +1953,7 @@ def browser_checks(spots, url, headed=False):
     time.sleep(1.0)
     ctrl = p4.evaluate("!!navigator.serviceWorker.controller")
     ok("service worker registered & controlling", ctrl)
-    cached = p4.evaluate("caches.open('cartrip-v0.4.3-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
+    cached = p4.evaluate("caches.open('cartrip-v0.4.4-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
     ok("core cache precached spots + parking + country park + trails data", cached)
     ctx4.set_offline(True)
     p4.reload(wait_until="domcontentloaded", timeout=30000)

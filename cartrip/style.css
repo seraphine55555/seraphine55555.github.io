@@ -349,6 +349,7 @@ a { color: var(--green-2); }
 .pkp.official { background: #2a6f9e; }
 .pkp.osm { background: #7b8fa0; }
 .pkp.curated { background: #7a5ca8; }
+.pkp.index { background: #3a7d74; }
 .pkp.private { background: #555c63; }
 .pkm { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; line-height: 1; background: #c9822b; border: 1.5px solid #fffdf7; box-shadow: 0 2px 6px rgba(15, 30, 20, .32); color: #fff; }
 .pks { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; line-height: 1; background: #2f8f86; border: 1.5px solid #fffdf7; box-shadow: 0 2px 6px rgba(15, 30, 20, .32); }
@@ -356,6 +357,7 @@ a { color: var(--green-2); }
 .card-ico.pk-carpark { background: #dfeaf3; }
 .card-ico.pk-carpark.osm { background: #e7eaec; }
 .card-ico.pk-carpark.curated { background: #ece2f5; }
+.card-ico.pk-carpark.index { background: #dff0ed; }
 .card-ico.pk-carpark.private { background: #e4e5e2; }
 .card-ico.pk-meter { background: #f8e8cd; }
 .card-ico.pk-sensor { background: #dff0ee; }
@@ -365,6 +367,7 @@ a { color: var(--green-2); }
 .tag.none { background: #f0e6cf; color: #7c6a44; }
 .tag.loading { background: #f0e6cf; color: #7c6a44; opacity: .8; }
 .tag.curated { background: #ece2f5; color: #5a3d86; }
+.tag.index { background: #dff0ed; color: #2d625b; }
 .tag.private { background: #e4e5e2; color: #4c5157; }
 
 .live-card { border-radius: 16px; padding: 12px 13px; background: var(--paper-2); border: 1px solid var(--line); margin-bottom: 10px; }
