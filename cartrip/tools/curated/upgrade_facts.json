@@ -1,0 +1,310 @@
+{
+ "checkedAt": "2026-12-27",
+ "note": "v0.4.5 第一批：將 10 個『官網索引』場升級做完整官網資料（時租／泊車優惠／地址／電話／官方頁）；全部由官方泊車頁或官方活動頁摘錄，非即時；第三方 HK泊車優惠只作比較連結。",
+ "malls": [
+  {
+   "id": "index|hkfp_the-wai",
+   "n": "圍方",
+   "mall": "圍方",
+   "alias": "The Wai",
+   "kw": "圍方 The Wai 大圍 商場 泊車 停車場",
+   "a": "新界大圍車公廟路18號",
+   "la": 22.373299,
+   "ln": 114.18011,
+   "d": "沙田區",
+   "ph": "2567 9766",
+   "fees": [
+    "時租：星期一至五 HK$24／小時",
+    "星期六、日及公眾假期 HK$30／小時",
+    "AC 充電（最高 21kW）HK$2.6／kWh；DC 充電（最高 60kW）HK$3／kWh；逾時閒置費 HK$5／分鐘（15 分鐘寬免）"
+   ],
+   "offers": [
+    "星期一至五（公眾假期除外）07:00–17:59：即日電子消費滿 HK$200 → 1 小時；滿 HK$400 → 2 小時",
+    "星期一至五 18:00–23:59：消費滿 HK$200 → 最高 4 小時（免費泊車時數截止當日 23:59）",
+    "星期一至五 10:00–17:59：任何餐飲食肆消費 → 2 小時",
+    "星期六、日及公眾假期 07:00–23:59：消費滿 HK$300 → 2 小時；滿 HK$600 → 4 小時",
+    "英皇戲院 Plus+：即日戲票 2 張 → 3 小時（L2 顧客服務中心；不可與其他泊車優惠同時使用）",
+    "經 MTR Mobile 智能泊車、L4／L5 自助換領站或 L2 顧客服務中心辦理；最多 2 張即日電子消費單據"
+   ],
+   "notes": [
+    "官網列 390 個車位（含 68 個電動車充電站）；付款：Master／Visa／八達通",
+    "泊車收費頁：https://www.thewaimall.com/tch/parking；泊車優惠頁：https://www.thewaimall.com/tch/promotions/free-parking-privilege"
+   ],
+   "web": "https://www.thewaimall.com/tch/parking",
+   "hkfp": "https://hkfreeparking.com/parking/the-wai",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_the-southside",
+   "n": "THE SOUTHSIDE",
+   "mall": "THE SOUTHSIDE",
+   "alias": "The Southside 港島南岸",
+   "kw": "THE SOUTHSIDE The Southside 黃竹坑 商場 泊車 停車場",
+   "a": "香港黃竹坑香葉道11號",
+   "la": 22.247273,
+   "ln": 114.167258,
+   "d": "南區",
+   "ph": "2575 9038",
+   "fees": [
+    "時租：HK$24／每小時",
+    "AC 充電（最高 7kW）HK$2.6／kWh；DC 充電（最高 50kW）HK$3／kWh（2025-05-02 起）",
+    "付款：Master／Visa／八達通／銀聯"
+   ],
+   "offers": [
+    "星期一至日及公眾假期 07:00–23:59：消費滿 HK$200 → 1 小時；滿 HK$500 → 3 小時（最多 2 張指定商戶即日電子消費單據）",
+    "星期一至五（公眾假期除外）10:00–17:59：任何餐飲食肆消費 → 2 小時",
+    "星期一至五（公眾假期除外）18:00–23:59：消費滿 HK$200 → 最多 4 小時（截止當日 23:59）",
+    "英皇戲院 Plus+：即日戲票 2 張 → 3 小時（不可與其他基本泊車優惠同時使用）",
+    "city’super neighbourhood：星期一至五（公眾假期除外）消費滿 HK$100 → 額外 1 小時（不可與其他額外泊車優惠同時使用）"
+   ],
+   "notes": [
+    "泊車收費頁：https://www.thesouthside.com.hk/tch/parking；泊車優惠頁：https://www.thesouthside.com.hk/tch/promotions/parking-promotion",
+    "每輛車每次入車只可換領基本泊車優惠 1 次及額外泊車優惠 1 次"
+   ],
+   "web": "https://www.thesouthside.com.hk/tch/parking",
+   "hkfp": "https://hkfreeparking.com/parking/the-southside",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_ocean-walk",
+   "n": "海趣坊",
+   "mall": "海趣坊",
+   "alias": "Ocean Walk",
+   "kw": "海趣坊 Ocean Walk 屯門 湖翠路 商場 泊車 停車場",
+   "a": "屯門湖翠路168-236號",
+   "la": 22.37255,
+   "ln": 113.966758,
+   "d": "屯門區",
+   "ph": "2441 1397",
+   "fees": [
+    "時租：星期一至五 HK$20／小時",
+    "星期六、日及公眾假期 HK$21／小時",
+    "只接受八達通卡"
+   ],
+   "offers": [
+    "電子消費滿 HK$200 或以上（單一發票）→ 1 小時",
+    "電子消費滿 HK$400 或以上（最多 2 張發票）→ 2 小時",
+    "每車每次最多 2 小時；換領地點：商場詢問處（意樂餐廳側）"
+   ],
+   "notes": [
+    "泊車收費及優惠頁：https://www.tuenmunmtrmalls.com/tch/ocean-walk-parking",
+    "只接受海趣坊商戶發出之有效即日電子消費單據及相符付款存根"
+   ],
+   "web": "https://www.tuenmunmtrmalls.com/tch/ocean-walk-parking",
+   "hkfp": "https://hkfreeparking.com/parking/ocean-walk",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_hanford-plaza",
+   "n": "恒福商場",
+   "mall": "恒福商場",
+   "alias": "Hanford Plaza",
+   "kw": "恒福商場 Hanford Plaza 屯門 商場 泊車 停車場",
+   "a": "屯門青山公路333號",
+   "la": 22.382519,
+   "ln": 113.97707,
+   "d": "屯門區",
+   "ph": "2440 7818",
+   "fees": [
+    "時租：星期一至五 HK$12／小時",
+    "星期六、日及公眾假期 HK$20／小時",
+    "只接受八達通卡",
+    "Jove AC 充電器（最高 7kW）HK$2.6／kWh"
+   ],
+   "offers": [
+    "電子消費滿 HK$150 或以上（單一發票）→ 1 小時",
+    "每車每次最多 1 小時；換領地點：恒福商場地下停車場入口客戶服務處"
+   ],
+   "notes": [
+    "泊車收費及優惠頁：https://www.tuenmunmtrmalls.com/tch/hanford-plaza-parking",
+    "只接受恒福商場商戶發出之有效即日電子消費單據及相符付款存根"
+   ],
+   "web": "https://www.tuenmunmtrmalls.com/tch/hanford-plaza-parking",
+   "hkfp": "https://hkfreeparking.com/parking/hanford-plaza",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_sheung-shui-centre",
+   "n": "上水中心",
+   "mall": "上水中心",
+   "alias": "Sheung Shui Centre",
+   "kw": "上水中心 Sheung Shui Centre 上水 商場 泊車 停車場",
+   "a": "新界上水智昌路3號",
+   "la": 22.501003,
+   "ln": 114.12995,
+   "d": "北區",
+   "ph": "2672 9786",
+   "fees": [
+    "時租：星期一至五 HK$26／小時",
+    "星期六、日及公眾假期 HK$29／小時",
+    "貨車（車高逾 2 米）HK$19／半小時",
+    "夜泊優惠：星期一至五 20:00–08:00 HK$90（只限私家車）"
+   ],
+   "offers": [
+    "購物消費滿 HK$150–299（單一或合併最多 2 張不同商戶機印收據）→ 1 小時",
+    "購物消費滿 HK$300 或以上 → 2 小時",
+    "時段：每日 10:00–22:00（以入閘時間計算）；每車每次最多 2 小時；只適用於私家車"
+   ],
+   "notes": [
+    "地下停車場設有電動車充電站",
+    "泊車優惠頁：https://www.sheungshuicentre.com/parking/"
+   ],
+   "web": "https://www.sheungshuicentre.com/parking/",
+   "hkfp": "https://hkfreeparking.com/parking/sheung-shui-centre",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_double-cove-place",
+   "n": "迎海薈",
+   "mall": "迎海薈",
+   "alias": "Double Cove Place",
+   "kw": "迎海薈 Double Cove Place 馬鞍山 烏溪沙 商場 泊車 停車場",
+   "a": "馬鞍山烏溪沙路8號",
+   "la": 22.430125,
+   "ln": 114.24351,
+   "d": "沙田區",
+   "ph": "",
+   "fees": [
+    "首兩小時：星期一至五 HK$20／小時；星期六、日及公眾假期 HK$24／小時",
+    "其後每小時 HK$10（只限 18:00–23:00 進場車輛）",
+    "日泊：星期一至五 08:00–20:00 HK$100（星期六、日及公眾假期不適用）",
+    "夜泊：每日 20:00–08:00 HK$70"
+   ],
+   "offers": [
+    "星期一至日 07:00–23:59（以入車時間計算）：電子貨幣即日消費滿 HK$300 → 首 1 小時免費；滿 HK$600 → 首 2 小時免費",
+    "最多 2 間不同商戶即日機印發票；每車每次入車只可享 1 次優惠；須到禮賓部辦理"
+   ],
+   "notes": [
+    "收費及優惠頁：https://www.doublecoveplace.com.hk/tc/location/index_2017.shtml",
+    "優惠須出示最多 2 間不同商戶即日機印發票、相符電子貨幣交易存根及泊車登記八達通"
+   ],
+   "web": "https://www.doublecoveplace.com.hk/tc/location/index_2017.shtml",
+   "hkfp": "https://hkfreeparking.com/parking/double-cove-place",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_we-go-mall",
+   "n": "We Go Mall",
+   "mall": "We Go Mall",
+   "alias": "We Go Mall 馬鞍山",
+   "kw": "We Go Mall 馬鞍山 沙田 商場 泊車 停車場",
+   "a": "新界沙田馬鞍山保泰街16號",
+   "la": 22.414205,
+   "ln": 114.223946,
+   "d": "沙田區",
+   "ph": "2979 0218",
+   "fees": [
+    "時租：星期一至五 HK$20／每小時",
+    "星期六、日及公眾假期 HK$24／每小時",
+    "日泊：星期一至五（公眾假期除外）08:00–18:00 HK$100／節",
+    "夜泊：22:00–08:00 HK$90／節",
+    "月租夜泊（21:00–08:00）HK$2,000／月"
+   ],
+   "offers": [
+    "星期一至五 09:00–21:59：消費滿 HK$200 或以上 → 2 小時；滿 HK$300 或以上 → 3 小時",
+    "星期六、日及公眾假期 09:00–21:59：消費滿 HK$300 或以上 → 2 小時"
+   ],
+   "notes": [
+    "泊車優惠頁：https://www.wegomall.hk/parking",
+    "官網另有停車場電動車充電設施優化工程及收費安排公告"
+   ],
+   "web": "https://www.wegomall.hk/parking",
+   "hkfp": "https://hkfreeparking.com/parking/we-go-mall",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_yoho-plus",
+   "n": "YOHO PLUS 加點",
+   "mall": "YOHO PLUS 加點",
+   "alias": "YOHO PLUS",
+   "kw": "YOHO PLUS 加點 元朗 形點 商場 泊車 停車場",
+   "a": "元朗鳳翔路2-6號",
+   "la": 22.443575,
+   "ln": 114.03708,
+   "d": "元朗區",
+   "ph": "",
+   "fees": [
+    "時租：星期一至五 HK$26／小時（換領免費泊車優惠後逾時 HK$20／小時）",
+    "星期六、日及公眾假期 HK$32／小時（換領後逾時 HK$26／小時）"
+   ],
+   "offers": [
+    "The Point 會員（08:00–翌日 01:00；最多 2 張不同商舖即日電子消費發票）：星期一至五消費滿 HK$200 → 基本 1 小時；指定食肆發票滿 HK$100 → 額外 2 小時；指定會員（新地會星級／Go Royal／SmarTone Plus）額外 1 小時；官網列合共最高 4 小時",
+    "星期六、日及公眾假期：消費滿 HK$300 → 基本 5 小時；滿 HK$500 → 6 小時；指定會員額外 1 小時（$300 組合共最高 6 小時）",
+    "換領地點：YOHO MALL I／II 顧客服務中心及 YOHO PLUS 自助泊車優惠換領中心",
+    "免觸式泊車：The Point 積分換領免費泊車（平日 1 小時 1,500 分、2 小時 2,500 分、3 小時 3,500 分；週末 1 小時 6,000 分）"
+   ],
+   "notes": [
+    "優惠只限停泊 YOHO PLUS；最多 2 張不同商舖即日電子消費發票",
+    "時租以官網原價列出；換領免費泊車後逾時時租較低（平日 $20、週末 $26）"
+   ],
+   "web": "https://www.yohomall.hk/zh-hk/driving-info",
+   "hkfp": "https://hkfreeparking.com/parking/yoho-plus",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_gopark-saisha",
+   "n": "西沙 GO PARK",
+   "mall": "西沙 GO PARK",
+   "alias": "GO PARK Sai Sha",
+   "kw": "西沙 GO PARK GO PARK Sai Sha 大埔 西沙 商場 泊車 停車場",
+   "a": "新界西沙海映路9號",
+   "la": 22.429072,
+   "ln": 114.269961,
+   "d": "大埔區",
+   "ph": "3168 2528",
+   "fees": [
+    "標準時租：星期一至五（公眾假期除外）HK$20／小時",
+    "星期六、日及公眾假期 HK$24／小時",
+    "日泊：星期一至五（公眾假期除外）08:00–20:00 HK$90（只適用於西沙公眾停車場）",
+    "夜泊：每日 20:00–08:00 HK$90"
+   ],
+   "offers": [
+    "The Point 會員：星期一至五 08:00–22:00 消費滿 HK$100 或以上 → 2 小時；滿 HK$200 或以上 → 3 小時",
+    "星期六、日及公眾假期 08:00–22:00：消費滿 HK$200 或以上 → 1 小時；滿 HK$400 或以上 → 2 小時",
+    "18:00 後於場內額外不同商戶任何電子消費 → 額外 1 小時"
+   ],
+   "notes": [
+    "泊車收費及優惠頁：https://www.goparksaisha.hk/tc/visit-go-park/parking/",
+    "The Point App 提供實時車位數量資訊及泊車導航"
+   ],
+   "web": "https://www.goparksaisha.hk/tc/visit-go-park/parking/",
+   "hkfp": "https://hkfreeparking.com/parking/gopark-saisha",
+   "checkedAt": "2026-12-27"
+  },
+  {
+   "id": "index|hkfp_mostown",
+   "n": "新港城中心（4期及5期停車場）",
+   "mall": "新港城中心",
+   "alias": "MOSTown 新港城中心",
+   "kw": "新港城中心 MOSTown 馬鞍山 商場 泊車 停車場",
+   "a": "馬鞍山鞍祿街18號",
+   "la": 22.424135,
+   "ln": 114.23174,
+   "d": "沙田區",
+   "ph": "",
+   "fees": [
+    "4期：首兩小時 星期一至五 HK$25／小時；星期六、日及公眾假期 HK$29／小時；其後每小時 HK$10（只限 18:00–23:00 進場）",
+    "4期：日泊（星期一至五 08:00–18:00）HK$100；夜泊（20:00–08:00）星期一至五 HK$70、星期六日及公眾假期 HK$60",
+    "5期：首兩小時 星期一至五 HK$25／小時；星期六、日及公眾假期 HK$29／小時；其後每小時 HK$10（只限 18:00–23:00 進場）",
+    "5期：日泊（星期一至五 08:00–18:00）HK$100；夜泊（20:00–08:00）HK$70",
+    "車高逾 2.1 米按貨車收費；私家車收費最少一小時計算"
+   ],
+   "offers": [
+    "星期一至五（公眾假期除外）：消費滿 HK$200 → 1 小時；滿 HK$400 → 2 小時（其中一張發票須為指定餐飲商戶）",
+    "星期六、日及公眾假期：消費滿 HK$300 → 1 小時；滿 HK$600 → 2 小時（其中一張發票須為指定餐飲商戶）",
+    "18:00–23:00 入車：首兩小時正價，其後每小時 HK$10（可與免費泊車優惠同時使用）",
+    "睇戲送額外 1 小時：憑 MOSTown 戲院即日實體戲票乙張（每日 1 次）",
+    "恒地會 Black／指定 Gold 會員額外 1 小時（每日 1 次）",
+    "最多 2 組不同商戶即日機印發票；泊車優惠辦理 07:00–23:59，地點：MOSTown 新港城中心 L3 禮賓部"
+   ],
+   "notes": [
+    "4期及5期停車場；車高逾 2.1 米按貨車收費",
+    "4期設中石化 PIT EV 充電站（DC 40kWh 8 車位、AC 7kWh 16 車位）；5期設 KINETA 充電站",
+    "泊車優惠詳情：https://www.mostown.com.hk/tc/happenings/promotions/1093"
+   ],
+   "web": "https://www.mostown.com.hk/tc/getting-here/parking/",
+   "hkfp": "https://hkfreeparking.com/parking/mostown",
+   "checkedAt": "2026-12-27"
+  }
+ ]
+}
