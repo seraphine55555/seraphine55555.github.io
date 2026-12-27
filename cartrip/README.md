@@ -48,7 +48,7 @@
 - `data/cycletracks.json`：**1,607 段、16,057 點、210.9 公里、9 區**（元朗 56.25km／沙田 46.33km／大埔 34.52km／北區 24.15km／西貢 20.48km／屯門 19.26km／離島 7.03km／荃灣 2.35km／南區 0.5km）；來源為運輸署 `CYCTRACK.kmz`（data.gov.hk `hk-td-tis_20-cycling-information`，資料檔 Last-Modified 2026-10-21）。
 - 運動模式揀 **「🚴 單車徑／場」** chip 時，地圖會同時畫出 1,607 段全港單車徑主線（綠色線），自動 fit 到全港；列表仍有 24 個康文署單車徑／場，上面有 `.cycle-note` 講明網絡段數／公里／區數同「顯示全港」掣；撳地圖任何一段線開詳情（段號、長度、地區、官方來源、Last-Modified、帶我去起點）。
 - **誠實限制**：官方圖層冇路線名，只有 `OBJECTID`／`OWNER`／`SHAPE_Length`，所以顯示「單車徑段 #ID」；地區用線段中點對 18 區界（約數）；只包括 **Cycle Tracks 主線**，未包括單車橋／隧道／斜路（`CYCRAMP`）同公眾單車泊位（`CYCPARKSPACE`）；非即時、封閉／維修以運輸署／現場為準。
-- `build_cycletracks.py` 讀 `_raw/CYCTRACK.kmz` 寫 `cycletracks.json`＋`meta.cycleTracks`；`fetch_sources.py` 加 CYCTRACK.kmz；SW `cartrip-v0.6.0` precache；verify **421 PASS / 0 FAIL / 0 WARN**（本機）。
+- `build_cycletracks.py` 讀 `_raw/CYCTRACK.kmz` 寫 `cycletracks.json`＋`meta.cycleTracks`；`fetch_sources.py` 加 CYCTRACK.kmz；SW `cartrip-v0.6.0` precache；verify **421 PASS / 0 FAIL / 0 WARN**（本機及線上）。
 
 線上：`https://seraphine55555.github.io/cartrip/`
 
@@ -259,7 +259,7 @@
 
 ## 驗證
 
-`tools/verify.py` 最近一次：**421 PASS / 0 FAIL / 0 WARN**（本機 2026-12-28，線上部署後同一支再跑；SW `cartrip-v0.6.0`；包含泊車數據對數、商場官網／人手六批（89 場）／私人 OSM／官網索引 42 場（16 個第三方索引、13 個 OSM 社群、6 個房委會聯絡、7 個房委會收費框架）、郊野公園數據對數、咪錶分區／行山／交通／康文署運動設施數據對數、手機去玩流程、搜尋、外部地圖 fallback＋HK泊車優惠連結、導航 App 選擇、底部清單拖拉手勢、打卡守衛、泊車模式、郊野公園模式、行山模式、運動模式、離線、桌面）。
+`tools/verify.py` 最近一次：**421 PASS / 0 FAIL / 0 WARN**（本機及線上 2026-12-28，線上 SW `cartrip-v0.6.0`；包含泊車數據對數、商場官網／人手六批（89 場）／私人 OSM／官網索引 42 場（16 個第三方索引、13 個 OSM 社群、6 個房委會聯絡、7 個房委會收費框架）、郊野公園數據對數、咪錶分區／行山／交通／康文署運動設施數據對數、手機去玩流程、搜尋、外部地圖 fallback＋HK泊車優惠連結、導航 App 選擇、底部清單拖拉手勢、打卡守衛、泊車模式、郊野公園模式、行山模式、運動模式、離線、桌面）。
 會自動寫截圖到 `shots/`。網絡唔通時天氣／即時車位會降級成 WARN，唔算產品失敗。
 
 覆蓋重點：
