@@ -331,7 +331,7 @@
     const all = [['explore', '🎒 去玩'], ['park', '🅿️ 泊車'], ['country', '🌳 郊野公園'], ['trail', '🥾 行山']];
     const others = all.filter(x => x[0] !== mode);
     const ext = mode === 'park' ? `<div class="search-ext"><span class="search-hint">商場／屋苑停車場未必收錄，可以直接去地圖搵：</span>
-      <div class="search-modes"><button type="button" class="chip" data-ext-search="google">🗺️ Google 地圖</button><button type="button" class="chip" data-ext-search="amap">🧭 高德地圖</button></div></div>` : '';
+      <div class="search-modes"><button type="button" class="chip" data-ext-search="google">🗺️ Google 地圖</button><button type="button" class="chip" data-ext-search="amap">🧭 高德地圖</button><a class="chip" href="https://hkfreeparking.com/" target="_blank" rel="noopener noreferrer">🅿️ HK泊車優惠</a></div></div>` : '';
     return `<div class="list-empty search-empty"><b>呢個模式搵唔到「${esc(q)}」</b><br>
       ${ext}
       <span class="search-hint">可以試下去其他模式搵：</span>
@@ -1180,7 +1180,7 @@
     if (kind === 'carpark') {
       if (o.src === 'curated') {
         return `<div class="live-big none">商場官網泊車資料（非即時）</div>` +
-          `<div class="live-note">資料由商場官網整理（建置時），唔參與運輸署即時空位計劃，所以冇實時空位；收費同優惠以商場最新公布為準。</div>`;
+          `<div class="live-note">資料由商場官網整理（建置時）；唔屬運輸署即時空位計劃，所以冇實時空位；收費同優惠以商場最新公布為準。</div>`;
       }
       if (isPrivateCp(o)) {
         return `<div class="live-big none">私人／受限停車場（未必對外開放）</div>` +
@@ -1260,11 +1260,14 @@
         if (o.mall) addRow('商場', esc(o.mall));
         if (o.alias) addRow('別名／舊稱', esc(o.alias));
         if (o.fees && o.fees.length) addRow('泊車收費', o.fees.map(esc).join('<br>'));
+        if (o.offers && o.offers.length) addRow('泊車優惠', o.offers.map(esc).join('<br>'));
+        if (o.notes) addRow('備註', esc(o.notes));
         addRow('地址', esc(o.a));
         if (o.ph) addRow('電話', `<a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(o.ph)}</a>`);
-        if (o.web) addRow('商場交通頁', `<a href="${esc(o.web)}" target="_blank" rel="noopener noreferrer">官方泊車資訊 ↗</a>`);
+        addRow('開放時間', o.oh ? esc(o.oh) : '商場官網未提供；請向商場查詢');
+        if (o.web) addRow(o.mc === 'fortune' ? '商場交通頁' : '商場泊車頁', `<a href="${esc(o.web)}" target="_blank" rel="noopener noreferrer">官方泊車資訊 ↗</a>`);
+        if (o.hkfp) addRow('第三方比較', `<a href="${esc(o.hkfp)}" target="_blank" rel="noopener noreferrer">HK泊車優惠（第三方）↗</a>`);
         addRow('資料日期', o.checkedAt ? esc(o.checkedAt) + '（建置時）' : '');
-        addRow('開放時間', '商場官網未提供；請向商場查詢');
       } else if (o.src === 'osm') {
         addRow('類型', OSM_PK_LABEL[o.pk] || o.ct || '');
         addRow('車位數', o.cp ? `${o.cp} 個（OSM 標記）` : '');

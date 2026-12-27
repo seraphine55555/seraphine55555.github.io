@@ -4,8 +4,9 @@
 跑法（要在 build_parking.py 之後跑，因為會讀寫 data/carparks.json 同更新 data/meta.json）：
     C:\\Users\\Administrator\\.dsh\\tools\\playwright-venv\\Scripts\\python.exe tools\\build_curated.py
 
-輸入（tools/_raw/）：
-    fortune_mall_{pid}.html   Fortune Malls 官方交通頁（fortunemalls.com.hk/tc/transportation/{pid}）
+輸入：
+    tools/_raw/fortune_mall_{pid}.html   Fortune Malls 官方交通頁（fortunemalls.com.hk/tc/transportation/{pid}）
+    tools/curated/mall_facts.json        其他商場官方泊車頁嘅建置時事實欄位（人手核對）
 輸出：
     data/carparks.json   加入 src=curated 商場停車場（另會移除同名、350 米內嘅 OSM 重複場）
     data/meta.json       counts.curatedKept / curated 段 / 來源
@@ -13,7 +14,9 @@
 設計：
   - 只列商場官網公開嘅泊車收費、地址、電話，明確標示「官網資料（建置時）」、冇即時空位。
   - 官網頁面唔提供開放時間，唔會自己作。
-  - 只做 Fortune Malls 官方有泊車資料嘅 11 個商場；其餘商場官網冇泊車頁，未有加入。
+  - Fortune Malls 11 個商場由官網頁解析；其他商場（ifc、海港城、又一城、朗豪坊、太古城中心、
+    荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場）由 mall_facts.json 人手整理，
+    每筆保留官方 URL 及資料日期；HK泊車優惠只用作索引／第三方比較連結，唔複製其內容。
 """
 import html
 import json
@@ -27,6 +30,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 RAW = os.path.join(HERE, "_raw")
 DATA = os.path.join(ROOT, "data")
+DISTRICT_ZH = ["中西區", "灣仔區", "東區", "南區", "油尖旺區", "深水埗區", "九龍城區", "黃大仙區", "觀塘區",
+               "荃灣區", "屯門區", "元朗區", "北區", "大埔區", "沙田區", "西貢區", "離島區", "葵青區"]
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 # pid 對應 Fortune Malls 官方交通頁；n＝app 顯示名；mall＝商場名；alias＝舊名／別名；kw＝搜尋關鍵字
@@ -128,7 +133,7 @@ def main():
     assert not any(c.get("src") == "curated" for c in cps), "carparks.json 已有 curated，請先重跑 build_parking.py"
     built = datetime.now(timezone(timedelta(hours=8)))
     today = built.strftime("%Y-%m-%d")
-    curated = []
+    fortune = []
     replaced = []
     for mall in MALLS:
         parsed = parse_page(mall["pid"])
@@ -154,7 +159,39 @@ def main():
             "web": f"https://www.fortunemalls.com.hk/tc/transportation/{mall['pid']}",
             "checkedAt": today,
         }
-        curated.append(obj)
+        fortune.append(obj)
+
+    # 其他商場官網資料（tools/curated/mall_facts.json）；只取代 350 米內嘅同名 OSM 重複點
+    facts_path = os.path.join(HERE, "curated", "mall_facts.json")
+    facts = json.load(open(facts_path, encoding="utf-8"))
+    other = []
+    for f in facts.get("malls", []):
+        for key in ("id", "n", "mall", "alias", "kw", "d", "a", "fees", "web"):
+            assert f.get(key), f"mall_facts 缺 {key}: {f.get('id')}"
+        assert 22.10 <= float(f["la"]) <= 22.60 and 113.75 <= float(f["ln"]) <= 114.50, ("fact out of HK", f.get("n"))
+        assert f["d"] in DISTRICT_ZH, ("fact bad district", f.get("n"), f.get("d"))
+        rem = []
+        keep = []
+        for c in cps:
+            nm = (c.get("n") or "") + " " + (c.get("ne") or "")
+            close = c.get("la") is not None and hav(float(f["la"]), float(f["ln"]), float(c["la"]), float(c["ln"])) <= 350
+            if c.get("src") == "osm" and close and any(tok.lower() in nm.lower() for tok in f.get("match", [])):
+                rem.append(c.get("n"))
+                replaced.append({"name": c.get("n") or "", "src": c.get("src"), "id": c.get("id")})
+            else:
+                keep.append(c)
+        cps = keep
+        if rem:
+            print(f"  取代重複：{f['n']} ← 移除 {rem}")
+        obj = {k: v for k, v in f.items() if k != "match"}
+        obj["src"] = "curated"
+        obj["mc"] = f.get("mc") or "official"
+        obj["checkedAt"] = facts.get("checkedAt") or today
+        other.append(obj)
+        print(f"  加入官網場：{obj['n']} | {obj['a']} | {len(obj.get('fees') or [])} fee lines | {len(obj.get('offers') or [])} offer lines")
+
+    curated = fortune + other
+    assert len({c["id"] for c in curated}) == len(curated), "duplicate curated ids"
     cps.extend(curated)
     assert len({c["id"] for c in cps}) == len(cps), "duplicate carpark ids"
     for c in [x for x in cps if x.get("src") == "curated"]:
@@ -176,27 +213,39 @@ def main():
         "builtAt": built.isoformat(timespec="seconds"),
         "checkedAt": today,
         "count": len(curated),
-        "source": "Fortune Malls 官方交通頁（fortunemalls.com.hk/tc/transportation）",
-        "malls": [{"id": c["id"], "name": c["n"], "mall": c["mall"], "web": c["web"]} for c in curated],
+        "fortuneCount": len(fortune),
+        "otherCount": len(other),
+        "source": "Fortune Malls 官方交通頁（11 商場）＋指定商場官方泊車頁（ifc、海港城、又一城、朗豪坊、太古城中心、荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場）",
+        "malls": [{"id": c["id"], "name": c["n"], "mall": c.get("mall") or "", "web": c.get("web") or "",
+                   "mc": c.get("mc") or "", "hkfp": c.get("hkfp") or ""} for c in curated],
         "replaced": replaced,
         "notes": [
-            "商場官網泊車資料：只係建置時靜態收費、地址、電話；冇即時空位；官網頁未提供開放時間，唔會自行補上。",
-            "只收 Fortune Malls 官方有泊車資料頁嘅 11 個商場；其他商場（包括官網冇泊車頁嘅 Fortune Malls 商場）未有加入。",
-            "收費以商場最新公布為準；商場官網版權屬置富產業信託，呢度只摘錄事實資料。",
+            "商場官網泊車資料：只係建置時靜態收費、優惠、地址、電話；冇即時空位；官網頁未提供開放時間嘅，唔會自行補上。",
+            "Fortune Malls 11 個商場由官網交通頁解析（包括 +WOO 嘉湖／嘉湖銀座）；另外 11 個大型商場（14 個停車場）由 mall_facts.json 人手整理，來源見每筆 web。",
+            "收費及優惠以商場最新公布為準；官網版權屬各商場／營辦商，呢度只摘錄事實資料。",
             "商場停車場通常只限顧客／消費優惠；私人屋苑月租場通常只限住戶，唔保證對外開放。",
+            "HK泊車優惠（hkfreeparking.com）只用作發現商場／官方來源連結同第三方比較連結；冇複製佢嘅文章、描述、試算或整理表格，亦冇大量自動抓取其內容入資料庫。",
         ],
     }
     notes = parking.setdefault("notes", [])
     curated_note = "商場官網泊車資料＝Fortune Malls 官方交通頁 11 個商場（包括 +WOO 嘉湖／嘉湖銀座、置富第一城、馬鞍山廣場、都會駅、置富都會、麗港城商場、麗城薈、華都大道、映灣薈、銀禧薈、荃薈）；只係建置時靜態收費、地址、電話，冇即時空位；收費以商場最新公布為準。"
     if curated_note not in notes:
         notes.append(curated_note)
+    curated_note2 = "商場官網泊車資料（第二批）：ifc、海港城（P1／P3／P5／P6）、又一城、朗豪坊、太古城中心、荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場；來自各商場官方泊車頁（建置時）；只摘錄時租、泊車優惠、地址、電話等事實欄位，冇即時空位；收費以官網為準。HK泊車優惠（hkfreeparking.com）只用作索引／第三方比較連結，冇複製其內容。"
+    if curated_note2 not in notes:
+        notes.append(curated_note2)
     have_src = {x["id"] for x in meta.get("sources", [])}
-    src = {
-        "id": "fortune-malls-parking", "name": "Fortune Malls 官方交通頁（商場泊車收費／地址／電話）",
-        "url": "https://www.fortunemalls.com.hk/tc/transportation", "licence": "商場官網公開資料（建置時摘錄事實；版權屬置富產業信託）",
-    }
-    if src["id"] not in have_src:
-        meta.setdefault("sources", []).append(src)
+    new_srcs = [
+        {"id": "fortune-malls-parking", "name": "Fortune Malls 官方交通頁（商場泊車收費／地址／電話）",
+         "url": "https://www.fortunemalls.com.hk/tc/transportation", "licence": "商場官網公開資料（建置時摘錄事實；版權屬置富產業信託）"},
+        {"id": "official-mall-parking", "name": "各大商場官方泊車頁（ifc、海港城、又一城、朗豪坊、太古城中心、荃新天地、K11 MUSEA、K11 Art Mall、The ONE、太古廣場、時代廣場）",
+         "url": "", "licence": "各商場官網公開資料（建置時摘錄事實；版權屬各商場／營辦商）"},
+        {"id": "hkfp-index", "name": "HK泊車優惠（hkfreeparking.com）— 只作商場索引及第三方比較連結",
+         "url": "https://hkfreeparking.com/", "licence": "只連結／索引用途；網站內容版權屬 BSV Technology Limited；未複製其收費表、描述或文章，亦未大量自動抓取"},
+    ]
+    for src in new_srcs:
+        if src["id"] not in have_src:
+            meta.setdefault("sources", []).append(src)
     with open(meta_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
     print(f"  wrote meta.json: curated={len(curated)} carparksTotal={len(cps)}")

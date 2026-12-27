@@ -1,0 +1,268 @@
+{
+  "checkedAt": "2026-12-27",
+  "note": "建置時由各商場／營辦商官方泊車頁整理嘅事實欄位（時租、泊車優惠、地址、座標、電話）。HK泊車優惠（hkfreeparking.com）只用作發現場名同官方來源連結；呢度唔包含該站嘅文章、描述、試算或整理表格。收費及優惠以商場最新公布為準。",
+  "sourceIndex": "https://hkfreeparking.com/",
+  "malls": [
+    {
+      "id": "curated|mall_ifc", "mc": "official", "n": "ifc mall 停車場",
+      "mall": "ifc mall（國際金融中心）", "alias": "國際金融中心 IFC Mall", "d": "中西區",
+      "kw": "ifc mall IFC 國際金融中心 中環 金融街 商場 泊車 停車場",
+      "a": "香港中環金融街8號", "la": 22.285093, "ln": 114.158601,
+      "fees": [
+        "星期一至日及公眾假期：07:01–23:00 HK$32／小時；23:01–翌日 07:00 HK$18／小時",
+        "代客泊車：每小時 HK$60（最少一小時）"
+      ],
+      "offers": [
+        "免費泊車（只限 CLUB ic 會員）：即日單筆電子消費滿 HK$300 → 2 小時；滿 HK$500 → 3 小時（2026-12-01 起；須出示會員卡、即日收據及相符付款憑證）",
+        "代客泊車優惠（只限 CLUB ic 會員）：即日消費滿 HK$2,000 → 4 小時代客泊車（最多 3 張同日電子消費單據）",
+        "另有 ifc 積分換領及會員免觸式泊車禮遇；詳情見官網"
+      ],
+      "notes": "電動車充電站位於一期 B3、二期 B4–B5（收費見官網）；泊車服務收費由 2022-11-01 生效。",
+      "ph": "3416 3112", "oh": "",
+      "web": "https://ifc.com.hk/tc/mall/parking/",
+      "hkfp": "https://hkfreeparking.com/parking/ifc-mall",
+      "match": ["ifc", "國際金融中心"]
+    },
+    {
+      "id": "curated|mall_hc_p5", "mc": "official", "n": "海運大廈停車場（P5）",
+      "mall": "海港城", "alias": "海運大廈 Ocean Terminal（海港城 P5）", "d": "油尖旺區",
+      "kw": "海港城 Harbour City 海運大廈 Ocean Terminal P5 尖沙咀 廣東道 商場 泊車 停車場",
+      "a": "香港九龍尖沙咀廣東道3-27號海港城", "la": 22.295188, "ln": 114.166925,
+      "fees": [
+        "07:00–22:59：HK$17／30 分鐘",
+        "23:00–06:59：HK$6／30 分鐘"
+      ],
+      "offers": [],
+      "notes": "海港城停車場群：P5 海運大廈、P6 海洋中心、P1 港威、P3 3號碼頭。P5 提供 30 個電動車充電設備；免費泊車優惠見官網海報、VIC Club 及現場公告（官網文字頁未列門檻）。",
+      "ph": "", "oh": "",
+      "web": "https://www.harbourcity.com.hk/tc/explore-hc/services-facilities/parking/",
+      "hkfp": "https://hkfreeparking.com/parking/harbour-city",
+      "match": ["海運大廈"]
+    },
+    {
+      "id": "curated|mall_hc_p6", "mc": "official", "n": "海洋中心停車場（P6）",
+      "mall": "海港城", "alias": "海洋中心 Ocean Centre（海港城 P6）", "d": "油尖旺區",
+      "kw": "海港城 Harbour City 海洋中心 Ocean Centre P6 尖沙咀 廣東道 商場 泊車 停車場",
+      "a": "香港九龍尖沙咀廣東道3-27號海港城", "la": 22.296092, "ln": 114.168673,
+      "fees": [
+        "07:00–22:59：HK$19／30 分鐘",
+        "23:00–06:59：HK$6／30 分鐘"
+      ],
+      "offers": [],
+      "notes": "海港城停車場群：P5 海運大廈、P6 海洋中心、P1 港威、P3 3號碼頭。免費泊車優惠見官網海報、VIC Club 及現場公告（官網文字頁未列門檻）。",
+      "ph": "", "oh": "",
+      "web": "https://www.harbourcity.com.hk/tc/explore-hc/services-facilities/parking/",
+      "hkfp": "https://hkfreeparking.com/parking/harbour-city",
+      "match": ["海洋中心"]
+    },
+    {
+      "id": "curated|mall_hc_p1", "mc": "official", "n": "港威停車場（P1）",
+      "mall": "海港城", "alias": "港威大廈 The Gateway（海港城 P1）", "d": "油尖旺區",
+      "kw": "海港城 Harbour City 港威 The Gateway P1 尖沙咀 廣東道 商場 泊車 停車場",
+      "a": "香港九龍尖沙咀廣東道3-27號海港城", "la": 22.298190, "ln": 114.168212,
+      "fees": [
+        "07:00–22:59：HK$19／30 分鐘",
+        "23:00–06:59：HK$6／30 分鐘"
+      ],
+      "offers": [],
+      "notes": "海港城停車場群：P5 海運大廈、P6 海洋中心、P1 港威、P3 3號碼頭。免費泊車優惠見官網海報、VIC Club 及現場公告（官網文字頁未列門檻）。",
+      "ph": "", "oh": "",
+      "web": "https://www.harbourcity.com.hk/tc/explore-hc/services-facilities/parking/",
+      "hkfp": "https://hkfreeparking.com/parking/harbour-city",
+      "match": ["港威"]
+    },
+    {
+      "id": "curated|mall_hc_p3", "mc": "official", "n": "3號碼頭停車場（P3）",
+      "mall": "海港城", "alias": "海港城三號碼頭 Pier 3（海港城 P3）", "d": "油尖旺區",
+      "kw": "海港城 Harbour City 3號碼頭 三號碼頭 Pier 3 P3 尖沙咀 廣東道 商場 泊車 停車場",
+      "a": "香港九龍尖沙咀廣東道3-27號海港城", "la": 22.297173, "ln": 114.166959,
+      "fees": [
+        "07:00–22:59：HK$19／30 分鐘",
+        "23:00–06:59：HK$6／30 分鐘"
+      ],
+      "offers": [],
+      "notes": "海港城停車場群：P5 海運大廈、P6 海洋中心、P1 港威、P3 3號碼頭。免費泊車優惠見官網海報、VIC Club 及現場公告（官網文字頁未列門檻）。",
+      "ph": "", "oh": "",
+      "web": "https://www.harbourcity.com.hk/tc/explore-hc/services-facilities/parking/",
+      "hkfp": "https://hkfreeparking.com/parking/harbour-city",
+      "match": []
+    },
+    {
+      "id": "curated|mall_festivalwalk", "mc": "official", "n": "又一城停車場",
+      "mall": "又一城", "alias": "Festival Walk", "d": "深水埗區",
+      "kw": "又一城 Festival Walk 九龍塘 達之路 商場 泊車 停車場",
+      "a": "九龍塘達之路80號", "la": 22.337307, "ln": 114.174589,
+      "fees": [
+        "星期一至四：HK$24／小時",
+        "星期五至日及公眾假期：HK$26／小時"
+      ],
+      "offers": [
+        "下午 5 時後入車：首小時免費（無需消費；只適用於 17:00–23:59 入車車輛）",
+        "消費滿 HK$200 → 額外 1 小時；電子消費滿 HK$300 → 額外 2 小時（連首小時每日最多 3 小時）",
+        "最多累積 2 張即日機印發票及相符電子貨幣付款存根；每位顧客每日限換一次；詳情見官網"
+      ],
+      "notes": "三層停車場提供約 830 個車位。",
+      "ph": "", "oh": "",
+      "web": "https://www.festivalwalk.com.hk/zh-hk/parking",
+      "hkfp": "https://hkfreeparking.com/parking/festival-walk",
+      "match": ["Festival Walk", "又一城"]
+    },
+    {
+      "id": "curated|mall_langham", "mc": "official", "n": "朗豪坊停車場",
+      "mall": "朗豪坊", "alias": "Langham Place", "d": "油尖旺區",
+      "kw": "朗豪坊 Langham Place 旺角 亞皆老街 山東街 商場 泊車 停車場",
+      "a": "九龍旺角亞皆老街8號", "la": 22.318254, "ln": 114.168608,
+      "fees": [
+        "星期一至四：HK$37／小時",
+        "星期五至日及公眾假期：HK$41／小時",
+        "夜間優惠：星期一至日及公眾假期 22:00–08:00 HK$120"
+      ],
+      "offers": [
+        "免費泊車：即日累積最多 2 張朗豪坊不同商舖電子消費單據換領；消費門檻以官網圖片／APP 公布為準（官網文字未列銀碼）",
+        "換領地點：1 樓顧客服務中心（10:30–22:30）或 4 樓顧客服務中心（10:00–22:30）"
+      ],
+      "notes": "B4 停車場設電動車充電站；已開放免觸式泊車（免拍卡／免 App 出閘，網上繳費）；停車場入口位於旺角山東街。",
+      "ph": "", "oh": "",
+      "web": "https://www.langhamplace.com.hk/zh-hk/visit-us/parking",
+      "hkfp": "https://hkfreeparking.com/parking/langham-place",
+      "match": ["朗豪坊", "Langham"]
+    },
+    {
+      "id": "curated|mall_cityplaza", "mc": "official", "n": "太古城中心停車場",
+      "mall": "太古城中心", "alias": "Cityplaza（太古城）", "d": "東區",
+      "kw": "太古城中心 Cityplaza 太古城 太古城道 商場 泊車 停車場",
+      "a": "香港太古城太古城道18號", "la": 22.286350, "ln": 114.217346,
+      "fees": [
+        "太古城中心停車場：HK$31／小時",
+        "太古城星輝臺（第十期）停車場：HK$27／小時",
+        "泊車不足一小時亦作一小時計算"
+      ],
+      "offers": [
+        "太古城中心：即日電子消費滿 HK$200 → 2 小時；滿 HK$300（或 2 張同日 MOViE MOViE Cityplaza 戲票票尾）→ 3 小時（星期一至日及公眾假期）",
+        "太古坊指定商戶及太古城星輝臺（第十期）：滿 HK$200 → 星期一至五 2 小時／星期六、日及公眾假期 4 小時；滿 HK$300 → 3／5 小時",
+        "最多 2 張 HK$100 以上即日收據；不包括部分商戶（例如 Food le Parc、銀行商戶等）；詳情見官網"
+      ],
+      "notes": "太古城中心範圍超過 1,800 個車位；免費泊車換領：太古城中心 2 樓顧客服務處（10:30–21:00）、B2 免費泊車換領處（08:00–23:59）、太古城星輝臺（第十期）停車場繳費處或 TAIKOO+ App（只限已啟動免觸式泊車之 LIVE+ 會員）。",
+      "ph": "", "oh": "",
+      "web": "https://www.cityplaza.com/zh-hk/location-and-parking/parking-fees",
+      "hkfp": "https://hkfreeparking.com/parking/cityplaza",
+      "match": ["太古城中心", "Cityplaza"]
+    },
+    {
+      "id": "curated|mall_citywalk", "mc": "official", "n": "荃新天地停車場",
+      "mall": "荃新天地", "alias": "Citywalk（荃新天地1期／2期）", "d": "荃灣區",
+      "kw": "荃新天地 Citywalk 荃灣 楊屋道 商場 泊車 停車場",
+      "a": "新界荃灣楊屋道1號及18號（荃新天地1期／2期）", "la": 22.369934, "ln": 114.113776,
+      "fees": [
+        "荃新天地／荃新天地2：星期一至五 HK$18／小時；星期六、日及公眾假期 HK$25／小時",
+        "只限八達通支付"
+      ],
+      "offers": [
+        "荃新天地或荃新天地2 電子消費滿 HK$200 → 1 小時；滿 HK$400 → 2 小時（星期一至日及公眾假期；以入車時間 10:00–22:00 計）",
+        "最多 2 張不同商戶即日機印收據及相符電子貨幣付款存根；詳情見官網"
+      ],
+      "notes": "荃新天地1期 1/F 及 2期 B1/F 設 Shell Recharge 電動車充電站（收費見 Shell App）；辦理泊車優惠時段為每日 10:00–24:00。",
+      "ph": "", "oh": "",
+      "web": "https://www.citywalk.com.hk/tc/Parking",
+      "hkfp": "https://hkfreeparking.com/parking/citywalk",
+      "match": ["荃新天地", "Citywalk"]
+    },
+    {
+      "id": "curated|mall_k11musea", "mc": "official", "n": "K11 MUSEA 停車場",
+      "mall": "K11 MUSEA", "alias": "K11人文購物藝術館", "d": "油尖旺區",
+      "kw": "K11 MUSEA K11 人文購物藝術館 尖沙咀 梳士巴利道 商場 泊車 停車場",
+      "a": "九龍尖沙咀梳士巴利道18號", "la": 22.294594, "ln": 114.174947,
+      "fees": [
+        "星期一至四（公眾假期除外）：HK$30／小時",
+        "星期五至日及公眾假期：HK$41／小時",
+        "夜泊優惠：HK$90／時段（21:00–翌日 10:00；21:00–02:00 入場）"
+      ],
+      "offers": [
+        "KLUB 11 會員免消費泊車：鉑金卡 2 小時、黑卡 3 小時（每日一次；以 K11 HK App 綁定車牌及入場卡）",
+        "KLUB 11 會員消費泊車：平日累積電子消費滿 HK$200／HK$300、週末及假期滿 HK$500／HK$800，按會籍可換 2–4 小時；黑卡另有額外 2／3 小時",
+        "指定商戶（2 張 K11 Art House 實體戲票或 2 張 LEGOLAND 單次門票）及新會員另有泊車禮遇；詳情見官網"
+      ],
+      "notes": "泊車禮遇只適用於停泊私家車；不適用於電動車充電費用；所有禮遇受條款及細則約束。",
+      "ph": "", "oh": "",
+      "web": "https://www.k11musea.com/zh-hk/parking/",
+      "hkfp": "https://hkfreeparking.com/parking/k11-musea",
+      "match": ["K11 MUSEA", "K11人文"]
+    },
+    {
+      "id": "curated|mall_k11art", "mc": "official", "n": "K11 Art Mall 停車場",
+      "mall": "K11 Art Mall", "alias": "K11購物藝術館", "d": "油尖旺區",
+      "kw": "K11 Art Mall K11 購物藝術館 尖沙咀 河內道 商場 泊車 停車場",
+      "a": "九龍尖沙咀河內道18號", "la": 22.297641, "ln": 114.173594,
+      "fees": [
+        "星期一至四（公眾假期除外）：HK$39／小時",
+        "星期五至日及公眾假期：HK$41／小時"
+      ],
+      "offers": [
+        "KLUB 11 會員免消費泊車：鉑金卡 1 小時、黑卡 2 小時（每日一次）",
+        "KLUB 11 會員消費泊車：平日累積滿 HK$300／HK$500、週末及假期滿 HK$500／HK$800，按會籍可換 1–3 小時；黑卡另有額外 1／2 小時",
+        "最多 2 張合資格收據；只適用於 B4 時租停車場私家車；詳情見官網"
+      ],
+      "notes": "泊車禮遇不適用於電動車充電費用；所有禮遇受條款及細則約束。",
+      "ph": "", "oh": "",
+      "web": "https://hk.k11.com/zh-hk/parking/",
+      "hkfp": "https://hkfreeparking.com/parking/k11-art-mall",
+      "match": ["K11 Art", "K11購物藝術館"]
+    },
+    {
+      "id": "curated|mall_theone", "mc": "official", "n": "The ONE 停車場",
+      "mall": "The ONE", "alias": "The One（尖沙咀）", "d": "油尖旺區",
+      "kw": "The ONE The One 尖沙咀 彌敦道 商場 泊車 停車場",
+      "a": "九龍尖沙咀彌敦道100號", "la": 22.299860, "ln": 114.172688,
+      "fees": [
+        "星期一至四（公眾假期除外）：HK$41／小時",
+        "星期五、六、日及公眾假期：HK$43／小時"
+      ],
+      "offers": [
+        "消費泊車：官網列明消費滿指定金額可享 1／2／3 小時免費泊車（平日與星期五、六、日及公眾假期門檻不同，詳情見官網）"
+      ],
+      "notes": "P3 設 14 個電動車充電車位（7kW，每度電 HK$2.5，收費以停車場為準）。",
+      "ph": "", "oh": "",
+      "web": "https://www.the-one.hk/tc/gettingthere/parking.asp",
+      "hkfp": "https://hkfreeparking.com/parking/the-one",
+      "match": ["The ONE", "The One"]
+    },
+    {
+      "id": "curated|mall_pacificplace", "mc": "official", "n": "太古廣場停車場",
+      "mall": "太古廣場", "alias": "太古廣場三座（Pacific Place）", "d": "中西區",
+      "kw": "太古廣場 Pacific Place 金鐘 金鐘道 商場 泊車 停車場",
+      "a": "香港金鐘道88號", "la": 22.278039, "ln": 114.165034,
+      "fees": [
+        "太古廣場／太古廣場三座：HK$39／小時（2026-01-01 起）",
+        "太古廣場三座夜泊：21:00–翌日 08:00 HK$110"
+      ],
+      "offers": [
+        "即日累積電子消費滿 HK$500 → 3 小時免費泊車；下午 5 時後滿 HK$300 → 3 小時（須登記 above 會員；最多 3 張收據，每張 ≥ HK$100）",
+        "above Blue 會員額外 1 小時；Pacific Place Offices App 用戶額外 1 小時（至 2027-12-31）；每輛車每日最多 6 小時",
+        "above 積分換領：3,000 分 → 1 小時免費泊車；6,000 分 → 1 小時代客泊車（需免觸式泊車）"
+      ],
+      "notes": "約 400 個車位；入口：正義道經 4 樓平台入柏暉徑停車場，或皇后大道東入永豐街太古廣場三座停車場；服務台電話 2844 8988。",
+      "ph": "2844 8988", "oh": "",
+      "web": "https://www.pacificplace.com.hk/zh-hk/locationandparking",
+      "hkfp": "https://hkfreeparking.com/parking/pacific-place",
+      "match": []
+    },
+    {
+      "id": "curated|mall_timessquare", "mc": "official", "n": "時代廣場停車場",
+      "mall": "時代廣場", "alias": "Times Square（銅鑼灣）", "d": "灣仔區",
+      "kw": "時代廣場 Times Square 銅鑼灣 勿地臣街 霎東街 商場 泊車 停車場",
+      "a": "香港銅鑼灣勿地臣街1號", "la": 22.278359, "ln": 114.182106,
+      "fees": [
+        "星期一至五：繁忙 07:00–23:00 HK$18／半小時；非繁忙 23:00–翌日 07:00 HK$8／半小時（最低消費半小時）",
+        "星期六、日及公眾假期：繁忙 07:00–23:00 HK$19／半小時；非繁忙 23:00–翌日 07:00 HK$8／半小時"
+      ],
+      "offers": [
+        "於時代廣場消費滿指定金額，可享最多 3 小時免費泊車（詳情見官網）"
+      ],
+      "notes": "24 小時開放；4 層地庫約 700 個車位；入口及落客區：霎東街；出口：堅拿道東；停車場電話 +852 2118 6911。",
+      "ph": "+852 2118 6911", "oh": "24 小時",
+      "web": "https://timessquare.com.hk/zh-hant/parking/",
+      "hkfp": "https://hkfreeparking.com/parking/times-square",
+      "match": ["時代廣場", "Times Square"]
+    }
+  ]
+}

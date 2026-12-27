@@ -441,6 +441,7 @@ a { color: var(--green-2); }
 .search-empty .search-hint { font-size: 12px; }
 .search-empty .search-ext { margin: 8px 0 2px; }
 .search-empty .search-ext .search-hint { display: block; margin-bottom: 4px; }
+.search-empty a.chip { text-decoration: none; }
 .grp-badge.priv { border-color: #d9b9b9; background: #fbeeee; color: #8a3b3b; }
 .search-empty .search-actions { margin-top: 6px; }
 .mode-btn { font-size: 12.5px; padding: 6px 6px; gap: 3px; white-space: nowrap; }
