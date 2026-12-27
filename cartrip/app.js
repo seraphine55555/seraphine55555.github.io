@@ -111,6 +111,8 @@
     tr: { loaded: false, loading: null, items: [], byId: new Map(), counts: {} },
     trailLayer: null, trailPolys: null,
     trailCenter: null, trailCenterLabel: '地圖中心',
+    // 導航 App／出行方式選擇（v0.4.1）
+    navChoice: null,
   };
 
   const els = {};
@@ -879,6 +881,8 @@
     const geomNote = it.geom ? '' : '<p class="cp-nogeom">呢個特別地區未有 OSM 界線資料，地圖上冇顯示位置；只列出官方資料。</p>';
     const officialLink = it.web
       ? `<a class="btn ghost wide as-link" href="${esc(it.web)}" target="_blank" rel="noopener noreferrer">🏛️ 漁護署官方介紹 ↗</a>` : '';
+    const navBtn = (it.la != null && it.ln != null)
+      ? `<button type="button" class="btn ghost wide nav-btn" data-nav-lat="${it.la}" data-nav-lng="${it.ln}" data-nav-name="${esc(it.n)}" data-nav-kind="cp">🧭 帶我去（官方代表點）</button>` : '';
     return `<div class="detail-inner cp-detail">
       <div class="detail-head"><div class="detail-badges">${badges}</div><button class="icon-btn detail-close" type="button" aria-label="閂返詳情">✕</button></div>
       <h2 id="detailTitle">${esc(it.n)}</h2>
@@ -897,6 +901,7 @@
         ${bikes}
         ${spotsHtml}
         <p class="hint">面積／劃定日期：漁護署「郊野公園及特別地區概覽」；界線：OpenStreetMap（只作顯示，經簡化）；設施數目：漁護署開放數據；封閉提示：空間數據共享平台建置時快照。行山徑可途經多個公園；設施數字於邊界位置可能略有偏差。</p>
+        ${navBtn}
         ${officialLink}
       </div>
     </div>`;
@@ -1064,7 +1069,7 @@
       ? `<div class="trail-parks"><span class="info-k">途經郊野公園</span><div class="chips-inline">${t.parks.map(([id, n]) => `<button type="button" class="chip" data-cp-link="${esc(id)}">🌳 ${esc(n)}</button>`).join('')}</div></div>`
       : '<p class="cp-empty">未喺界線判定中歸入任何郊野公園（可能係公園外路段）。</p>';
     const transit = transitHTML(t.tr, '起點附近');
-    const actions = `<div class="detail-actions"><a class="btn primary as-link" href="https://www.google.com/maps/dir/?api=1&destination=${t.la},${t.ln}" target="_blank" rel="noopener noreferrer">🧭 帶我去起點</a>` +
+    const actions = `<div class="detail-actions"><button type="button" class="btn primary nav-btn" data-nav-lat="${t.la}" data-nav-lng="${t.ln}" data-nav-name="${esc(trailTitle(t))}" data-nav-kind="trail">🧭 帶我去起點</button>` +
       (t.web ? `<a class="btn ghost as-link" href="${esc(t.web)}" target="_blank" rel="noopener noreferrer">🥾 漁護署路線頁 ↗</a>` : '') + '</div>';
     return `<div class="detail-inner trail-detail">
       <div class="detail-head"><div class="detail-badges">${badges}</div><button class="icon-btn detail-close" type="button" aria-label="閂返詳情">✕</button></div>
@@ -1291,7 +1296,7 @@
       addRow('佔用狀態', esc('建置時快照：' + sensorOcc(o.occ).text));
     }
     const src = kind === 'carpark' ? (PARK_SRC_LABEL[o.src] || o.src) : kind === 'meter' ? '運輸署 咪錶泊車位分佈' : '運輸署 無咪錶感應車位';
-    const dir = `https://www.google.com/maps/dir/?api=1&destination=${o.la},${o.ln}`;
+    const navBtn = `<button type="button" class="btn primary nav-btn" data-nav-lat="${o.la}" data-nav-lng="${o.ln}" data-nav-name="${esc(name)}" data-nav-kind="park">🧭 帶我去</button>`;
     const caveat = kind === 'carpark'
       ? (o.src === 'osm' ? 'OpenStreetMap 社區資料：未必開放公眾、未必齊全或即時、容量未經核實。' : '運輸署／政府產業署資料只供參考；空位數目以現場為準。')
       : (kind === 'meter' ? '咪錶區按街道／路段合併同區咪錶柱；狀態為各格匯總，逐格狀態可展開睇。資料以現場咪錶及路牌為準；部分時段可能免費或不准泊車。' : '運輸署感應車位試驗計劃（非咪錶）；以現場為準。');
@@ -1305,7 +1310,7 @@
       <div class="detail-scroll">
         <div class="live-card" id="parkLiveBox">${parkLiveHTML(kind, o)}</div>
         ${rows.join('')}
-        <div class="detail-actions"><a class="btn primary as-link" href="${dir}" target="_blank" rel="noopener noreferrer">🧭 帶我去</a></div>
+        <div class="detail-actions">${navBtn}</div>
         <p class="hint">${esc(caveat)}</p>
         <p class="detail-foot">資料：${esc(src)}。本程式非官方，只供參考。</p>
       </div>
@@ -1415,6 +1420,7 @@
       return;
     }
     closeDetail();
+    clearTimeout(state.centerTimer); // 取消上一個 mode／動畫留低嘅 moveend 重排 timer
     // 清走目前模式嘅圖層（去玩 markers／泊車 markers／郊野公園 polygons／行山線）
     for (const k of ['markerLayer', 'parkLayer', 'cpLayer', 'trailLayer']) {
       if (state[k] && state.map && state.map.hasLayer(state[k])) state.map.removeLayer(state[k]);
@@ -1443,6 +1449,7 @@
         state.suppressCenterUntil = Date.now() + 500;
         state.parkCenter = { lat: opts.center[0], lng: opts.center[1] };
         state.parkCenterLabel = opts.label || '地圖中心';
+        clearTimeout(state.centerTimer);
       } else {
         // 泊車係本地嘢：由去玩模式入嚟時，如果 zoom 太遠就拉近到 13，並以「睇到嘅地圖中心」排序
         const vc = visibleMapCenter();
@@ -1568,6 +1575,9 @@
       if (inDetail) return;
       clearTimeout(state.centerTimer);
       state.centerTimer = setTimeout(() => {
+        // timer 有 180ms 延遲；期間可能已經由詳情跳轉設定新中心（suppressCenterUntil／label），
+        // 所以喺 timer 真正執行時再檢查一次，否則舊 timer 會覆寫新 label（實測：開過 nav modal 後「附近泊車」變返地圖中心）
+        if (Date.now() < state.suppressCenterUntil) return;
         if (state.mode === 'park') {
           if (state.detailKind === 'park' || !state.park.loaded) return;
           state.parkCenter = visibleMapCenter();
@@ -1935,7 +1945,7 @@
     const tdBlock = s.td
       ? `<div class="live-park" id="livePark"><div class="lp-head"><span>🅿️ 即時車位</span><span class="lp-name">${esc(s.td.n)}</span><span class="lp-dist">${fmtDist(s.td.d)}</span></div><div class="lp-body" id="lpBody"><span class="lp-err">查緊運輸署即時空位…</span></div></div>`
       : '';
-    const dir = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
+    const navBtn = `<button type="button" class="btn ghost nav-btn" data-nav-lat="${s.lat}" data-nav-lng="${s.lng}" data-nav-name="${esc(s.n)}" data-nav-kind="spot">🧭 帶我去</button>`;
     const btn = rec
       ? `<button class="btn primary done" id="checkinBtn" type="button">✓ 已打卡 · 睇收集</button>`
       : `<button class="btn primary" id="checkinBtn" type="button">📍 我到咗 · 打卡</button>`;
@@ -1964,7 +1974,7 @@
         ${rows.join('')}
         ${sites}
         ${checked}
-        <div class="detail-actions">${btn}<a class="btn ghost" href="${dir}" target="_blank" rel="noopener noreferrer">🧭 帶我去</a></div>
+        <div class="detail-actions">${btn}${navBtn}</div>
         <button class="btn ghost wide" id="nearParkBtn" type="button">🅿️ 附近泊車（睇停車場同咪錶）</button>
         <p class="hint">打卡會用你部機嘅定位核對（約 300 米內）；定位唔到可以手動打卡，會標明「手動」，唔計 GPS 驗證。記錄只存喺呢部機，唔會上傳。</p>
         <p class="detail-foot">資料：${esc(srcLabel(s))}。只供參考，出發前請查官方最新公告同現場資料。</p>
@@ -2291,6 +2301,125 @@
     toast('已清空打卡記錄', 'info');
   }
 
+  // ---------- navigation chooser (v0.4.1) ----------
+  const NAV_PREF_KEY = 'cartrip.nav.v1';
+  const NAV_MODES = [
+    { k: 'driving', emoji: '🚗', label: '自駕' },
+    { k: 'transit', emoji: '🚌', label: '公共交通' },
+    { k: 'walking', emoji: '🚶', label: '步行' },
+  ];
+  const NAV_APPS = [
+    { k: 'google', emoji: '🗺️', label: 'Google 地圖', desc: '帶 travelmode 路線模式' },
+    { k: 'amap', emoji: '🧭', label: '高德地圖', desc: '手機可調起 App（WGS-84→GCJ-02）' },
+    { k: 'apple', emoji: '🍎', label: 'Apple 地圖', desc: 'iPhone 內置地圖' },
+  ];
+  function loadNavPref() {
+    try {
+      const p = JSON.parse(localStorage.getItem(NAV_PREF_KEY) || 'null');
+      return p && typeof p === 'object' ? p : {};
+    } catch (e) { return {}; }
+  }
+  function saveNavPref(p) {
+    try { localStorage.setItem(NAV_PREF_KEY, JSON.stringify(p)); } catch (e) { /* 私密模式／配額滿：只影響記住預設 */ }
+  }
+  function _gcjLat(x, y) {
+    let r = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    r += (20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2 / 3;
+    r += (20 * Math.sin(y * Math.PI) + 40 * Math.sin(y / 3 * Math.PI)) * 2 / 3;
+    r += (160 * Math.sin(y / 12 * Math.PI) + 320 * Math.sin(y * Math.PI / 30)) * 2 / 3;
+    return r;
+  }
+  function _gcjLng(x, y) {
+    let r = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    r += (20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2 / 3;
+    r += (20 * Math.sin(x * Math.PI) + 40 * Math.sin(x / 3 * Math.PI)) * 2 / 3;
+    r += (150 * Math.sin(x / 12 * Math.PI) + 300 * Math.sin(x / 30 * Math.PI)) * 2 / 3;
+    return r;
+  }
+  // WGS-84 → GCJ-02（高德用；香港都適用，標準 eviltransform 公式）
+  function wgs2gcj(lat, lng) {
+    const a = 6378245.0, ee = 0.00669342162296594323;
+    let dLat = _gcjLat(lng - 105.0, lat - 35.0), dLng = _gcjLng(lng - 105.0, lat - 35.0);
+    const radLat = lat / 180.0 * Math.PI;
+    let magic = Math.sin(radLat);
+    magic = 1 - ee * magic * magic;
+    const sqrtMagic = Math.sqrt(magic);
+    dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
+    dLng = (dLng * 180.0) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
+    return [lat + dLat, lng + dLng];
+  }
+  function navUrl(app, mode, dest) {
+    const lat = Number(dest.lat), lng = Number(dest.lng);
+    const name = String(dest.name || '目的地').replace(/,/g, ' ');
+    if (app === 'amap') {
+      const g = wgs2gcj(lat, lng);
+      const am = mode === 'driving' ? 'car' : mode === 'transit' ? 'bus' : 'walk';
+      return `https://uri.amap.com/navigation?from=&to=${g[1].toFixed(6)},${g[0].toFixed(6)},${encodeURIComponent(name)}&mode=${am}&callnative=1&src=cartrip-hk`;
+    }
+    if (app === 'apple') {
+      const fl = mode === 'driving' ? 'd' : mode === 'transit' ? 'r' : 'w';
+      return `https://maps.apple.com/?daddr=${lat},${lng}&dirflg=${fl}`;
+    }
+    return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=${mode}`;
+  }
+  function openNavChooser(dest) {
+    const lat = Number(dest.lat), lng = Number(dest.lng);
+    if (!isFinite(lat) || !isFinite(lng)) { toast('呢個地點未有座標，帶唔到去', 'info'); return; }
+    const pref = loadNavPref();
+    const mode = NAV_MODES.some(x => x.k === pref.mode) ? pref.mode : (dest.kind === 'trail' ? 'transit' : 'driving');
+    const app = NAV_APPS.some(x => x.k === pref.app) ? pref.app : 'google';
+    state.navChoice = { lat, lng, name: String(dest.name || '目的地'), kind: dest.kind || 'spot', mode, app };
+    const destNote = state.navChoice.kind === 'trail' ? '路線起點' : state.navChoice.kind === 'cp' ? '官方代表點' : '';
+    const body = `<div class="nav-dest"><b>${esc(state.navChoice.name)}</b><span>目的地${destNote ? '（' + destNote + '）' : ''}</span></div>
+      <div class="nav-sec"><span class="nav-label">出行方式</span>
+        <div class="nav-modes" role="group" aria-label="出行方式">
+          ${NAV_MODES.map(m => `<button type="button" class="nav-opt${m.k === mode ? ' active' : ''}" data-nav-mode="${m.k}" aria-pressed="${m.k === mode}">${m.emoji} ${m.label}</button>`).join('')}
+        </div>
+      </div>
+      <div class="nav-sec"><span class="nav-label">導航 App</span>
+        <div class="nav-apps" role="group" aria-label="導航 App">
+          ${NAV_APPS.map(a => `<button type="button" class="nav-app${a.k === app ? ' active' : ''}" data-nav-app="${a.k}" aria-pressed="${a.k === app}"><b>${a.emoji} ${a.label}</b><span>${a.desc}</span></button>`).join('')}
+        </div>
+      </div>
+      <p class="nav-hint">所選出行方式會帶入導航 App；亦會記住今次選擇做下次預設。起點用你而家位置（手機 App 支援；電腦版可能要自己揀起點）。高德地圖會先將 WGS-84 座標轉做 GCJ-02。</p>`;
+    showModal({ title: '🧭 帶我去', body, actions: [
+      { label: '取消', onClick: closeModal },
+      { label: '開始導航', primary: true, onClick: startNavigation },
+    ] });
+    $$('[data-nav-mode]', els.modal).forEach(b => b.addEventListener('click', () => {
+      state.navChoice.mode = b.dataset.navMode;
+      $$('[data-nav-mode]', els.modal).forEach(x => {
+        const on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+    }));
+    $$('[data-nav-app]', els.modal).forEach(b => b.addEventListener('click', () => {
+      state.navChoice.app = b.dataset.navApp;
+      $$('[data-nav-app]', els.modal).forEach(x => {
+        const on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+    }));
+  }
+  function startNavigation() {
+    const c = state.navChoice;
+    if (!c) { closeModal(); return; }
+    const url = navUrl(c.app, c.mode, c);
+    saveNavPref({ mode: c.mode, app: c.app });
+    closeModal();
+    const appLbl = (NAV_APPS.find(x => x.k === c.app) || {}).label || c.app;
+    const modeLbl = (NAV_MODES.find(x => x.k === c.mode) || {}).label || c.mode;
+    toast(`用 ${appLbl} 開緊（${modeLbl}）…`, 'info', 2200);
+    let w = null;
+    try {
+      w = window.open(url, '_blank');
+      if (w) { try { w.opener = null; } catch (e) {} }
+    } catch (e) { /* fallback 下面 */ }
+    if (!w) window.location.href = url;
+  }
+
   // ---------- modal / toast ----------
   function showModal(opts) {
     const actions = opts.actions || [{ label: '閂返', primary: true, onClick: closeModal }];
@@ -2607,6 +2736,11 @@
       if (tb) { openTrailDetail(tb.dataset.trail); return; }
       const b = e.target.closest('.card[data-id]');
       if (b) openDetail(b.dataset.id);
+    });
+    els.detail.addEventListener('click', e => {
+      const nb = e.target.closest('[data-nav-lat]');
+      if (!nb) return;
+      openNavChooser({ lat: nb.dataset.navLat, lng: nb.dataset.navLng, name: nb.dataset.navName, kind: nb.dataset.navKind });
     });
     els.progressBtn.addEventListener('click', openCollect);
     els.weatherBtn.addEventListener('click', showWeather);

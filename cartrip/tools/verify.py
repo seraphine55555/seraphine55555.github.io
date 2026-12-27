@@ -29,6 +29,7 @@ import sys
 import threading
 import time
 import urllib.request
+import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
@@ -197,6 +198,34 @@ def hav(lat1, lng1, lat2, lng2):
     dp, dl = (lat2 - lat1) * r, (lng2 - lng1) * r
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     return 2 * R * math.asin(min(1.0, math.sqrt(a)))
+
+
+def wgs2gcj(lat, lng):
+    """WGS-84 → GCJ-02（同 app.js 一樣嘅標準公式；用嚟核高德 URL 座標）。"""
+    a, ee = 6378245.0, 0.00669342162296594323
+
+    def tlat(x, y):
+        r = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * math.sqrt(abs(x))
+        r += (20 * math.sin(6 * x * math.pi) + 20 * math.sin(2 * x * math.pi)) * 2 / 3
+        r += (20 * math.sin(y * math.pi) + 40 * math.sin(y / 3 * math.pi)) * 2 / 3
+        r += (160 * math.sin(y / 12 * math.pi) + 320 * math.sin(y * math.pi / 30)) * 2 / 3
+        return r
+
+    def tlng(x, y):
+        r = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * math.sqrt(abs(x))
+        r += (20 * math.sin(6 * x * math.pi) + 20 * math.sin(2 * x * math.pi)) * 2 / 3
+        r += (20 * math.sin(x * math.pi) + 40 * math.sin(x / 3 * math.pi)) * 2 / 3
+        r += (150 * math.sin(x / 12 * math.pi) + 300 * math.sin(x / 30 * math.pi)) * 2 / 3
+        return r
+
+    dlat = tlat(lng - 105.0, lat - 35.0)
+    dlng = tlng(lng - 105.0, lat - 35.0)
+    radlat = lat / 180.0 * math.pi
+    magic = 1 - ee * math.sin(radlat) ** 2
+    sqrtmagic = math.sqrt(magic)
+    dlat = (dlat * 180.0) / ((a * (1 - ee)) / (magic * sqrtmagic) * math.pi)
+    dlng = (dlng * 180.0) / (a / sqrtmagic * math.cos(radlat) * math.pi)
+    return lat + dlat, lng + dlng
 
 
 def load_json(fn):
@@ -1092,6 +1121,7 @@ def browser_checks(spots, url, headed=False):
     mtp = pp.locator("#detail").inner_text()
     ok("parking meter-zone detail: grouped badge, pole/space counts, expanded space grid, fee / max stay / operating period / vehicle type",
        all(k in mtp for k in ("街邊咪錶區", "咪錶柱／車位", "逐格狀態", "咪錶柱同車位", "收費", "最長泊車", "營運時段", "車輛類型")), mtp[:90].replace("\n", " | "))
+    ok("parking meter-zone detail: 帶我去 chooser button present", pp.locator('#detail .nav-btn[data-nav-kind="park"]').count() == 1)
     lvp = pp.locator("#parkLiveBox").inner_text()
     if "空位" in lvp and "佔用" in lvp:
         ok("parking meter-zone detail: aggregated live occupancy rendered (vacant/occupied)", True, lvp.replace("\n", " | ")[:90])
@@ -1217,10 +1247,79 @@ def browser_checks(spots, url, headed=False):
     pp.locator(".mode-btn[data-mode='explore']").click()
     pp.wait_for_function("document.getElementById('countText').textContent.includes('顯示 181')", timeout=15000)
     time.sleep(0.4)
+    first_p_id = pp.locator(".card").first.get_attribute("data-id")
     pp.locator(".card").first.click()
     pp.wait_for_selector("#detail:not([hidden])")
     spot_name_p = pp.locator("#detailTitle").inner_text()
     ok("parking: spot detail has 附近泊車 button", pp.locator("#nearParkBtn").count() == 1)
+
+    # --- navigation chooser (v0.4.1): app + travel mode carried into deep link, remembered ---
+    sp = by_id[first_p_id]
+    spot_nav = pp.locator('#detail .nav-btn[data-nav-kind="spot"]')
+    ok("navigation: spot detail 帶我去 is a chooser button with the spot's coords",
+       spot_nav.count() == 1 and abs(float(spot_nav.get_attribute("data-nav-lat")) - sp["lat"]) < 1e-9
+       and abs(float(spot_nav.get_attribute("data-nav-lng")) - sp["lng"]) < 1e-9
+       and spot_nav.get_attribute("data-nav-name") == sp["n"])
+    pp.evaluate("window.__navUrls = []; window.open = (u) => { window.__navUrls.push(u); return { opener: null }; };")
+    spot_nav.click()
+    pp.wait_for_selector("#modal:not([hidden])")
+    mt0 = pp.locator(".modal-card").inner_text()
+    ok("navigation: chooser offers 3 travel modes + Google/高德/Apple, default 自駕 + Google",
+       all(k in mt0 for k in ("自駕", "公共交通", "步行", "Google 地圖", "高德地圖", "Apple 地圖", "開始導航"))
+       and "自駕" in pp.locator(".nav-opt.active").inner_text() and "Google" in pp.locator(".nav-app.active").inner_text(),
+       mt0[:80].replace("\n", " | "))
+    pp.screenshot(path=os.path.join(SHOTS, "mobile-nav-chooser.png"))
+    pp.locator('[data-nav-app="amap"]').click()
+    pp.locator('[data-nav-mode="transit"]').click()
+    ok("navigation: selections toggle active + aria-pressed",
+       pp.locator('[data-nav-app="amap"]').get_attribute("aria-pressed") == "true"
+       and pp.locator('[data-nav-mode="transit"]').get_attribute("aria-pressed") == "true")
+    pp.locator(".modal-actions .btn.primary").click()
+    pp.wait_for_selector("#modal", state="hidden")
+    urls = pp.evaluate("window.__navUrls")
+    u = urllib.parse.urlsplit(urls[-1]) if urls else None
+    q = urllib.parse.parse_qs(u.query) if u else {}
+    to = (q.get("to") or [""])[0]
+    parts = to.split(",")
+    glat, glng = wgs2gcj(sp["lat"], sp["lng"])
+    ok("navigation: 高德 URL carries GCJ-02 to + mode=bus + callnative=1 + src",
+       bool(u) and u.scheme == "https" and u.netloc == "uri.amap.com" and u.path == "/navigation"
+       and len(parts) >= 3 and abs(float(parts[0]) - glng) < 2e-5 and abs(float(parts[1]) - glat) < 2e-5
+       and parts[2] == sp["n"] and q.get("mode") == ["bus"] and q.get("callnative") == ["1"]
+       and q.get("src") == ["cartrip-hk"] and "from=" in u.query,
+       urls[-1] if urls else "no url")
+    ok("navigation: 高德 coords are WGS-84→GCJ-02 shifted (not raw WGS-84)",
+       bool(u) and len(parts) >= 2 and (abs(float(parts[1]) - sp["lat"]) > 0.0005 or abs(float(parts[0]) - sp["lng"]) > 0.0005))
+    pref = pp.evaluate("JSON.parse(localStorage.getItem('cartrip.nav.v1') || 'null')")
+    ok("navigation: choice saved as next default (amap + transit)", pref == {"mode": "transit", "app": "amap"}, str(pref))
+    pp.locator('#detail .nav-btn[data-nav-kind="spot"]').click()
+    pp.wait_for_selector("#modal:not([hidden])")
+    ok("navigation: remembered defaults preselected on reopen",
+       "高德" in pp.locator(".nav-app.active").inner_text() and "公共交通" in pp.locator(".nav-opt.active").inner_text())
+    pp.locator('[data-nav-app="google"]').click()
+    pp.locator('[data-nav-mode="driving"]').click()
+    pp.locator(".modal-actions .btn.primary").click()
+    pp.wait_for_selector("#modal", state="hidden")
+    urls = pp.evaluate("window.__navUrls")
+    u = urllib.parse.urlsplit(urls[-1]); q = urllib.parse.parse_qs(u.query)
+    dparts = (q.get("destination") or [""])[0].split(",")
+    ok("navigation: Google URL sets destination + travelmode=driving",
+       u.netloc == "www.google.com" and u.path == "/maps/dir/" and q.get("api") == ["1"] and q.get("travelmode") == ["driving"]
+       and len(dparts) == 2 and abs(float(dparts[0]) - sp["lat"]) < 1e-9 and abs(float(dparts[1]) - sp["lng"]) < 1e-9, urls[-1])
+    pp.locator('#detail .nav-btn[data-nav-kind="spot"]').click()
+    pp.wait_for_selector("#modal:not([hidden])")
+    pp.locator('[data-nav-app="apple"]').click()
+    pp.locator('[data-nav-mode="walking"]').click()
+    pp.locator(".modal-actions .btn.primary").click()
+    pp.wait_for_selector("#modal", state="hidden")
+    urls = pp.evaluate("window.__navUrls")
+    u = urllib.parse.urlsplit(urls[-1]); q = urllib.parse.parse_qs(u.query)
+    aparts = (q.get("daddr") or [""])[0].split(",")
+    ok("navigation: Apple URL sets daddr + dirflg=w (walking)",
+       u.netloc == "maps.apple.com" and q.get("dirflg") == ["w"] and len(aparts) == 2
+       and abs(float(aparts[0]) - sp["lat"]) < 1e-9 and abs(float(aparts[1]) - sp["lng"]) < 1e-9, urls[-1])
+    pref = pp.evaluate("JSON.parse(localStorage.getItem('cartrip.nav.v1') || 'null')")
+    ok("navigation: default updates to apple + walking", pref == {"mode": "walking", "app": "apple"}, str(pref))
     pp.locator("#nearParkBtn").click()
     wait_park_ready(pp)
     time.sleep(0.7)
@@ -1293,6 +1392,15 @@ def browser_checks(spots, url, headed=False):
        all(k in dtc for k in ("營地", "廁所", "行山路線", "麥理浩徑", "我哋收錄嘅去玩點", "建置時封閉提示")), dtc[:80].replace("\n", " | "))
     ok("park detail: public transport near official point (KMB 51 + rail)",
        all(k in dtc for k in ("公共交通", "官方代表點附近", "九巴", "51", "東鐵綫")), dtc[:90].replace("\n", " | "))
+    # 帶我去 chooser from country park detail (fresh context -> default driving + Google)
+    pc.locator('#detail .nav-btn[data-nav-kind="cp"]').click()
+    pc.wait_for_selector("#modal:not([hidden])")
+    mc0 = pc.locator(".modal-body").inner_text()
+    ok("country park detail: 帶我去（官方代表點）opens chooser, default 自駕 + Google",
+       "官方代表點" in mc0 and "自駕" in pc.locator(".nav-opt.active").inner_text()
+       and "Google" in pc.locator(".nav-app.active").inner_text(), mc0[:70].replace("\n", " | "))
+    pc.locator(".modal-actions button").first.click()
+    pc.wait_for_selector("#modal", state="hidden")
     pc.screenshot(path=os.path.join(SHOTS, "mobile-countrypark-detail.png"))
     pc.locator(".cp-spot").first.click()
     pc.wait_for_selector("#detail:not([hidden])")
@@ -1436,6 +1544,15 @@ def browser_checks(spots, url, headed=False):
        and all(k in tdt for k in ("長度", "起點", "終點", "難度", "途經郊野公園", "行山路線")), pt.locator("#detailTitle").inner_text())
     ok("trail detail: public transport at trailhead (rail and/or bus with route numbers)",
        "公共交通" in tdt and "起點附近" in tdt and any(k in tdt for k in ("九巴", "專線小巴", "渡輪", "東鐵綫")), tdt[:80].replace("\n", " | "))
+    # 帶我去起點 chooser: fresh context -> trail default 公共交通 + Google
+    pt.locator('#detail .nav-btn[data-nav-kind="trail"]').click()
+    pt.wait_for_selector("#modal:not([hidden])")
+    mt_t = pt.locator(".modal-body").inner_text()
+    ok("trail detail: 帶我去起點 chooser defaults to 公共交通 + Google (fresh context)",
+       "路線起點" in mt_t and "公共交通" in pt.locator(".nav-opt.active").inner_text()
+       and "Google" in pt.locator(".nav-app.active").inner_text(), mt_t[:70].replace("\n", " | "))
+    pt.locator(".modal-actions button").first.click()
+    pt.wait_for_selector("#modal", state="hidden")
     pt.screenshot(path=os.path.join(SHOTS, "mobile-trail-detail.png"))
     # trail detail → country park detail
     cpl = pt.locator("#detail [data-cp-link]").first
@@ -1505,7 +1622,7 @@ def browser_checks(spots, url, headed=False):
     time.sleep(1.0)
     ctrl = p4.evaluate("!!navigator.serviceWorker.controller")
     ok("service worker registered & controlling", ctrl)
-    cached = p4.evaluate("caches.open('cartrip-v0.4.0-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
+    cached = p4.evaluate("caches.open('cartrip-v0.4.1-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
     ok("core cache precached spots + parking + country park + trails data", cached)
     ctx4.set_offline(True)
     p4.reload(wait_until="domcontentloaded", timeout=30000)
