@@ -19,6 +19,7 @@
 import argparse
 import csv
 import functools
+import html
 import http.server
 import io
 import json
@@ -1194,7 +1195,29 @@ def sports_data_checks():
        and any("深水埗體育館" in n and "OSM" in n for n in meta.get("sports", {}).get("notes", []))
        and any("天秀路游泳池" in n and "2024" in n for n in meta.get("sports", {}).get("notes", []))
        and meta.get("sports", {}).get("supplement", {}).get("天秀路游泳池", {}).get("reason", "").find("2022-08-31") >= 0
-       and os.path.getsize(os.path.join(ROOT, "data/sports.json")) < 260000)
+       and os.path.getsize(os.path.join(ROOT, "data/sports.json")) < 300000)
+    pools = [x for x in items if x["kind"] == "pool"]
+    ok("sports pool official extras: 46/46 phone, opening hours, cleaning/rest day, facilities, GIHS map, official page (incl. 東昌街 swpId=250)",
+       all(x.get("ph") and x.get("oh") and x.get("clean") and x.get("f") and x.get("mapUrl") and "Swimming.do?swpId=" in x.get("web", "") for x in pools)
+       and sum(1 for x in pools if "swpId=" in x.get("web", "")) == 46
+       and next(x for x in pools if x["n"] == "東昌街游泳池")["web"].endswith("swpId=250")
+       and next(x for x in pools if x["n"] == "維多利亞公園游泳池")["ph"] == "2570 8347"
+       and "逢周" in next(x for x in pools if x["n"] == "維多利亞公園游泳池")["clean"]
+       and "主池" in " ".join(next(x for x in pools if x["n"] == "維多利亞公園游泳池")["f"]),
+       str([(x["n"], x.get("ph"), x.get("clean", "")[:20]) for x in pools[:2]]))
+    idx_raw = open(os.path.join(RAW, "lcsd_pool_index.html"), encoding="utf-8", errors="replace").read()
+    idx_names = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html.unescape(m.group(1)))).strip()
+                 for m in re.finditer(r'<div class="panel-heading"><h3[^>]*>(.*?)</h3>', idx_raw, re.S)]
+    data_names = {x["n"] for x in pools}
+    idx_missing = [n for n in idx_names if n not in data_names and not any(n.startswith(dn + " (") or n.startswith(dn + "（") for dn in data_names)]
+    fr = meta.get("sports", {}).get("freshness", {})
+    ok("sports freshness guard: official pool index 46 names ↔ data 46 pools; no missing; meta records index/data counts + source",
+       len(idx_names) == 46 and not idx_missing and fr.get("poolIndexCount") == 46
+       and fr.get("dataPoolCount") == 46 and fr.get("missingFromData") == []
+       and "Swimming.do" in fr.get("poolIndexSource", "")
+       and meta.get("sports", {}).get("poolOfficialExtraCount") == 46
+       and "lcsd-phoneaddress" in {x.get("id") for x in meta.get("sources", [])},
+       f"index={len(idx_names)} data={len(data_names)} missing={idx_missing} fr={fr}")
     sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     ok("sw.js precaches sports.json", "./data/sports.json" in sw)
 
@@ -2496,10 +2519,11 @@ def browser_checks(spots, url, headed=False):
     ps.wait_for_selector("#detail:not([hidden])")
     time.sleep(0.4)
     vpd = ps.locator("#detail").inner_text()
-    ok("sports pool detail: Wan Chai, 興發街 address, official LCSD swimming page, nav, non-live caveat",
-       all(k in vpd for k in ("游泳池", "灣仔區", "香港銅鑼灣興發街一號", "康文署泳池頁", "帶我去", "非即時"))
-       and ps.locator("#detail a[href*='Swimming.do']").count() == 1,
-       vpd[:150].replace("\n", " | "))
+    ok("sports pool detail: Wan Chai, address, phone, opening hours, facilities, cleaning day, GIHS map, official page, nav, non-live caveat",
+       all(k in vpd for k in ("游泳池", "灣仔區", "香港銅鑼灣興發街一號", "2570 8347", "上午6時30分至中午12時", "主池", "休息日／大清潔", "逢周一", "官方地理資訊地圖", "康文署泳池頁", "帶我去", "非即時"))
+       and ps.locator("#detail a[href*='Swimming.do']").count() == 1
+       and ps.locator("#detail a[href*='map.gov.hk/mapviewer/map.do?gmid=']").count() == 1,
+       vpd[:180].replace("\n", " | "))
     ps.locator(".detail-close").click()
     ps.wait_for_selector("#detail", state="hidden")
     ps.fill("#searchInput", "深水埗體育館")
@@ -2574,7 +2598,7 @@ def browser_checks(spots, url, headed=False):
     time.sleep(1.0)
     ctrl = p4.evaluate("!!navigator.serviceWorker.controller")
     ok("service worker registered & controlling", ctrl)
-    cached = p4.evaluate("caches.open('cartrip-v0.5.1-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
+    cached = p4.evaluate("caches.open('cartrip-v0.5.2-core').then(async c => { const a = await c.match('./data/spots.json'); const b = await c.match('./data/carparks.json'); const d = await c.match('./data/meters.json'); const e = await c.match('./data/sensors.json'); const f = await c.match('./data/countryparks.json'); const g = await c.match('./data/trails.json'); return !!(a && b && d && e && f && g); })")
     ok("core cache precached spots + parking + country park + trails data", cached)
     ctx4.set_offline(True)
     p4.reload(wait_until="domcontentloaded", timeout=30000)
